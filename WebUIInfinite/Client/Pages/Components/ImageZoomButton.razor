@@ -1,0 +1,18 @@
+@* 可点击放大的图片：点击后由根布局的 ImageZoomOverlay 全屏展示 *@
+@using WebUIInfinite.Client.Services
+@inject ImageZoomService ImageZoomService
+
+<img class="official-zoomable @Class" src="@Src" alt="" @onclick="Open" />
+
+@code {
+    [Parameter]
+    public string Src { get; set; } = string.Empty;
+
+    [Parameter]
+    public string Class { get; set; } = string.Empty;
+
+    private void Open()
+    {
+        ImageZoomService.Open(Src);
+    }
+}

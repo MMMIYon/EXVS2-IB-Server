@@ -552,10 +552,10 @@
     <value>終了 スタンプID</value>
   </data>
   <data name="bgm_safe_mode" xml:space="preserve">
-    <value>BGM セーフモード</value>
+    <value>ゲーム実況モード</value>
   </data>
   <data name="bgm_safe_mode_hint" xml:space="preserve">
-    <value>注意：BGMセーフモードを有効にすると、BGM再生設定が無効になります</value>
+    <value>注意：ゲーム実況モードを有効にすると、BGM再生設定が無効になります</value>
   </data>
   <data name="gamepad_style" xml:space="preserve">
     <value>Operation Mode</value>
@@ -1083,37 +1083,224 @@
   <data name="invalid_user_login" xml:space="preserve">
     <value>Login Failed!</value>
   </data>
-  <data name="player_stats_title" xml:space="preserve">
-    <value>プレイヤー戦績</value>
+  <data name="marker_color" xml:space="preserve"><value>ロックオンマーカーカラー</value></data>
+  <data name="main_title" xml:space="preserve"><value>メイン称号</value></data>
+  <data name="sub_title_1" xml:space="preserve"><value>サブ称号1</value></data>
+  <data name="sub_title_2" xml:space="preserve"><value>サブ称号2</value></data>
+  
+  <!-- Card battle statistics (SingularCardMenu) -->
+  <data name="card_stats_title" xml:space="preserve">
+    <value>戦績</value>
   </data>
-  <data name="player_stats_mode" xml:space="preserve">
-    <value>モード</value>
+  <data name="card_stats_mode" xml:space="preserve">
+    <value>対戦モード</value>
   </data>
-  <data name="player_stats_offline_solo" xml:space="preserve">
-    <value>店内シングル戦</value>
+  <data name="card_stats_offline_solo" xml:space="preserve">
+    <value>店内シングル</value>
   </data>
-  <data name="player_stats_offline_team" xml:space="preserve">
-    <value>店内チーム戦</value>
+  <data name="card_stats_offline_team" xml:space="preserve">
+    <value>店内チーム</value>
   </data>
-  <data name="player_stats_class_solo" xml:space="preserve">
-    <value>ランクマッチ シングル</value>
+  <data name="card_stats_class_solo" xml:space="preserve">
+    <value>ランクマッチシングル</value>
   </data>
-  <data name="player_stats_class_team" xml:space="preserve">
-    <value>ランクマッチ チーム</value>
+  <data name="card_stats_class_team" xml:space="preserve">
+    <value>ランクマッチチーム</value>
   </data>
-  <data name="player_stats_battle_count" xml:space="preserve">
+  <data name="card_stats_battle_count" xml:space="preserve">
     <value>対戦数</value>
   </data>
-  <data name="player_stats_win_count" xml:space="preserve">
+  <data name="card_stats_win_count" xml:space="preserve">
     <value>勝利数</value>
   </data>
-  <data name="player_stats_win_rate" xml:space="preserve">
+  <data name="card_stats_win_rate" xml:space="preserve">
     <value>勝率</value>
   </data>
-  <data name="player_stats_mobile_suit_title" xml:space="preserve">
+  <data name="card_stats_mobile_suits" xml:space="preserve">
+    <value>使用機体</value>
+  </data>
+  <data name="card_stats_ms" xml:space="preserve">
+    <value>機体</value>
+  </data>
+  <data name="card_stats_mastery" xml:space="preserve">
+    <value>熟練度</value>
+  </data>
+  <data name="card_stats_no_data" xml:space="preserve">
+    <value>戦績データがありません</value>
+  </data>
+  <data name="card_stats_load_failed" xml:space="preserve">
+    <value>戦績データの読み込みに失敗しました</value>
+  </data>
+  <data name="s_menu" xml:space="preserve"><value>メニュー</value></data>
+  <data name="s_information" xml:space="preserve"><value>インフォメーション</value></data>
+  <data name="s_news" xml:space="preserve"><value>ニュース</value></data>
+  <data name="s_more" xml:space="preserve"><value>もっと見る</value></data>
+  <data name="s_help" xml:space="preserve"><value>ヘルプ</value></data>
+  <data name="s_results" xml:space="preserve"><value>戦績</value></data>
+  <data name="s_basic_info" xml:space="preserve"><value>基本情報</value></data>
+  <data name="s_customize" xml:space="preserve"><value>カスタマイズ</value></data>
+  <data name="s_gamepad" xml:space="preserve"><value>ゲームパッド キーコンフィグ</value></data>
+  <data name="s_account" xml:space="preserve"><value>アカウント情報</value></data>
+  <data name="s_ranking" xml:space="preserve"><value>ランキング</value></data>
+  <data name="s_friends" xml:space="preserve"><value>フレンド</value></data>
+  <data name="s_preparing" xml:space="preserve"><value>準備中</value></data>
+  <data name="s_username" xml:space="preserve"><value>ユーザー名</value></data>
+  <data name="s_favorite" xml:space="preserve"><value>お気に入り機体</value></data>
+  <data name="s_communication" xml:space="preserve"><value>通信設定</value></data>
+  <data name="s_training" xml:space="preserve"><value>トレーニングモード設定</value></data>
+  <data name="s_quickstart" xml:space="preserve"><value>クイックスタート</value></data>
+  <data name="s_radar" xml:space="preserve"><value>レーダー表示設定</value></data>
+  <data name="s_marker" xml:space="preserve"><value>ロックオンマーカー色</value></data>
+  <data name="s_gameui" xml:space="preserve"><value>ゲームUI</value></data>
+  <data name="s_title" xml:space="preserve"><value>称号</value></data>
+  <data name="s_navigator" xml:space="preserve"><value>ナビ</value></data>
+  <data name="s_costume" xml:space="preserve"><value>パイロット衣装</value></data>
+  <data name="s_mscolor" xml:space="preserve"><value>機体カラー</value></data>
+  <data name="s_bgm" xml:space="preserve"><value>対戦BGM</value></data>
+  <data name="s_preset_sticker" xml:space="preserve"><value>プリセットステッカー</value></data>
+  <data name="s_ms_sticker" xml:space="preserve"><value>機体ステッカー</value></data>
+  <data name="s_gamepad_unused" xml:space="preserve"><value>使用しない</value></data>
+  <data name="s_gamepad_light" xml:space="preserve"><value>ライトタイプ</value></data>
+  <data name="s_gamepad_normal" xml:space="preserve"><value>ノーマルタイプ（標準配置）</value></data>
+  <data name="s_gamepad_custom" xml:space="preserve"><value>ノーマルタイプ（カスタム配置）</value></data>
+  <data name="s_keyconfig" xml:space="preserve"><value>キーコンフィグ</value></data>
+  <data name="s_gamepad_hint" xml:space="preserve"><value>※「使用しない」にするとゲームパッドの全ての入力が無効となります。</value></data>
+  <data name="s_back" xml:space="preserve"><value>戻る</value></data>
+  <data name="s_player_id" xml:space="preserve"><value>プレイヤーID</value></data>
+  <data name="s_copy_id" xml:space="preserve"><value>プレイヤーIDをクリップボードにコピーする</value></data>
+  <data name="s_battle_records" xml:space="preserve"><value>対戦記録</value></data>
+  <data name="s_save" xml:space="preserve"><value>保存</value></data>
+  <data name="s_foreign_player" xml:space="preserve"><value>他サーバーのプレイヤー</value></data>
+  <data name="battle_tl_self" xml:space="preserve"><value>味方</value></data>
+  <data name="battle_tl_enemy" xml:space="preserve"><value>敵</value></data>
+  <data name="battle_tl_available" xml:space="preserve"><value>EX覚醒可使用領域</value></data>
+  <data name="battle_tl_fighting" xml:space="preserve"><value>Fighting覚醒発動中</value></data>
+  <data name="battle_tl_shooting" xml:space="preserve"><value>Shooting覚醒発動中</value></data>
+  <data name="battle_tl_extend" xml:space="preserve"><value>Extend覚醒発動中</value></data>
+  <data name="battle_tl_down" xml:space="preserve"><value>被撃墜</value></data>
+  <data name="battle_tl_ol_available" xml:space="preserve"><value>EX OVER LIMIT 可触発領域</value></data>
+  <data name="battle_tl_ol_active" xml:space="preserve"><value>EX OVER LIMIT 発動領域</value></data>
+  <data name="battle_tl_cross" xml:space="preserve"><value>クロス覚醒</value></data>
+  <data name="battle_tl_activate" xml:space="preserve"><value>発動</value></data>
+  <data name="s_logout" xml:space="preserve"><value>ログアウト</value></data>
+  <data name="battle_records_tab_overall" xml:space="preserve">
+    <value>戦績</value>
+  </data>
+  <data name="battle_records_tab_classmatch" xml:space="preserve">
+    <value>クラスマッチG戦績</value>
+  </data>
+  <data name="battle_records_tab_offline" xml:space="preserve">
+    <value>店内対戦戦績</value>
+  </data>
+  <data name="battle_records_tab_mobile_suit" xml:space="preserve">
+    <value>機体別戦績</value>
+  </data>
+  <data name="battle_records_overall_title" xml:space="preserve">
+    <value>総合戦績</value>
+  </data>
+  <data name="battle_records_classmatch_title" xml:space="preserve">
+    <value>クラスマッチG戦績</value>
+  </data>
+  <data name="battle_records_offline_title" xml:space="preserve">
+    <value>店内対戦戦績</value>
+  </data>
+  <data name="battle_records_solo" xml:space="preserve">
+    <value>ソロ</value>
+  </data>
+  <data name="battle_records_team" xml:space="preserve">
+    <value>チーム</value>
+  </data>
+  <data name="battle_records_today" xml:space="preserve">
+    <value>日間</value>
+  </data>
+  <data name="battle_records_week" xml:space="preserve">
+    <value>週間</value>
+  </data>
+  <data name="battle_records_month" xml:space="preserve">
+    <value>月間</value>
+  </data>
+  <data name="battle_records_unit_battle" xml:space="preserve">
+    <value>戦</value>
+  </data>
+  <data name="battle_records_unit_win" xml:space="preserve">
+    <value>勝</value>
+  </data>
+  <data name="battle_records_unit_rate" xml:space="preserve">
+    <value>％</value>
+  </data>
+  <data name="battle_records_unit_machine" xml:space="preserve">
+    <value>機</value>
+  </data>
+  <data name="battle_records_unit_times" xml:space="preserve">
+    <value>回</value>
+  </data>
+  <data name="battle_records_pie_cost" xml:space="preserve">
+    <value>機体コスト使用割合</value>
+  </data>
+  <data name="battle_records_pie_burst" xml:space="preserve">
+    <value>EXバースト選択割合</value>
+  </data>
+  <data name="battle_records_pie_mode" xml:space="preserve">
+    <value>ソロ/チームプレイ割合</value>
+  </data>
+  <data name="battle_records_detail_title" xml:space="preserve">
+    <value>詳細戦績</value>
+  </data>
+  <data name="battle_records_stat_enemy_defeated" xml:space="preserve">
+    <value>敵撃破数</value>
+  </data>
+  <data name="battle_records_stat_enemy_lost" xml:space="preserve">
+    <value>被撃破数</value>
+  </data>
+  <data name="battle_records_stat_no_damage" xml:space="preserve">
+    <value>ノーダメージバトル</value>
+  </data>
+  <data name="battle_records_stat_all_destroy" xml:space="preserve">
+    <value>全機撃破バトル数</value>
+  </data>
+  <data name="battle_records_stat_perfect" xml:space="preserve">
+    <value>完全勝利バトル数</value>
+  </data>
+  <data name="battle_records_stat_ten_wins" xml:space="preserve">
+    <value>10連勝達成回数</value>
+  </data>
+  <data name="battle_records_stat_given_damage" xml:space="preserve">
+    <value>総与ダメージ</value>
+  </data>
+  <data name="battle_records_stat_ex_burst_damage" xml:space="preserve">
+    <value>覚醒与ダメージ</value>
+  </data>
+  <data name="battle_records_burst_extend" xml:space="preserve">
+    <value>Extend</value>
+  </data>
+  <data name="battle_records_burst_fighting" xml:space="preserve">
+    <value>Fighting</value>
+  </data>
+  <data name="battle_records_burst_shooting" xml:space="preserve">
+    <value>Shooting</value>
+  </data>
+  <data name="battle_records_approx_note" xml:space="preserve">
+    <value>※コスト・EXバーストの割合は直近の対戦履歴から集計しています</value>
+  </data>
+  <data name="battle_records_partial_note" xml:space="preserve">
+    <value>※一部の項目は未対応のため 0 と表示しています</value>
+  </data>
+  <data name="battle_records_ms_summary" xml:space="preserve">
     <value>機体戦績</value>
   </data>
-  <data name="player_stats_load_failed" xml:space="preserve">
-    <value>戦績の読み込みに失敗しました</value>
+  <data name="battle_records_ms_recent" xml:space="preserve">
+    <value>この機体の最近の対戦</value>
+  </data>
+  <data name="battle_records_rate" xml:space="preserve">
+    <value>RATE</value>
+  </data>
+  <data name="battle_records_weekly" xml:space="preserve">
+    <value>今週</value>
+  </data>
+  <data name="battle_records_classmatch_class" xml:space="preserve">
+    <value>クラスマッチクラス</value>
+  </data>
+  <data name="battle_records_damage_title" xml:space="preserve">
+    <value>与ダメージ</value>
   </data>
 </root>

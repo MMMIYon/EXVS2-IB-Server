@@ -1,0 +1,144 @@
+@using WebUIInfinite.Shared.Dto.Response
+@using WebUIInfinite.Client.Services.Name
+@using WebUIInfinite.Client.Services.Mastery
+@inject INameService NameService
+@inject IFamiliarityDataService FamiliarityDataService
+
+<div class="myp-player-wrap official-header">
+    <div class="official-header-art">
+        <img class="official-header-bg" src="images/sticker/background/169.png" alt="" />
+        <img class="official-header-ms" src="@MobileSuitPosePath"
+             onerror="this.onerror=null;this.src='images/sticker/ms/1_0.png';" alt="" />
+    </div>
+
+    <div class="myp-player-data">
+        <div class="myp-player-id">
+            <span class="fw-b myp-player-id-num">@Header.ChipId</span>
+        </div>
+        <div class="myp-name-class-wrap">
+            <span class="myp-name fz-s fw-b">@Header.UserName</span>
+        </div>
+        <div class="myp-class-wrap">
+            <WebUIInfinite.Client.Pages.Components.OfficialPlayerLevel
+                PlayerLevelId="@Header.PlayerLevelId"
+                BadgeId="@Header.BadgeId"
+                Class="title-plv-wrap official-header-plv" />
+        </div>
+    </div>
+
+    <div class="myp-record-title-wrap">
+        <div class="num1 ta-r">@Header.TotalBattle</div>
+        <div class="num2 ta-r">@Header.TotalWin</div>
+        <div class="num3 ta-r">@OverallRate</div>
+        <div class="myp-record-title">
+            <div class="ds-fx fx-va-c">
+                <div class="class-wrap">
+                    <img class="official-header-class-img" src="@SoloClassPlateImage" alt="SOLO" />
+                    @if (SoloClassGradeImage is not null)
+                    {
+                        <img class="official-header-class-grade" src="@SoloClassGradeImage" alt="" />
+                    }
+                </div>
+                <div class="class-wrap">
+                    <img class="official-header-class-img" src="@TeamClassPlateImage" alt="TEAM" />
+                    @if (TeamClassGradeImage is not null)
+                    {
+                        <img class="official-header-class-grade" src="@TeamClassGradeImage" alt="" />
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="myp-name-mastery">
+        <div class="myp-ms-name-img">
+            <span class="official-header-ms-name">@MobileSuitName</span>
+        </div>
+        <img class="official-header-mastery" src="@MasteryImagePath" alt="" />
+        <div class="num1 ta-r">@Header.MsBattle</div>
+        <div class="num2 ta-r">@Header.MsWin</div>
+        <div class="num3 ta-r">@MobileSuitRate</div>
+    </div>
+</div>
+
+@code {
+    [Parameter]
+    public required OfficialPlayerHeaderDto Header { get; set; }
+
+    private string MobileSuitPosePath => $"images/sticker/ms/{Header.FavouriteMsId}_{Header.PoseId}.png";
+
+    private string MobileSuitName => NameService.GetMobileSuitName(Header.FavouriteMsId);
+
+    private string MasteryImagePath
+    {
+        get
+        {
+            var mastery = FamiliarityDataService.ResolveMsFamiliarity(Header.MasteryPoint);
+            return $"images/mastery/mobile_suit/{mastery.Id}.webp";
+        }
+    }
+
+    private string OverallRate => FormatRate(Header.TotalWin, Header.TotalBattle);
+
+    private string MobileSuitRate => FormatRate(Header.MsWin, Header.MsBattle);
+
+    private string SoloClassPlateImage => ClassPlateImage(Header.SoloClassId, false);
+
+    private string? SoloClassGradeImage => ClassGradeImage(Header.SoloClassId, Header.SoloGrade, false);
+
+    private string TeamClassPlateImage => ClassPlateImage(Header.TeamClassId, true);
+
+    private string? TeamClassGradeImage => ClassGradeImage(Header.TeamClassId, Header.TeamGrade, true);
+
+    /// <summary>
+    /// 阶级底板图：ClassId 0 = NOT SET (01)，1..4 = 大段 (02..05)。队伍不显示 01 段。
+    /// </summary>
+    private static string ClassPlateImage(uint classId, bool isTeam)
+    {
+        if (classId == 0)
+        {
+            return "images/class/rank_class_01.png";
+        }
+
+        var tier = ResolveTier(classId, isTeam);
+        return $"images/class/rank_class_{(tier + 1):00}.png";
+    }
+
+    /// <summary>
+    /// 阶级 GRADE 数字图：ClassId 0 无 GRADE；1..4 对应 01..04，Grade 1..10 = GRADE，11 = ∞。
+    /// </summary>
+    private static string? ClassGradeImage(uint classId, int grade, bool isTeam)
+    {
+        if (classId == 0)
+        {
+            return null;
+        }
+
+        var tier = ResolveTier(classId, isTeam);
+        var gradeName = grade >= 11 ? "inf" : Math.Clamp(grade, 1, 10).ToString();
+
+        return $"images/class/grade/{tier:00}_{gradeName}.png";
+    }
+
+    private static int ResolveTier(uint classId, bool isTeam)
+    {
+        var tier = Math.Clamp((int) classId, 1, 4);
+
+        if (isTeam && tier < 2)
+        {
+            tier = 2;
+        }
+
+        return tier;
+    }
+
+    private static string FormatRate(uint win, uint battle)
+    {
+        if (battle == 0)
+        {
+            return "0.0";
+        }
+
+        return (100d * win / battle).ToString("0.0");
+    }
+}

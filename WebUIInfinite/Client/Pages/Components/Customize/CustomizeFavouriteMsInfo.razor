@@ -11,109 +11,63 @@
 @inject IDialogService DialogService
 @inject INameService NameService
 
-<MudGrid xs="12">
-    <MudItem xs="12">
-        <MudCard Class="my-2" Elevation="5">
-            <MudCardHeader>
-                <CardHeaderContent>
-                    <MudText Typo="Typo.h6">@localizer["favmssetting"]</MudText>
-                </CardHeaderContent>
-                <CardHeaderActions>
-                    <MudStack Row>
-                        <MudProgressCircular @bind-Class="@ProgressContext.HideFavMsProgress" Color="Color.Default" Indeterminate="true" />
-                        <MudIconButton Icon="@Icons.Material.Filled.Save" Variant="Variant.Filled" OnClick="@SaveTask"
-                                       Color="Color.Primary" Size="Size.Large" aria-label="save"></MudIconButton>
-                    </MudStack>
-                </CardHeaderActions>
-            </MudCardHeader>
-            <MudCardContent>
-                <MudStack Row>
-                    <MudButton OnClick="@AddFavouriteMobileSuitItem" Variant="Variant.Filled" Color="@Color.Primary" Class="mb-4 add-item-btn">@localizer["additem"]</MudButton>
-                </MudStack>
-                <MudStack>
-                    <MudDataGrid 
-                        Elevation="5"
-                        Items="@CustomizeCardContext.FavouriteMsCollection"
-                        Filterable="false"
-                        ReadOnly="true"
-                        EditMode="@(DataGridEditMode.Cell)"
-                        EditTrigger="@(DataGridEditTrigger.OnRowClick)"
-                        SortMode="@SortMode.None"
-                        Groupable="false">
-                        <Columns>
-                            <PropertyColumn Property="x => x.MsId" Editable="true" Title="@localizer["favmsdialog_mstitle"]">
-                                <CellTemplate>
-                                    @{
-                                        var mobileSuitImagePath = $"images/mobile_suits/{context.Item.MsId}.webp";
-                                    }
-                                    <div class="d-flex flex-grow-1 gap-4">
-                                        <div class="d-flex flex-none my-auto">
-                                            <MudImage ObjectPosition="ObjectPosition.Center" Src="@mobileSuitImagePath" Fluid="true" ObjectFit="ObjectFit.Cover" Width="120"/>
-                                        </div>
-                                        <div class="d-flex my-auto">
-                                            @NameService.GetMobileSuitName(context.Item.MsId)
-                                        </div>
-                                    </div>
-                                </CellTemplate>
-                            </PropertyColumn>
-                            <PropertyColumn Property="x => x.MsId" Title="@localizer["favmsdialog_pilottitle"]">
-                                <CellTemplate>
-                                    <div style="width: 100%; text-align: center;">
-                                        @{
-                                            var pilotImagePath = $"images/pilots/{context.Item.MsId}_0.webp";
-                                            var pilotName = NameService.GetMobileSuitPilotName(context.Item.MsId);
+<div class="box">
+    <h3><p>@localizer["favmssetting"]</p></h3>
+    <ul>
+        <li class="pa-m">
+            <button class="btn-base" @onclick="SaveTask">@localizer["s_save"]</button>
+        </li>
+        <li class="pa-m">
+            <button class="btn-base thin" @onclick="AddFavouriteMobileSuitItem">@localizer["additem"]</button>
+        </li>
 
-                                            if (pilotName == "-" || pilotName == "?" || pilotName == "/")
-                                            {
-                                                <MudText Typo="Typo.body2">@pilotName</MudText>
-                                            }
-                                            else
-                                            {
-                                                <MudImage ObjectPosition="ObjectPosition.Center" Src="@pilotImagePath" Fluid="true" ObjectFit="ObjectFit.Cover" Width="180"/>
-                                                <br/>
-                                                <MudText Typo="Typo.body2">@pilotName</MudText>
-                                            }
-                                        }
-                                    </div>
-                                </CellTemplate>
-                            </PropertyColumn>
-                            <PropertyColumn Property="x => x.BurstType" Title="@localizer["favmsdialog_bursttype"]">
-                                <CellTemplate>
-                                    <div style="width: 100%; text-align: center;">
-                                        @{
-                                            var burstImagePath = $"images/bursts/{(int) context.Item.BurstType}.webp";
-                                        }
-                                        <MudImage ObjectPosition="ObjectPosition.Center" Src="@burstImagePath" Fluid="true" ObjectFit="ObjectFit.Cover" Width="55"/>
-                                        <br/>
-                                        <MudText Typo="Typo.body2">@context.Item.BurstType</MudText>
-                                    </div>
-                                </CellTemplate>
-                            </PropertyColumn>
-                            @* Legacy server-only per fav MS: battle_nav_id (FavoriteMSGroup tag 52). Client only reads tags 1–5. *@
-                            <PropertyColumn Property="x => x">
-                                <CellTemplate>
-                                    <MudStack Row>
-                                        <MudIconButton Variant="Variant.Filled" Size="Size.Small" Icon="@Icons.Material.Filled.Edit" aria-label="edit"
-                                                       OnClick="() => OpenCustomizeFavouriteMsDialog(context.Item)" />
-                                        <MudIconButton Variant="Variant.Filled" Size="Size.Small" Color="Color.Error"
-                                                       Icon="@Icons.Material.Filled.Delete" OnClick="() => RemoveFavouriteUnit(context)"></MudIconButton>
-                                    </MudStack>
-                                </CellTemplate>
-                            </PropertyColumn>
-                        </Columns>
-                    </MudDataGrid>
-                </MudStack>
-            </MudCardContent>
-        </MudCard>
-    </MudItem>
-</MudGrid>
+        @foreach (var item in CustomizeCardContext.FavouriteMsCollection)
+        {
+            var mobileSuitImagePath = $"images/mobile_suits/{item.MsId}.webp";
+            var pilotImagePath = $"images/pilots/{item.MsId}_0.webp";
+            var pilotName = NameService.GetMobileSuitPilotName(item.MsId);
+            
+            <li class="pa-m">
+                <div class="official-favms">
+                    <div class="official-favms-ms">
+                        <img src="@mobileSuitImagePath" alt="" />
+                        <span>@NameService.GetMobileSuitName(item.MsId)</span>
+                    </div>
+                    <div class="official-favms-pilot">
+                        @if (pilotName == "-" || pilotName == "?" || pilotName == "/")
+                        {
+                            <div>@pilotName</div>
+                        }
+                        else
+                        {
+                            <img src="@pilotImagePath" alt="" />
+                            <div>@pilotName</div>
+                        }
+                    </div>
+                    <div class="official-favms-burst">
+                        <BurstMark BurstType="@((int)item.BurstType)" />
+                        <div>@item.BurstType</div>
+                    </div>
+                    <div class="official-favms-actions">
+                        <button class="btn-base thin" @onclick="() => OpenCustomizeFavouriteMsDialog(item)">
+                            <i class="fa-solid fa-pen"></i>
+                        </button>
+                        <button class="btn-base thin danger" @onclick="() => RemoveFavouriteUnit(item)">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            </li>
+        }
+    </ul>
+</div>
 
 @code{
     [Parameter]
     public bool EnableImagePreview { get; set; } = false;
-    
+
     private readonly int _maximumFavouriteMs = FavouriteMobileSuitLimits.MaxCount;
-    
+
     private void AddFavouriteMobileSuitItem()
     {
         if (CustomizeCardContext.FavouriteMsCollection.Count >= _maximumFavouriteMs)
@@ -132,7 +86,7 @@
 
         CustomizeCardContext.FavouriteMsCollection.Add(newItem);
     }
-    
+
     private async Task OpenCustomizeFavouriteMsDialog(FavouriteMs item)
     {
         var index = CustomizeCardContext.FavouriteMsCollection.IndexOf(item);
@@ -155,12 +109,9 @@
             StateHasChanged();
         }
     }
-    
-    private void RemoveFavouriteUnit(CellContext<FavouriteMs> cellContext)
-    {
-        var itemHashCode = cellContext.Item.GetHashCode();
-        var item = CustomizeCardContext.FavouriteMsCollection.FirstOrDefault(x => x.GetHashCode() == itemHashCode);
 
+    private void RemoveFavouriteUnit(FavouriteMs item)
+    {
         if (item != null)
             CustomizeCardContext.FavouriteMsCollection.Remove(item);
     }

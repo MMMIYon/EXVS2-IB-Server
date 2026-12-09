@@ -3,10 +3,6 @@ using ServerInfinite.Models.Config;
 
 namespace ServerInfinite.Commands.LoadGameData;
 
-/// <summary>
-/// LoadGameData 21-36 / 38 (route battle / badge parameters, vsac29) and
-/// XrossFesSetting 8/9 (playable_start_date / playable_end_date).
-/// </summary>
 public class RouteBattleSettingCommand : ILoadGameDataCommand
 {
     private readonly CardServerConfig _config;
@@ -18,7 +14,7 @@ public class RouteBattleSettingCommand : ILoadGameDataCommand
 
     public void Fill(Response.LoadGameData loadGameData)
     {
-        var c = _config.GameConfigurations.RouteBattleConfigurations ?? new RouteBattleConfigurations();
+        RouteBattleConfigurations c = _config.GameConfigurations.RouteBattleConfigurations ?? new RouteBattleConfigurations();
         loadGameData.VsPlayerLevelPoint = c.VsPlayerLevelPoint;
         loadGameData.CpuPlayerLevelPoint = c.CpuPlayerLevelPoint;
         loadGameData.ClassWinBadgePoint = c.ClassWinBadgePoint;
@@ -36,7 +32,6 @@ public class RouteBattleSettingCommand : ILoadGameDataCommand
         loadGameData.RootDifficultyBadgeBonus3 = c.RootDifficultyBadgeBonus3;
         loadGameData.RootPatternId = c.RootPatternId;
         loadGameData.GpuHealthCheckReportAvailableFlag = c.GpuHealthCheckReportAvailableFlag;
-
         if (loadGameData.FesSetting != null)
         {
             loadGameData.FesSetting.PlayableStartDate = loadGameData.FesSetting.StartDate;

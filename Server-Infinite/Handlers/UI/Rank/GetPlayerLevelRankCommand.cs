@@ -1,6 +1,6 @@
 using MediatR;
+using Microsoft.EntityFrameworkCore;
 using ServerInfinite.Constants;
-using ServerInfinite.Mapper.Rank;
 using ServerInfinite.Persistence;
 using WebUIInfinite.Shared.Dto.Player;
 using WebUIInfinite.Shared.Dto.Rank;
@@ -21,11 +21,54 @@ public class GetPlayerLevelRankCommandHandler
     
     public Task<PlayerLevelRankData> Handle(GetPlayerLevelRankCommand request, CancellationToken cancellationToken)
     {
-        var playerLevelRankDtos = _context.PlayerLevelRankViews
-            .Where(view => view.Rank <= 100)
-            .OrderBy(view => view.Rank)
-            .Select(view => view.ToPlayerLevelRankDto())
-            .ToList();
+        var rows = (
+            from pl in _context.PlayerLevelDbSet.AsNoTracking()
+            join cp in _context.CardProfiles.AsNoTracking() on pl.CardId equals cp.Id
+            join wl in _context.WinLossRecordDbSet.AsNoTracking() on pl.CardId equals wl.CardId
+            orderby pl.PlayerLevelId descending, pl.PlayerExp descending
+            select new
+            {
+                cp.UserName,
+                pl.PrestigeId,
+                pl.PlayerLevelId,
+                pl.BadgeId,
+                pl.PlayerExp,
+                wl.TotalWin,
+                wl.TotalLose
+            }
+        ).ToList();
+
+        var playerLevelRankDtos = new List<PlayerLevelRankDto>();
+        uint currentRank = 0;
+        uint? prevLevel = null;
+        uint? prevExp = null;
+
+        foreach (var row in rows)
+        {
+            if (prevLevel != row.PlayerLevelId || prevExp != row.PlayerExp)
+            {
+                currentRank++;
+                prevLevel = row.PlayerLevelId;
+                prevExp = row.PlayerExp;
+            }
+
+            if (currentRank > 100)
+            {
+                break;
+            }
+
+            playerLevelRankDtos.Add(new PlayerLevelRankDto
+            {
+                Rank = currentRank,
+                UserName = row.UserName,
+                PrestigeId = row.PrestigeId,
+                PlayerLevelId = row.PlayerLevelId,
+                BadgeId = row.BadgeId,
+                PlayerExp = row.PlayerExp,
+                TotalWin = row.TotalWin,
+                TotalLose = row.TotalLose
+            });
+        }
 
         var expRequirement = new ExpRequirement()
         {

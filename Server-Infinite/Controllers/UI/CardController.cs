@@ -4,7 +4,6 @@ using ServerInfinite.Dtos.Request;
 using ServerInfinite.Handlers.UI.Card;
 using WebUIInfinite.Shared.Dto.Request;
 using WebUIInfinite.Shared.Dto.Response;
-using WebUIInfinite.Shared.Dto.Statistics;
 
 namespace ServerInfinite.Controllers.UI;
 
@@ -35,6 +34,30 @@ public class CardController : BaseController<CardController>
         return response;
     }
 
+    [HttpGet("getBattleSummary/{accessCode}")]
+    [Produces("application/json")]
+    public async Task<ActionResult<CardBattleSummary>> GetBattleSummary(String accessCode)
+    {
+        var response = await _mediator.Send(new GetCardBattleSummaryCommand(accessCode));
+        return response;
+    }
+
+    [HttpGet("getBattlePeriodSummary/{accessCode}")]
+    [Produces("application/json")]
+    public async Task<ActionResult<CardBattlePeriodSummary>> GetBattlePeriodSummary(String accessCode)
+    {
+        var response = await _mediator.Send(new GetCardBattlePeriodSummaryCommand(accessCode));
+        return response;
+    }
+
+    [HttpGet("getMobileSuitBattleStats/{accessCode}/{mobileSuitId}")]
+    [Produces("application/json")]
+    public async Task<ActionResult<MobileSuitBattleStatsDto>> GetMobileSuitBattleStats(String accessCode, uint mobileSuitId)
+    {
+        var response = await _mediator.Send(new GetMobileSuitBattleStatsCommand(accessCode, mobileSuitId));
+        return response;
+    }
+
     [HttpPost("authorize")]
     [Produces("application/json")]
     public async Task<ActionResult<BasicResponse>> Authorize([FromBody] CardAuthorizationRequest request)
@@ -59,11 +82,11 @@ public class CardController : BaseController<CardController>
         return response;
     }
 
-    [HttpGet("statistics/{accessCode}/{chipId}")]
+    [HttpGet("getOfficialHeader/{accessCode}/{chipId}")]
     [Produces("application/json")]
-    public async Task<ActionResult<PlayerStatisticsDto>> GetStatistics(String accessCode, String chipId)
+    public async Task<ActionResult<OfficialPlayerHeaderDto>> GetOfficialHeader(String accessCode, String chipId)
     {
-        var response = await _mediator.Send(new GetPlayerStatisticsCommand(accessCode, chipId));
+        var response = await _mediator.Send(new GetOfficialPlayerHeaderCommand(accessCode, chipId));
         return response;
     }
 }

@@ -1,0 +1,342 @@
+@using WebUIInfinite.Shared.Dto.History
+@using Microsoft.Extensions.Localization
+@using WebUIInfinite.Shared.Resources
+@inject IStringLocalizer<Resource> localizer
+
+<div class="official-tlc">
+    <div class="official-tlc-axis">
+        @foreach (var tick in _ticks)
+        {
+            <span class="official-tlc-tick" style="left:@(tick.Pos.ToString("0.###"))%">@tick.Label</span>
+        }
+    </div>
+
+    <div class="official-tlc-team">@localizer["battle_tl_self"]</div>
+    @foreach (var lane in _selfLanes)
+    {
+        @RenderLane(lane)
+    }
+
+    <div class="official-tlc-team">@localizer["battle_tl_enemy"]</div>
+    @foreach (var lane in _enemyLanes)
+    {
+        @RenderLane(lane)
+    }
+</div>
+
+@code {
+    private const int OlDurationFrames = 10 * 60;
+
+    [Parameter]
+    public required BattleHistorySummary BattleHistorySummary { get; set; }
+
+    private double _totalFrames = 60;
+
+    private List<Tick> _ticks = new();
+
+    private List<Lane> _selfLanes = new();
+
+    private List<Lane> _enemyLanes = new();
+
+    protected override void OnParametersSet()
+    {
+        Build();
+    }
+
+    private RenderFragment RenderLane(Lane lane) => builder =>
+    {
+        builder.OpenElement(0, "div");
+        builder.AddAttribute(1, "class", "official-tlc-lane");
+
+        builder.OpenElement(2, "span");
+        builder.AddAttribute(3, "class", "official-tlc-name");
+        builder.AddContent(4, lane.Name);
+        builder.CloseElement();
+
+        builder.OpenElement(5, "div");
+        builder.AddAttribute(6, "class", "official-tlc-tracks");
+
+        // 觉醒轨道
+        builder.OpenElement(7, "div");
+        builder.AddAttribute(8, "class", "official-tlc-track main");
+
+        foreach (var bar in lane.BurstBars)
+        {
+            builder.OpenElement(9, "span");
+            builder.AddAttribute(10, "class", "official-tlc-bar " + bar.Css);
+            builder.AddAttribute(11, "style", $"left:{bar.Left:0.###}%;width:{bar.Width:0.###}%");
+            builder.CloseElement();
+        }
+
+        foreach (var mark in lane.BurstMarks)
+        {
+            builder.OpenElement(12, "span");
+            builder.AddAttribute(13, "class", "official-tlc-mark");
+            builder.AddAttribute(14, "style", $"left:{mark.Left:0.###}%;background-position:-{mark.Cell * 20}px 0;");
+            builder.CloseElement();
+        }
+
+        foreach (var down in lane.Downs)
+        {
+            builder.OpenElement(15, "span");
+            builder.AddAttribute(16, "class", "official-tlc-down");
+            builder.AddAttribute(17, "style", $"left:{down:0.###}%");
+            builder.AddContent(18, "✕");
+            builder.CloseElement();
+        }
+
+        builder.CloseElement();
+
+        // OL 轨道
+        builder.OpenElement(19, "div");
+        builder.AddAttribute(20, "class", "official-tlc-track ol");
+
+        foreach (var bar in lane.OlBars)
+        {
+            builder.OpenElement(21, "span");
+            builder.AddAttribute(22, "class", "official-tlc-bar " + bar.Css);
+            builder.AddAttribute(23, "style", $"left:{bar.Left:0.###}%;width:{bar.Width:0.###}%");
+            builder.CloseElement();
+        }
+
+        foreach (var mark in lane.OlMarks)
+        {
+            builder.OpenElement(24, "span");
+            builder.AddAttribute(25, "class", "official-tlc-mark ol");
+            builder.AddAttribute(26, "style", $"left:{mark:0.###}%");
+            builder.CloseElement();
+        }
+
+        builder.CloseElement();
+
+        builder.CloseElement();
+        builder.CloseElement();
+    };
+
+    private void Build()
+    {
+        var maxFrame = BattleHistorySummary.ActionItems.Count > 0
+            ? BattleHistorySummary.ActionItems.Max(x => (double) x.FrameTime)
+            : 0;
+
+        var lastDownFrame = BattleHistorySummary.ActionItems
+            .Where(x => x.ActionType == 1)
+            .Select(x => (double) x.FrameTime)
+            .DefaultIfEmpty(0)
+            .Max();
+
+        // 以每局最后一次被击坠作为时间轴终点，避免 OL 固定 10 秒越出对局时长
+        _totalFrames = lastDownFrame > 0
+            ? lastDownFrame
+            : Math.Max(BattleHistorySummary.ElapsedSeconds * 60.0, maxFrame);
+
+        if (_totalFrames <= 0)
+        {
+            _totalFrames = 60;
+        }
+
+        var totalSeconds = Math.Max(1, (int) Math.Ceiling(_totalFrames / 60.0));
+        var tickCount = totalSeconds / 30;
+        _ticks = Enumerable.Range(0, tickCount + 1)
+            .Select(i => i * 30)
+            .Select(s => new Tick
+            {
+                Pos = s * 100.0 / totalSeconds,
+                Label = $"{s / 60}:{s % 60:00}"
+            })
+            .ToList();
+
+        var selfPlayers = new List<BattleHistoryPlayer>();
+        if (BattleHistorySummary.Teammate is not null)
+        {
+            selfPlayers.Add(BattleHistorySummary.Teammate);
+        }
+
+        selfPlayers.Add(BattleHistorySummary.SelfPlayer);
+
+        _selfLanes = selfPlayers.Select(x => BuildLane(x)).ToList();
+        _enemyLanes = BattleHistorySummary.Opponents.Select(x => BuildLane(x)).ToList();
+    }
+
+    private Lane BuildLane(BattleHistoryPlayer player)
+    {
+        var lane = new Lane
+        {
+            Name = player.HasCard ? player.PlayerName : localizer["s_foreign_player"]
+        };
+
+        var actions = BattleHistorySummary.ActionItems
+            .Where(x => x.CardId != 0 && x.CardId == player.CardId)
+            .OrderBy(x => x.FrameTime)
+            .ToList();
+
+        if (actions.Count == 0)
+        {
+            actions = BattleHistorySummary.ActionItems
+                .Where(x => x.PlayerName == player.PlayerName)
+                .OrderBy(x => x.FrameTime)
+                .ToList();
+        }
+
+        var burstColor = BurstColor(player.BurstType);
+
+        double? availableLeft = null;
+        double? burstLeft = null;
+        double? olLeft = null;
+
+        foreach (var action in actions)
+        {
+            var pos = Math.Clamp(action.FrameTime * 100.0 / _totalFrames, 0, 100);
+
+            switch (action.ActionType)
+            {
+                case 1:
+                    lane.Downs.Add(pos);
+                    break;
+                case 2:
+                    availableLeft = pos;
+                    break;
+                case 3:
+                    lane.BurstBars.Add(new Bar
+                    {
+                        Left = availableLeft ?? 0,
+                        Width = Math.Max(0, pos - (availableLeft ?? 0)),
+                        Css = "thin " + burstColor
+                    });
+                    availableLeft = null;
+
+                    lane.BurstMarks.Add(new Mark
+                    {
+                        Left = pos,
+                        Cell = BurstCell(player.BurstType)
+                    });
+
+                    burstLeft = pos;
+                    break;
+                case 4:
+                    if (burstLeft is not null)
+                    {
+                        lane.BurstBars.Add(new Bar
+                        {
+                            Left = burstLeft.Value,
+                            Width = Math.Max(0, pos - burstLeft.Value),
+                            Css = "thick " + burstColor
+                        });
+                        burstLeft = null;
+                    }
+
+                    break;
+                case 5:
+                    olLeft = pos;
+                    break;
+                case 6:
+                    if (olLeft is not null)
+                    {
+                        lane.OlBars.Add(new Bar
+                        {
+                            Left = olLeft.Value,
+                            Width = Math.Max(0, pos - olLeft.Value),
+                            Css = "thin ol"
+                        });
+                        olLeft = null;
+                    }
+
+                    lane.OlMarks.Add(pos);
+
+                    var olEndPos = Math.Clamp((action.FrameTime + OlDurationFrames) * 100.0 / _totalFrames, 0, 100);
+                    lane.OlBars.Add(new Bar
+                    {
+                        Left = pos,
+                        Width = Math.Max(0, olEndPos - pos),
+                        Css = "thick ol"
+                    });
+                    break;
+            }
+        }
+
+        if (availableLeft is not null && availableLeft.Value < 100)
+        {
+            lane.BurstBars.Add(new Bar
+            {
+                Left = availableLeft.Value,
+                Width = Math.Max(0, 100 - availableLeft.Value),
+                Css = "thin " + burstColor
+            });
+        }
+
+        if (burstLeft is not null)
+        {
+            lane.BurstBars.Add(new Bar
+            {
+                Left = burstLeft.Value,
+                Width = Math.Max(0, 100 - burstLeft.Value),
+                Css = "thick " + burstColor
+            });
+        }
+
+        if (olLeft is not null && olLeft.Value < 100)
+        {
+            lane.OlBars.Add(new Bar
+            {
+                Left = olLeft.Value,
+                Width = Math.Max(0, 100 - olLeft.Value),
+                Css = "thin ol"
+            });
+        }
+
+        return lane;
+    }
+
+    private static string BurstColor(uint burstType) => burstType switch
+    {
+        1 => "fighting",
+        2 => "shooting",
+        _ => "extend"
+    };
+
+    private static int BurstCell(uint burstType) => burstType switch
+    {
+        0 => 1,
+        1 => 2,
+        2 => 0,
+        _ => 3
+    };
+
+    private class Tick
+    {
+        public double Pos { get; init; }
+
+        public string Label { get; init; } = string.Empty;
+    }
+
+    private class Bar
+    {
+        public double Left { get; init; }
+
+        public double Width { get; init; }
+
+        public string Css { get; init; } = string.Empty;
+    }
+
+    private class Mark
+    {
+        public double Left { get; init; }
+
+        public int Cell { get; init; }
+    }
+
+    private class Lane
+    {
+        public string Name { get; init; } = string.Empty;
+
+        public List<Bar> BurstBars { get; } = new();
+
+        public List<Mark> BurstMarks { get; } = new();
+
+        public List<Bar> OlBars { get; } = new();
+
+        public List<double> OlMarks { get; } = new();
+
+        public List<double> Downs { get; } = new();
+    }
+}

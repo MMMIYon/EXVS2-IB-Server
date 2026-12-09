@@ -1,0 +1,25 @@
+@* 觉醒（BURST）标记，使用 images/common/burst_mark.png 精灵图。
+   精灵图格子顺序：0=S、1=E、2=F、3=无、4=?（锁定）。
+   数据库编号：0=Extend(E)、1=Fighting(F)、2=Shooting(S)。 *@
+
+@{
+    var index = BurstType switch
+    {
+        0 => 1, // Extend  -> E
+        1 => 2, // Fighting -> F
+        2 => 0, // Shooting -> S
+        3 => 3, // 无
+        4 => 4, // 锁定
+        _ => 3,
+    };
+}
+
+<div class="@Class official-burst-mark" style="background-position: -@(index * 44)px 0;"></div>
+
+@code {
+    [Parameter]
+    public int BurstType { get; set; }
+
+    [Parameter]
+    public string Class { get; set; } = string.Empty;
+}

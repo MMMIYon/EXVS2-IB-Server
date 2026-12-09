@@ -7,64 +7,51 @@
 @inject IDialogService DialogService
 @inject ICommonDataService CommonDataService
 
-<MudCard Outlined="true" Class="my-2" Elevation="5">
-    <MudCardHeader>
-        <MudText>@DisplayLabel</MudText>
-    </MudCardHeader>
-    <MudCardContent>
-        <MudGrid Class="align-center">
-            @for (var i = 0; i < 10; i++)
-            {
-                int index = i;
-                uint stageId = 0;
-                var stageColumnLabel = $"{@localizer["stage"]} {index + 1}";
+<div class="official-subpanel">
+    <div class="official-subpanel-title">@DisplayLabel</div>
+    <div class="official-subpanel-body">
+        @for (var i = 0; i < 10; i++)
+        {
+            int index = i;
+            uint stageId = BasicProfile is not null ? BasicProfile.StageRandoms[i] : 0;
+            var stageImagePath = $"images/stages/{stageId}.webp";
+            var stage = CommonDataService.GetStageById(stageId);
+            var stageName = stage?.Value ?? localizer["unknown_stage"];
 
-                if (BasicProfile is not null)
-                {
-                    stageId = BasicProfile.StageRandoms[i];
-                }
-                
-                var stageImagePath = $"images/stages/{stageId}.webp";
-                var stage = CommonDataService.GetStageById(stageId);
-                var stageName = stage?.Value ?? localizer["unknown_stage"];
-                
-                <MudItem xs="4" sm="5">
-                    <MudField Label="@stageColumnLabel" Variant="Variant.Outlined">
-                        @if (stage is not null && EnableImagePreview)
-                        {
-                            <div class="d-flex justify-center">
-                                <MudImage ObjectPosition="ObjectPosition.Center" Src="@stageImagePath" Fluid="true" ObjectFit="ObjectFit.Cover" Class="rounded-lg" Width="720"/>
-                            </div>
-                        }
-                        <div class="d-flex justify-center">
-                            <MudText Align="Align.Center">@((MarkupString)stageName)</MudText>
-                        </div>
-                    </MudField>
-                </MudItem>
-                <MudItem xs="2" sm="1">
-                    <MudIconButton Variant="Variant.Filled" Size="Size.Small" Icon="@Icons.Material.Filled.Edit" aria-label="edit"
-                                   OnClick="() => OpenChangeStageDialog(index)"/>
-                </MudItem>
-            }
-        </MudGrid>
-    </MudCardContent>
-</MudCard>
+            <div class="official-favms">
+                <div class="official-favms-ms">
+                    <span class="official-sub">@($"{localizer["stage"]} {index + 1}")</span>
+                    @if (stage is not null && EnableImagePreview)
+                    {
+                        <img src="@stageImagePath" alt="" style="max-width:100%;" />
+                    }
+                    <span>@((MarkupString)stageName)</span>
+                </div>
+                <div class="official-favms-actions">
+                    <button class="btn-base thin" @onclick="() => OpenChangeStageDialog(index)">
+                        <i class="fa-solid fa-pen"></i>
+                    </button>
+                </div>
+            </div>
+        }
+    </div>
+</div>
 
 @code
 {
-    [Parameter] 
+    [Parameter]
     public string Type { get; set; } = "Basic";
-    
-    [Parameter] 
+
+    [Parameter]
     public BasicProfile? BasicProfile { get; set; }
-    
-    [Parameter] 
+
+    [Parameter]
     public string DisplayLabel { get; set; } = string.Empty;
 
     [Parameter] public bool EnableImagePreview { get; set; } = true;
 
     private const bool ForDataCollection = false;
-    
+
     private async Task OpenChangeStageDialog(int index)
     {
         uint stageId = 0;
@@ -73,7 +60,7 @@
         {
             stageId = BasicProfile.StageRandoms[index];
         }
-        
+
         var parameters = new DialogParameters
         {
             { "Data", new[] { stageId } },
@@ -92,11 +79,11 @@
             {
                 BasicProfile.StageRandoms[index] = (result.Data as uint[])!.FirstOrDefault();
             }
-            
+
             StateHasChanged();
         }
     }
-    
+
     private static readonly DialogOptions DialogOptions = new()
     {
         CloseOnEscapeKey = false,

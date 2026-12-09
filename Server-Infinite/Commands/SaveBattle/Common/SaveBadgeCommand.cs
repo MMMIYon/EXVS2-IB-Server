@@ -1,7 +1,8 @@
+using nue.protocol.exvs;
 using ServerInfinite.Models.Cards;
+using ServerInfinite.Persistence;
 using ServerInfinite.Models.Cards.Battle;
 using ServerInfinite.Models.Config;
-using ServerInfinite.Persistence;
 
 namespace ServerInfinite.Commands.SaveBattle.Common;
 
@@ -16,7 +17,9 @@ namespace ServerInfinite.Commands.SaveBattle.Common;
 public class SaveBadgeCommand
 {
     private readonly ServerDbContext _context;
+
     private readonly RouteBattleConfigurations _config;
+
     private readonly ILogger? _logger;
 
     public SaveBadgeCommand(ServerDbContext context, CardServerConfig? config = null, ILogger? logger = null)
@@ -28,7 +31,7 @@ public class SaveBadgeCommand
 
     private PlayerLevel? Find(CardProfile cardProfile)
     {
-        var cardId = cardProfile.Id;
+        int cardId = cardProfile.Id;
         var tracked = _context.PlayerLevelDbSet.Local.FirstOrDefault(x => x.CardId == cardId);
         return tracked ?? _context.PlayerLevelDbSet.FirstOrDefault(x => x.CardId == cardId);
     }
@@ -40,15 +43,13 @@ public class SaveBadgeCommand
         {
             return;
         }
-
         var playerLevel = Find(cardProfile);
         if (playerLevel == null)
         {
             return;
         }
-
-        var before = playerLevel.BadgeExp;
-        playerLevel.BadgeExp += obtainedBadgePoint;
+        int before = playerLevel.BadgeExp;
+        playerLevel.BadgeExp = checked(playerLevel.BadgeExp + obtainedBadgePoint);
         _logger?.LogInformation("Badge exp CardId={CardId} badge={BadgeId} exp {Before} -> {After} ({Delta:+#;-#;0})",
             cardProfile.Id, playerLevel.BadgeId, before, playerLevel.BadgeExp, obtainedBadgePoint);
     }
@@ -61,15 +62,13 @@ public class SaveBadgeCommand
         {
             return;
         }
-
-        var oldId = playerLevel.BadgeId;
-        var oldExp = playerLevel.BadgeExp;
+        uint oldId = playerLevel.BadgeId;
+        int oldExp = playerLevel.BadgeExp;
         playerLevel.BadgeId = reportedBadgeId;
         if (_config.ResetBadgeExpOnChange)
         {
             playerLevel.BadgeExp = reportedBadgeId > oldId ? _config.BadgeUpDefaultExp : _config.BadgeDownDefaultExp;
         }
-
         _logger?.LogInformation("Badge {Direction} CardId={CardId} ({Source}): badge {OldId} -> {NewId}, exp {OldExp} -> {NewExp}",
             reportedBadgeId > oldId ? "UP" : "DOWN", cardProfile.Id, source, oldId, reportedBadgeId, oldExp, playerLevel.BadgeExp);
     }

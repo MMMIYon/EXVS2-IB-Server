@@ -1,0 +1,202 @@
+@using WebUIInfinite.Client.Context.ViewCard
+
+@* 官方战绩页风格的数据面板：总战绩 → 模式/时间 → 三个环图 → 明细 *@
+<div class="box">
+    <h3><p class="col-stand fw-b">@Title</p></h3>
+    <ul>
+        <li class="item pa-m">
+            <div class="official-scoretot">
+                <p class="official-scoretot-item">
+                    <span class="official-scoretot-num">@Stats.Total.Battle</span>
+                    <span class="official-scoretot-unit">@localizer["battle_records_unit_battle"]</span>
+                </p>
+                <p class="official-scoretot-item">
+                    <span class="official-scoretot-num">@Stats.Total.Win</span>
+                    <span class="official-scoretot-unit">@localizer["battle_records_unit_win"]</span>
+                </p>
+                <p class="official-scoretot-item">
+                    <span class="official-scoretot-num">@Stats.Total.WinRate.ToString("0.00")</span>
+                    <span class="official-scoretot-unit">@localizer["battle_records_unit_rate"]</span>
+                </p>
+            </div>
+        </li>
+    </ul>
+</div>
+
+<div class="box">
+    <ul>
+        <li class="item pa-m">
+            @foreach (var row in ModeRows)
+            {
+                @LineRow(row.Label, row.Line)
+            }
+        </li>
+        <li class="item pa-m">
+            @foreach (var row in PeriodRows)
+            {
+                @LineRow(row.Label, row.Line)
+            }
+        </li>
+    </ul>
+</div>
+
+<div class="box">
+    <ul class="official-pie-grid @(ShowCostChart ? string.Empty : "official-pie-grid-2")">
+        @if (ShowCostChart)
+        {
+            <li class="official-pie-cell">
+                <DonutChart Values="@Stats.CostUsage" Colors="@CostColors" />
+                <p class="official-pie-title">@localizer["battle_records_pie_cost"]</p>
+                <ul class="official-pie-legend">
+                    @for (var i = 0; i < CostLabels.Length; i++)
+                    {
+                        <li>
+                            <span class="official-pie-dot" style="background:@CostColors[i]"></span>
+                            <span>@CostLabels[i]</span>
+                            <span class="official-pie-percent">@FormatPercent(Stats.CostUsage, i)</span>
+                        </li>
+                    }
+                </ul>
+            </li>
+        }
+        <li class="official-pie-cell">
+            <DonutChart Values="@Stats.BurstUsage" Colors="@BurstColors" />
+            <p class="official-pie-title">@localizer["battle_records_pie_burst"]</p>
+            <ul class="official-pie-legend">
+                @for (var i = 0; i < BurstLabels.Length; i++)
+                {
+                    <li title="@BurstTitles[i]">
+                        <span class="official-pie-dot" style="background:@BurstColors[i]"></span>
+                        <span>@BurstLabels[i]</span>
+                        <span class="official-pie-percent">@FormatPercent(Stats.BurstUsage, i)</span>
+                    </li>
+                }
+            </ul>
+        </li>
+        <li class="official-pie-cell">
+            <DonutChart Values="@Stats.SoloTeamUsage" Colors="@ModeColors" />
+            <p class="official-pie-title">@localizer["battle_records_pie_mode"]</p>
+            <ul class="official-pie-legend">
+                @for (var i = 0; i < ModeLabels.Length; i++)
+                {
+                    <li>
+                        <span class="official-pie-dot" style="background:@ModeColors[i]"></span>
+                        <span>@ModeLabels[i]</span>
+                        <span class="official-pie-percent">@FormatPercent(Stats.SoloTeamUsage, i)</span>
+                    </li>
+                }
+            </ul>
+        </li>
+    </ul>
+    @if (Stats.DistributionApproximate)
+    {
+        <p class="official-stat-note">@localizer["battle_records_approx_note"]</p>
+    }
+</div>
+
+<div class="box">
+    <h3><p class="col-stand fw-b">@localizer["battle_records_detail_title"]</p></h3>
+    <ul>
+        <li class="item pa-m">
+            @foreach (var row in DetailRows)
+            {
+                <dl class="official-detailline">
+                    <dt>@row.Label</dt>
+                    <dd>
+                        @row.Value<span class="official-detailline-unit">@row.Unit</span>
+                    </dd>
+                </dl>
+            }
+        </li>
+    </ul>
+    @if (Stats.DetailPartial)
+    {
+        <p class="official-stat-note">@localizer["battle_records_partial_note"]</p>
+    }
+</div>
+
+@code {
+    private static readonly string[] CostLabels = ["1500", "2000", "2500", "3000"];
+
+    /// <summary>1500 绿 / 2000 蓝 / 2500 橙 / 3000 红（与游戏内 COST 配色一致）。</summary>
+    private static readonly string[] CostColors = ["#8ed400", "#2f8fff", "#ff8900", "#f7003a"];
+
+    private static readonly string[] BurstLabels = ["E", "F", "S"];
+
+    /// <summary>E 觉 绿 / F 觉 红 / S 觉 蓝（顺序与 BurstLabels 一致）。</summary>
+    private static readonly string[] BurstColors = ["#8ed400", "#f7003a", "#2f8fff"];
+
+    [Parameter]
+    public BattleRecordStats Stats { get; set; } = new();
+
+    [Parameter]
+    public string Title { get; set; } = string.Empty;
+
+    /// <summary>是否显示「机体 COST 使用比例」环图（单机体页面不需要）。</summary>
+    [Parameter]
+    public bool ShowCostChart { get; set; } = true;
+
+    private string[] ModeLabels =>
+    [
+        localizer["battle_records_solo"],
+        localizer["battle_records_team"]
+    ];
+
+    private static readonly string[] ModeColors = ["#4f81bd", "#c0504d"];
+
+    private string[] BurstTitles =>
+    [
+        localizer["battle_records_burst_extend"],
+        localizer["battle_records_burst_fighting"],
+        localizer["battle_records_burst_shooting"]
+    ];
+
+    private IEnumerable<(string Label, BattleRecordLine Line)> ModeRows =>
+    [
+        (localizer["battle_records_solo"], Stats.Solo),
+        (localizer["battle_records_team"], Stats.Team)
+    ];
+
+    private IEnumerable<(string Label, BattleRecordLine Line)> PeriodRows =>
+    [
+        (localizer["battle_records_today"], Stats.Today),
+        (localizer["battle_records_week"], Stats.Week),
+        (localizer["battle_records_month"], Stats.Month)
+    ];
+
+    private IEnumerable<(string Label, uint Value, string Unit)> DetailRows =>
+    [
+        (localizer["battle_records_stat_enemy_defeated"], Stats.EnemyDefeated, localizer["battle_records_unit_machine"]),
+        (localizer["battle_records_stat_enemy_lost"], Stats.EnemyLost, localizer["battle_records_unit_machine"]),
+        (localizer["battle_records_stat_no_damage"], Stats.NoDamageBattle, localizer["battle_records_unit_times"]),
+        (localizer["battle_records_stat_all_destroy"], Stats.AllDestroyBattle, localizer["battle_records_unit_times"]),
+        (localizer["battle_records_stat_perfect"], Stats.PerfectBattle, localizer["battle_records_unit_times"]),
+        (localizer["battle_records_stat_ten_wins"], Stats.TenConsecutiveWin, localizer["battle_records_unit_times"])
+    ];
+
+    private RenderFragment LineRow(string label, BattleRecordLine line) =>
+        @<dl class="official-statline">
+            <dt>@label</dt>
+            <dd>
+                <span class="official-statline-cell">
+                    @line.Battle<span class="official-statline-unit">@localizer["battle_records_unit_battle"]</span>
+                </span>
+                <span class="official-statline-cell">
+                    @line.Win<span class="official-statline-unit">@localizer["battle_records_unit_win"]</span>
+                </span>
+                <span class="official-statline-cell">
+                    @line.WinRate.ToString("0.00")<span class="official-statline-unit">@localizer["battle_records_unit_rate"]</span>
+                </span>
+            </dd>
+        </dl>;
+
+    private static string FormatPercent(IReadOnlyList<double> values, int index)
+    {
+        if (index < 0 || index >= values.Count)
+        {
+            return "0%";
+        }
+
+        return values[index].ToString("0.0") + "%";
+    }
+}

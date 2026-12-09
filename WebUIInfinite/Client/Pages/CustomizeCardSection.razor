@@ -1,0 +1,213 @@
+@page "/Cards/Customize/{ChipId}/{Section}"
+@inherits CustomizeCardPageBase
+
+<PageTitle>@SectionTitle</PageTitle>
+
+@if (_errorMessage is not null)
+{
+    <div class="box">
+        <h3><p>Error</p></h3>
+        <ul><li class="pa-m">@_errorMessage</li></ul>
+    </div>
+    return;
+}
+
+@if (_loading)
+{
+    <div class="box">
+        <h3><p>Loading...</p></h3>
+        <ul><li class="pa-m">...</li></ul>
+    </div>
+}
+else
+{
+    <h2><p class="header-title"><span class="category-icon setting"></span>@SectionTitle</p></h2>
+
+    @switch (Section)
+    {
+        case "name":
+            <WebUIInfinite.Client.Pages.Components.Customize.CustomizeGeneralInfo
+                Part="name"
+                CustomizeCardContext="@_customizeCardContext"
+                ProgressContext="@_progressContext"
+                SaveTask="() => _basicProfileSaver.Save(_customizeCardContext, _progressContext, Snackbar, StateHasChanged)"
+                EnableImagePreview="@EnableImagePreview" />
+            break;
+
+        case "quickstart":
+            <WebUIInfinite.Client.Pages.Components.Customize.CustomizeGeneralInfo
+                Part="quickstart"
+                CustomizeCardContext="@_customizeCardContext"
+                ProgressContext="@_progressContext"
+                SaveTask="() => _basicProfileSaver.Save(_customizeCardContext, _progressContext, Snackbar, StateHasChanged)"
+                EnableImagePreview="@EnableImagePreview" />
+            break;
+
+        case "radar":
+            <WebUIInfinite.Client.Pages.Components.Customize.CustomizeGeneralInfo
+                Part="radar"
+                CustomizeCardContext="@_customizeCardContext"
+                ProgressContext="@_progressContext"
+                SaveTask="() => _basicProfileSaver.Save(_customizeCardContext, _progressContext, Snackbar, StateHasChanged)"
+                EnableImagePreview="@EnableImagePreview" />
+            break;
+
+        case "marker":
+            <WebUIInfinite.Client.Pages.Components.Customize.CustomizeGeneralInfo
+                Part="marker"
+                CustomizeCardContext="@_customizeCardContext"
+                ProgressContext="@_progressContext"
+                SaveTask="() => _basicProfileSaver.Save(_customizeCardContext, _progressContext, Snackbar, StateHasChanged)"
+                EnableImagePreview="@EnableImagePreview" />
+            break;
+
+        case "bgm":
+            <WebUIInfinite.Client.Pages.Components.Customize.CustomizeGeneralInfo
+                Part="bgm"
+                CustomizeCardContext="@_customizeCardContext"
+                ProgressContext="@_progressContext"
+                SaveTask="() => _basicProfileSaver.Save(_customizeCardContext, _progressContext, Snackbar, StateHasChanged)"
+                EnableImagePreview="@EnableImagePreview" />
+            break;
+
+        case "gauge":
+            <WebUIInfinite.Client.Pages.Components.Customize.CustomizeGeneralInfo
+                Part="gauge"
+                CustomizeCardContext="@_customizeCardContext"
+                ProgressContext="@_progressContext"
+                SaveTask="() => _basicProfileSaver.Save(_customizeCardContext, _progressContext, Snackbar, StateHasChanged)"
+                EnableImagePreview="@EnableImagePreview" />
+            break;
+
+        case "title":
+            <WebUIInfinite.Client.Pages.Components.Customize.CustomizeGeneralInfo
+                Part="title"
+                CustomizeCardContext="@_customizeCardContext"
+                ProgressContext="@_progressContext"
+                SaveTask="() => _basicProfileSaver.Save(_customizeCardContext, _progressContext, Snackbar, StateHasChanged)"
+                EnableImagePreview="@EnableImagePreview" />
+            break;
+
+        case "favms":
+            <WebUIInfinite.Client.Pages.Components.Customize.CustomizeFavouriteMsInfo
+                CustomizeCardContext="@_customizeCardContext"
+                ProgressContext="@_progressContext"
+                SaveTask="() => _favouriteMobileSuitSaver.Save(_customizeCardContext, _progressContext, Snackbar, StateHasChanged)"
+                EnableImagePreview="@EnableImagePreview" />
+            break;
+
+        case "message":
+            <WebUIInfinite.Client.Pages.Components.Customize.CustomizeCommunicationMessageTab
+                CustomizeCardContext="@_customizeCardContext"
+                ProgressContext="@_progressContext"
+                SaveTask="() => _customMessageGroupSaver.Save(_customizeCardContext, _progressContext, Snackbar, StateHasChanged)"
+                EnableImagePreview="@EnableImagePreview" />
+            break;
+
+        case "training":
+            <WebUIInfinite.Client.Pages.Components.Customize.CustomizeTrainingProfile
+                CustomizeCardContext="@_customizeCardContext"
+                ProgressContext="@_progressContext"
+                SaveTask="() => _TrainingProfileSaver.Save(_customizeCardContext, _progressContext, Snackbar, StateHasChanged)" />
+            break;
+
+        case "navi":
+            <WebUIInfinite.Client.Pages.Components.Customize.CustomizeNaviInfo
+                CustomizeCardContext="@_customizeCardContext"
+                ProgressContext="@_progressContext"
+                SaveTask="() => _naviProfileSaver.Save(_customizeCardContext, _progressContext, Snackbar, StateHasChanged)"
+                SaveNaviCostumeTask="() => _naviCostumeSaver.Save(_customizeCardContext, _progressContext, Snackbar, StateHasChanged)" />
+            break;
+
+        case "mscostume":
+            <WebUIInfinite.Client.Pages.Components.Customize.CustomizeMsCostume
+                CustomizeCardContext="@_customizeCardContext"
+                ProgressContext="@_progressContext"
+                SaveTask="() => _msCostumeSaver.Save(_customizeCardContext, _progressContext, Snackbar, StateHasChanged)" />
+            break;
+
+        case "msskin":
+            <WebUIInfinite.Client.Pages.Components.Customize.CustomizeMsSkin
+                CustomizeCardContext="@_customizeCardContext"
+                ProgressContext="@_progressContext"
+                SaveTask="() => _msSkinSaver.Save(_customizeCardContext, _progressContext, Snackbar, StateHasChanged)" />
+            break;
+
+        case "sticker":
+            <WebUIInfinite.Client.Pages.Components.Customize.CustomizeDefaultSticker
+                CustomizeCardContext="@_customizeCardContext"
+                ProgressContext="@_progressContext"
+                SaveTask="() => _defaultStickerSettingSaver.Save(_customizeCardContext, _progressContext, Snackbar, StateHasChanged)"
+                EnableImagePreview="@EnableImagePreview" />
+            break;
+
+        case "mssticker":
+            <WebUIInfinite.Client.Pages.Components.Customize.CustomizeMobileSuitSticker
+                CustomizeCardContext="@_customizeCardContext"
+                ProgressContext="@_progressContext"
+                SaveTask="() => _mobileSuitStickerSettingsSaver.Save(_customizeCardContext, _progressContext, Snackbar, StateHasChanged)"
+                EnableImagePreview="@EnableImagePreview" />
+            break;
+
+        case "gamepad":
+            <WebUIInfinite.Client.Pages.Components.Customize.CustomizeGamepad
+                CustomizeCardContext="@_customizeCardContext"
+                ProgressContext="@_progressContext"
+                SaveTask="() => _gamepadConfigSaver.Save(_customizeCardContext, _progressContext, Snackbar, StateHasChanged)" />
+            break;
+
+        default:
+            <div class="box">
+                <h3><p>Unknown section</p></h3>
+                <ul><li class="pa-m">@Section</li></ul>
+            </div>
+            break;
+    }
+
+    <div class="box">
+        <ul>
+            <li class="item">
+                <a href="@BackHref" class="right-arrow">
+                    <p class="fz-l fw-b col-stand pa-s">@localizer["s_back"]</p>
+                </a>
+            </li>
+        </ul>
+    </div>
+}
+
+@code {
+    [Parameter]
+    public string Section { get; set; } = string.Empty;
+
+    private static readonly HashSet<string> _basicSections = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "name", "favms", "message", "training", "quickstart", "radar", "marker"
+    };
+
+    private string BackHref => _basicSections.Contains(Section)
+        ? $"Cards/Customize/{ChipId}/basic"
+        : Section == "gamepad"
+            ? "/"
+            : $"Cards/Customize/{ChipId}/customize";
+
+    private string SectionTitle => Section switch
+    {
+        "name" => localizer["s_username"],
+        "favms" => localizer["s_favorite"],
+        "message" => localizer["s_communication"],
+        "training" => localizer["s_training"],
+        "quickstart" => localizer["s_quickstart"],
+        "radar" => localizer["s_radar"],
+        "marker" => localizer["s_marker"],
+        "gauge" => localizer["s_gameui"],
+        "title" => localizer["s_title"],
+        "navi" => localizer["s_navigator"],
+        "mscostume" => localizer["s_costume"],
+        "msskin" => localizer["s_mscolor"],
+        "bgm" => localizer["s_bgm"],
+        "sticker" => localizer["s_preset_sticker"],
+        "mssticker" => localizer["s_ms_sticker"],
+        "gamepad" => localizer["s_gamepad"],
+        _ => localizer["customizationheader"],
+    };
+}

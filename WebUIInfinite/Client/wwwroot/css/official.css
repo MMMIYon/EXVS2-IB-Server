@@ -1,0 +1,1627 @@
+/* =====================================================================
+   官方样式适配?   官方 style.css / pc-style.css 已提供整体视觉（蓝底 bg.jpg / 外框 / 面板 / 按钮）?   本文件只做必要适配：窄列宽?+ 桥接 MudBlazor 组件 + 右下 MENU 按钮?   ===================================================================== */
+
+/* ---------- 外框收窄为官?606px 居中窄列 ---------- */
+.wrap {
+    position: relative;
+    left: 0;
+    width: 606px;
+    max-width: 96%;
+    margin: 0 auto;
+    min-height: calc(100vh - 30px);
+}
+.content {
+    padding: 0 0 48px;
+    overflow: visible;
+}
+
+/* 顶部 h1 文字隐藏（pc_header.png 本身?GUNDAM VS. MOBILE 字样?*/
+.header h1 {
+    margin: 0;
+    font-size: 0;
+    line-height: 0;
+    color: transparent;
+}
+
+/* ---------- MudBlazor 填充按钮 ?官方 .btn-base（青?+ 内嵌高光?---------- */
+.mud-button-root.mud-button-filled {
+    background: #007399 !important;
+    color: #fff !important;
+    border-radius: 6px !important;
+    font-weight: 700 !important;
+    box-shadow: 2px 2px 1px 0 rgba(255, 255, 255, 0.5) inset,
+        -2px -2px 1px 0 rgba(0, 0, 0, 0.5) inset,
+        0 2px 0 0 rgba(0, 0, 0, 0.5) !important;
+}
+.mud-button-root.mud-button-filled.mud-button-filled-secondary,
+.mud-button-root.mud-button-filled.mud-button-filled-error {
+    background: #787878 !important;
+}
+.mud-button-root.mud-button-filled.mud-button-filled-success {
+    background: #35c07a !important;
+}
+
+/* 描边 / 文本按钮 ?青色 */
+.mud-button-root.mud-button-outlined,
+.mud-button-root.mud-button-text {
+    color: #00c8e6 !important;
+}
+.mud-button-root.mud-button-outlined {
+    border-color: rgba(0, 200, 230, 0.6) !important;
+}
+
+/* ---------- 卡片 ?官方 .box（黑半透明 + 青色发光?---------- */
+.mud-card {
+    background: rgba(0, 0, 0, 0.85) !important;
+    border-radius: 8px;
+    filter: drop-shadow(0 0 2px rgba(0, 226, 255, 1));
+}
+
+/* ---------- 对话?---------- */
+.mud-dialog {
+    background: #0d141b;
+    border: 1px solid rgba(0, 200, 230, 0.25);
+    border-radius: 8px;
+    box-shadow: inset 0 0 4px rgba(0, 200, 230, 0.8);
+}
+
+/* ---------- 表格 ---------- */
+.mud-table {
+    background: rgba(0, 0, 0, 0.6);
+}
+
+/* ---------- 输入?---------- */
+.mud-input-control {
+    --mud-palette-lines-inputs: rgba(0, 200, 230, 0.45);
+}
+
+/* ---------- 通用强调 ---------- */
+.official-main h1,
+.official-main h2 {
+    color: #00c8e6;
+    text-shadow: 0 0 10px rgba(0, 200, 230, 0.55);
+}
+
+/* ---------- 右下角竖?MENU 按钮（官方风格） ---------- */
+.official-menu-trigger {
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    z-index: 1300;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 46px;
+    height: 120px;
+    background: linear-gradient(180deg, #0b8fb3 0%, #007399 100%);
+    color: #fff;
+    font-size: 1.4rem;
+    font-weight: 700;
+    letter-spacing: 3px;
+    writing-mode: vertical-rl;
+    border-radius: 6px;
+    box-shadow: 2px 2px 1px rgba(255, 255, 255, 0.35) inset,
+        -2px -2px 1px rgba(0, 0, 0, 0.5) inset,
+        0 2px 0 rgba(0, 0, 0, 0.5);
+    cursor: pointer;
+}
+
+/* ---------- 官方风格输入?---------- */
+.official-input {
+    width: 100%;
+    padding: 10px 12px;
+    background: rgba(0, 0, 0, 0.6);
+    border: 1px solid rgba(0, 200, 230, 0.5);
+    border-radius: 6px;
+    color: #fff;
+    font-size: 1.6rem;
+    outline: none;
+}
+.official-input:focus {
+    border-color: #00c8e6;
+    box-shadow: 0 0 6px rgba(0, 200, 230, 0.6);
+}
+
+/* ---------- 官方风格标签 / ?---------- */
+.official-label {
+    display: block;
+    color: #00c8e6;
+    font-size: 1.3rem;
+    margin-bottom: 4px;
+}
+.official-value {
+    display: block;
+    color: #fff;
+    font-family: monospace;
+    font-size: 1.6rem;
+}
+
+/* ---------- 官方风格表格 ---------- */
+.official-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 1.4rem;
+}
+.official-table th,
+.official-table td {
+    padding: 8px 6px;
+    border-bottom: 1px solid rgba(0, 200, 230, 0.2);
+    color: #dff3fa;
+    text-align: left;
+}
+.official-table th {
+    color: #00c8e6;
+    font-weight: 700;
+    background: rgba(0, 200, 230, 0.08);
+}
+.official-table tr:hover td {
+    background: rgba(0, 200, 230, 0.06);
+}
+.official-subtitle {
+    color: #00c8e6;
+    font-size: 1.6rem;
+    margin: 16px 0 8px;
+    font-weight: 700;
+}
+.official-ms-cell {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.official-ms-cell img {
+    width: 110px;
+    border-radius: 4px;
+}
+
+/* ---------- 官方风格标签页（覆盖 MudTabs?---------- */
+.official-tabs-wrap {
+    padding: 8px !important;
+}
+.official-tabs {
+    background: transparent !important;
+}
+.official-tabs .mud-tabs-toolbar {
+    background: rgba(0, 0, 0, 0.5) !important;
+    border-radius: 6px;
+}
+.official-tabs .mud-tab {
+    font-weight: 700 !important;
+    color: #cfe9f1 !important;
+}
+.official-tabs .mud-tab.mud-tab-active {
+    color: #00c8e6 !important;
+    background: rgba(0, 200, 230, 0.10) !important;
+}
+
+/* ---------- 官方开?/ ?---------- */
+.official-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+.official-check {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 46px;
+    height: 24px;
+    border-radius: 12px;
+    background: rgba(0, 0, 0, 0.6);
+    border: 1px solid rgba(0, 200, 230, 0.5);
+    position: relative;
+    cursor: pointer;
+    flex: 0 0 auto;
+}
+.official-check::before {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #7f8c93;
+    transition: all .15s ease;
+}
+.official-check:checked {
+    background: rgba(0, 200, 230, 0.25);
+    border-color: #00c8e6;
+}
+.official-check:checked::before {
+    left: 24px;
+    background: #00c8e6;
+    box-shadow: 0 0 6px rgba(0, 200, 230, 0.8);
+}
+
+/* ---------- 官方可选项宫格 ---------- */
+.official-choice-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-top: 8px;
+}
+.official-choice {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 6px;
+    background: rgba(0, 0, 0, 0.6);
+    border: 1px solid rgba(0, 200, 230, 0.35);
+    border-radius: 6px;
+    color: #dff3fa;
+    font-size: 1.1rem;
+    cursor: pointer;
+}
+.official-choice img {
+    width: 100%;
+    border-radius: 4px;
+}
+.official-choice.selected {
+    border-color: #00c8e6;
+    box-shadow: 0 0 8px rgba(0, 200, 230, 0.7);
+    background: rgba(0, 200, 230, 0.12);
+}
+.official-choice:hover {
+    border-color: #00c8e6;
+}
+
+/* ---------- 官方折叠面板 ---------- */
+.official-details {
+    border: 1px solid rgba(0, 200, 230, 0.3);
+    border-radius: 6px;
+    background: rgba(0, 0, 0, 0.4);
+    padding: 8px 12px;
+}
+.official-details summary {
+    cursor: pointer;
+    color: #00c8e6;
+    font-weight: 700;
+}
+.official-details-body {
+    padding-top: 8px;
+}
+
+/* ---------- 官方收藏机体卡片 ---------- */
+.official-favms {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    background: rgba(0, 0, 0, 0.5);
+    border: 1px solid rgba(0, 200, 230, 0.25);
+    border-radius: 6px;
+    padding: 8px;
+    margin-top: 8px;
+}
+.official-favms-ms {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1 1 220px;
+}
+.official-favms-ms img {
+    width: 120px;
+    border-radius: 4px;
+}
+.official-favms-pilot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 110px;
+}
+.official-favms-pilot img {
+    width: 100px;
+    border-radius: 4px;
+}
+.official-favms-burst {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 70px;
+}
+.official-favms-burst img {
+    width: 55px;
+}
+.official-favms-actions {
+    display: flex;
+    gap: 8px;
+    margin-left: auto;
+}
+
+/* ---------- 官方机体?---------- */
+.official-msrow {
+    margin-bottom: 12px;
+}
+.official-msrow-head {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin-bottom: 8px;
+    color: #00c8e6;
+    font-weight: 700;
+}
+.official-sub {
+    color: #9fb3bd;
+    font-weight: 400;
+    font-size: 1.2rem;
+}
+
+/* ---------- 官方子面板（嵌套在父面板内） ---------- */
+.official-subpanel {
+    border: 1px solid rgba(0, 200, 230, 0.2);
+    border-radius: 6px;
+    background: rgba(0, 0, 0, 0.4);
+    padding: 10px 12px;
+    margin-top: 10px;
+}
+.official-subpanel-title {
+    color: #00c8e6;
+    font-weight: 700;
+    font-size: 1.4rem;
+    margin-bottom: 8px;
+}
+.official-subpanel-body {
+    color: #dff3fa;
+}
+
+/* 等级?*/
+.official-levelrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+}
+.official-levelrow .official-plv {
+    width: 120px;
+}
+
+/* EXP 进度?*/
+.official-expbar {
+    height: 14px;
+    border-radius: 7px;
+    background: rgba(0, 0, 0, 0.7);
+    border: 1px solid rgba(0, 200, 230, 0.4);
+    overflow: hidden;
+    margin-top: 10px;
+}
+.official-expbar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #007399 0%, #00c8e6 100%);
+    box-shadow: 0 0 8px rgba(0, 200, 230, 0.6);
+}
+.official-expbar-text {
+    text-align: center;
+    font-size: 1.2rem;
+    margin-top: 4px;
+    color: #cfe9f1;
+}
+
+/* ---------- 通讯消息?---------- */
+.official-msg-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.official-msg-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    border-bottom: 1px solid rgba(0, 200, 230, 0.15);
+    padding-bottom: 8px;
+}
+.official-msg-text {
+    flex: 1 1 260px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+.official-msg-stamp {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 90px;
+}
+.official-msg-stamp img {
+    max-width: 80px;
+}
+.official-msg-actions {
+    display: flex;
+    gap: 6px;
+}
+
+/* ---------- 官方卡片宫格 / 缎带 ---------- */
+.official-card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 10px;
+}
+.official-ribbon-row {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 8px;
+}
+.official-ribbon {
+    flex: 1;
+    height: 10px;
+    border-radius: 3px;
+}
+
+/* ---------- 官方战斗历史?---------- */
+.official-battle-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+.official-battle {
+    border: 1px solid rgba(0, 200, 230, 0.25);
+    border-radius: 6px;
+    background: rgba(0, 0, 0, 0.45);
+    padding: 10px 12px;
+}
+.official-battle-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+    font-size: 1.2rem;
+    color: #cfe9f1;
+}
+.official-battle-result {
+    font-weight: 700;
+    padding: 1px 8px;
+    border-radius: 4px;
+}
+.official-battle-result.win {
+    color: #00e0ff;
+    background: rgba(0, 200, 230, 0.15);
+}
+.official-battle-result.lose {
+    color: #ff8a8a;
+    background: rgba(255, 80, 80, 0.15);
+}
+.official-battle-streak {
+    color: #f5c542;
+    font-weight: 700;
+}
+.official-battle-body {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.official-battle-team,
+.official-battle-foes {
+    flex: 1 1 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+}
+.official-battle-vs {
+    flex: 0 0 70px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+}
+.official-battle-vs img {
+    max-width: 60px;
+}
+.official-battle-foot {
+    margin-top: 8px;
+}
+
+/* ---------- 官方战斗玩家行 ---------- */
+.official-player-row {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    background: rgba(0, 0, 0, 0.4);
+    border: 1px solid rgba(0, 200, 230, 0.15);
+    border-radius: 6px;
+    padding: 6px 8px;
+    min-width: 0;
+    overflow: hidden;
+}
+.official-player-names {
+    display: flex;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 1.1rem;
+    min-width: 0;
+}
+.official-player-name {
+    color: #dff3fa;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    flex: 0 1 auto;
+}
+.official-player-ms {
+    color: #cfe9f1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    flex: 0 1 auto;
+    text-align: right;
+}
+.official-player-images {
+    display: flex;
+    align-items: flex-start;
+    gap: 4px;
+}
+.official-player-ms-img {
+    width: 84px;
+    max-width: 62%;
+    border-radius: 4px;
+}
+.official-player-burst-img {
+    width: 34px;
+    flex: 0 0 auto;
+}
+.official-player-mastery {
+    width: 64px;
+    align-self: flex-start;
+}
+
+/* ---------- 官方战斗时间?---------- */
+.official-timeline {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 420px;
+    overflow-y: auto;
+}
+.official-timeline-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 8px;
+    border-left: 3px solid #007399;
+    background: rgba(0, 200, 230, 0.05);
+    border-radius: 0 4px 4px 0;
+    font-size: 1.2rem;
+}
+.official-timeline-item.teammate {
+    border-left-color: #35c07a;
+}
+.official-timeline-item.opponent {
+    border-left-color: #ff5b5b;
+}
+.official-timeline-time {
+    color: #00c8e6;
+    font-family: monospace;
+    flex: 0 0 48px;
+}
+.official-timeline-name {
+    color: #dff3fa;
+    font-weight: 700;
+    flex: 0 0 auto;
+}
+.official-timeline-msg {
+    color: #cfe9f1;
+}
+
+/* ---------- 官方对话框内?---------- */
+.official-dialog-title {
+    color: #00c8e6;
+    font-weight: 700;
+    font-size: 1.6rem;
+}
+.official-dialog-body {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    color: #dff3fa;
+    max-height: 70vh;
+    overflow-y: auto;
+}
+
+/* ---------- 官方选择器列?---------- */
+.official-pick-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    max-height: 60vh;
+    overflow-y: auto;
+    border: 1px solid rgba(0, 200, 230, 0.2);
+    border-radius: 6px;
+    padding: 4px;
+}
+.official-pick-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 6px 8px;
+    background: rgba(0, 0, 0, 0.4);
+    border: 1px solid transparent;
+    border-radius: 4px;
+    color: #dff3fa;
+    font-size: 1.2rem;
+    text-align: left;
+    cursor: pointer;
+}
+.official-pick-row:hover {
+    border-color: rgba(0, 200, 230, 0.5);
+    background: rgba(0, 200, 230, 0.08);
+}
+.official-pick-row.selected {
+    border-color: #00c8e6;
+    background: rgba(0, 200, 230, 0.15);
+    box-shadow: 0 0 8px rgba(0, 200, 230, 0.5);
+}
+.official-pick-id {
+    flex: 0 0 48px;
+    color: #00c8e6;
+    font-family: monospace;
+}
+.official-pick-name {
+    flex: 1 1 120px;
+    font-weight: 700;
+}
+.official-pick-cat {
+    flex: 0 0 auto;
+    color: #9fb3bd;
+}
+.official-pick-clue {
+    flex: 1 1 120px;
+    color: #9fb3bd;
+    font-size: 1.1rem;
+}
+.official-pick-img {
+    max-height: 40px;
+    max-width: 90px;
+    border-radius: 3px;
+}
+
+/* ---------- BGM 排序双栏 ---------- */
+.official-bgm-cols {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+}
+.official-bgm-pick {
+    flex: 1 1 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+.official-bgm-order {
+    flex: 0 0 220px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.official-order-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 4px 8px;
+    background: rgba(0, 0, 0, 0.4);
+    border: 1px solid rgba(0, 200, 230, 0.2);
+    border-radius: 4px;
+}
+.official-order-name {
+    color: #dff3fa;
+    font-size: 1.2rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.official-order-actions {
+    display: flex;
+    gap: 4px;
+}
+.official-order-actions .btn-base {
+    padding: 2px 8px;
+    width: auto;
+}
+
+/* ---------- 语言选择器（顶栏右上?---------- */
+.header {
+    position: relative;
+}
+.official-lang {
+    position: absolute;
+    right: 10px;
+    top: 2px;
+    z-index: 5;
+}
+.official-lang-select {
+    background: rgba(0, 0, 0, 0.75);
+    color: #dff3fa;
+    border: 1px solid rgba(0, 200, 230, 0.5);
+    border-radius: 4px;
+    font-size: 1.1rem;
+    padding: 2px 6px;
+    outline: none;
+}
+
+/* ---------- 图片点击放大 ---------- */
+.official-zoomable {
+    cursor: zoom-in;
+}
+.official-zoom-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.88);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 3000;
+    cursor: zoom-out;
+    padding: 16px;
+}
+.official-zoom-img {
+    width: 94vw;
+    height: 94vh;
+    object-fit: contain;
+    border-radius: 8px;
+}
+
+/* ---------- 分页 ---------- */
+.official-pager {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 10px;
+}
+.official-pager .btn-base {
+    width: auto;
+    padding: 4px 16px;
+}
+.official-pager-info {
+    color: #cfe9f1;
+    font-size: 1.2rem;
+}
+
+/* ---------- 觉醒标记 ---------- */
+.official-burst-mark {
+    width: 44px;
+    height: 44px;
+    background-image: url(../images/common/burst_mark.png);
+    background-repeat: no-repeat;
+    background-size: 220px 44px;
+    flex: 0 0 auto;
+}
+/* ---------- 对战时间轴图 ---------- */
+.official-tlc {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    background: #06121a;
+    border: 1px solid rgba(0, 200, 230, 0.25);
+    border-radius: 6px;
+    padding: 8px;
+}
+.official-tlc-axis {
+    position: relative;
+    height: 18px;
+    margin-left: 96px;
+    border-bottom: 1px solid rgba(0, 200, 230, 0.3);
+}
+.official-tlc-tick {
+    position: absolute;
+    top: 0;
+    transform: translateX(-50%);
+    color: #9fd8e8;
+    font-size: 1rem;
+    white-space: nowrap;
+}
+.official-tlc-team {
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 1.2rem;
+    text-align: center;
+    background: #0b1d28;
+    border-radius: 4px;
+    padding: 2px 0;
+    margin-top: 6px;
+}
+.official-tlc-lane {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.official-tlc-name {
+    width: 90px;
+    flex: 0 0 90px;
+    color: #dff3fa;
+    font-size: 1.05rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-align: right;
+}
+.official-tlc-track {
+    position: relative;
+    flex: 1 1 auto;
+    height: 22px;
+    background: rgba(255, 255, 255, 0.06);
+    border-radius: 3px;
+    overflow: hidden;
+}
+.official-tlc-bar {
+    position: absolute;
+    top: 0;
+    height: 100%;
+    border-radius: 2px;
+}
+.official-tlc-bar.available {
+    background: linear-gradient(90deg, #8f9ba3, #c3ccd2);
+}
+.official-tlc-bar.fighting {
+    background: linear-gradient(90deg, #b8442a, #ff8a4c, #f4c542);
+}
+.official-tlc-bar.shooting {
+    background: linear-gradient(90deg, #1f5fb0, #35c0f0, #b8f0ff);
+}
+.official-tlc-bar.extend {
+    background: linear-gradient(90deg, #1f7a3a, #3fd06a, #b8f7c8);
+}
+.official-tlc-down {
+    position: absolute;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    color: #ff2d2d;
+    font-weight: 700;
+    font-size: 1.3rem;
+    text-shadow: 0 0 4px #000;
+}
+.official-tlc-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    margin-top: 6px;
+    padding: 6px 8px;
+    background: rgba(0, 0, 0, 0.35);
+    border-radius: 6px;
+}
+.official-tlc-leg {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #dff3fa;
+    font-size: 1.05rem;
+}
+.official-tlc-leg i {
+    display: inline-block;
+    width: 38px;
+    height: 10px;
+    border-radius: 2px;
+}
+.official-tlc-leg i.available { background: linear-gradient(90deg, #8f9ba3, #c3ccd2); }
+.official-tlc-leg i.fighting { background: linear-gradient(90deg, #b8442a, #ff8a4c, #f4c542); }
+.official-tlc-leg i.shooting { background: linear-gradient(90deg, #1f5fb0, #35c0f0, #b8f0ff); }
+.official-tlc-leg i.extend { background: linear-gradient(90deg, #1f7a3a, #3fd06a, #b8f7c8); }
+.official-tlc-leg i.down {
+    width: auto;
+    height: auto;
+    color: #ff2d2d;
+    background: none;
+    font-size: 1.2rem;
+    font-weight: 700;
+}
+.official-tlc-bar.ol-available {
+    background: repeating-linear-gradient(90deg, #ffffff 0 6px, #9fb0b8 6px 12px);
+    border: 1px solid #ffffff;
+}
+.official-tlc-bar.ol-active {
+    background: repeating-linear-gradient(135deg, #ffffff 0 5px, #6f7f88 5px 10px);
+    border: 1px solid #ffffff;
+}
+.official-tlc-bar.cross {
+    background: repeating-linear-gradient(45deg, #26343c 0 4px, #4f6069 4px 8px);
+    z-index: 2;
+}
+.official-tlc-leg i.ol-available { background: repeating-linear-gradient(90deg, #ffffff 0 6px, #9fb0b8 6px 12px); }
+.official-tlc-leg i.ol-active { background: repeating-linear-gradient(135deg, #ffffff 0 5px, #6f7f88 5px 10px); }
+.official-tlc-leg i.cross { background: repeating-linear-gradient(45deg, #26343c 0 4px, #4f6069 4px 8px); }
+/* ---------- 时间轴：官方样式微调 ---------- */
+.official-tlc-bar {
+    top: 3px;
+    height: 14px;
+    border-radius: 7px;
+}
+.official-tlc-ol-mark {
+    position: absolute;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 20px;
+    height: 20px;
+    background-image: url(../images/common/burst_mark.png);
+    background-repeat: no-repeat;
+    background-size: 100px 20px;
+    background-position: -60px 0;
+    z-index: 3;
+}
+.official-tlc-leg i.ol-mark {
+    width: 18px;
+    height: 18px;
+    background-image: url(../images/common/burst_mark.png);
+    background-repeat: no-repeat;
+    background-size: 90px 18px;
+    background-position: -54px 0;
+}
+/* ---------- 时间轴：细条 / 粗条 / 图标 ---------- */
+.official-tlc-bar {
+    position: absolute;
+    top: 0;
+    height: 20px;
+    border-radius: 3px;
+}
+.official-tlc-bar.thin {
+    top: 50%;
+    transform: translateY(-50%);
+    height: 6px;
+}
+.official-tlc-bar.thick {
+    top: 0;
+    height: 20px;
+}
+.official-tlc-bar.fighting { background: linear-gradient(90deg, #b8442a, #ff8a4c, #f4c542); }
+.official-tlc-bar.shooting { background: linear-gradient(90deg, #1f5fb0, #35c0f0, #b8f0ff); }
+.official-tlc-bar.extend { background: linear-gradient(90deg, #1f7a3a, #3fd06a, #b8f7c8); }
+.official-tlc-bar.ol { background: linear-gradient(90deg, #8f9ba3, #e8eef1, #ffffff); }
+.official-tlc-mark {
+    position: absolute;
+    top: 0;
+    transform: translateX(-50%);
+    width: 20px;
+    height: 20px;
+    background-image: url(../images/common/burst_mark.png);
+    background-repeat: no-repeat;
+    background-size: 100px 20px;
+    z-index: 3;
+}
+.official-tlc-leg i.thin {
+    width: 38px;
+    height: 6px;
+    border-radius: 3px;
+    background: linear-gradient(90deg, #b8442a, #ff8a4c, #f4c542);
+}
+.official-tlc-leg i.thin.ol { background: linear-gradient(90deg, #8f9ba3, #ffffff); }
+.official-tlc-leg i.thick {
+    width: 38px;
+    height: 20px;
+    border-radius: 3px;
+    background: linear-gradient(90deg, #b8442a, #ff8a4c, #f4c542);
+}
+.official-tlc-leg i.thick.shooting { background: linear-gradient(90deg, #1f5fb0, #35c0f0, #b8f0ff); }
+.official-tlc-leg i.thick.extend { background: linear-gradient(90deg, #1f7a3a, #3fd06a, #b8f7c8); }
+.official-tlc-leg i.thick.ol { background: linear-gradient(90deg, #8f9ba3, #ffffff); }
+.official-tlc-leg i.legend-mark {
+    width: 20px;
+    height: 20px;
+    background-image: url(../images/common/burst_mark.png);
+    background-repeat: no-repeat;
+    background-size: 100px 20px;
+    background-position: -60px 0;
+}
+/* ---------- 时间轴：觉醒 / OL 双轨道 ---------- */
+.official-tlc-tracks {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+.official-tlc-track {
+    flex: 0 0 auto;
+    width: 100%;
+}
+.official-tlc-track.main {
+    height: 22px;
+}
+.official-tlc-track.ol {
+    height: 11px;
+}
+.official-tlc-bar.ol.thin {
+    height: 3px;
+}
+.official-tlc-bar.ol.thick {
+    height: 9px;
+}
+.official-tlc-mark.ol {
+    width: 9px;
+    height: 9px;
+    background-size: 45px 9px;
+    background-position: -27px 0;
+}
+/* ---------- 对战经过：数据列表摘要 ---------- */
+.official-timeline-summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 6px;
+}
+.official-timeline-stat {
+    color: #9fd8e8;
+    font-size: 1.05rem;
+}
+/* ---------- 首页登录态昵称 ---------- */
+.official-account-name {
+    cursor: default;
+    pointer-events: none;
+    text-align: center;
+}
+/* ---------- 官方战绩页头图 ---------- */
+.official-header {
+    position: relative;
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    aspect-ratio: 878 / 720;
+    overflow: hidden;
+    background: #000;
+}
+.official-header-art {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+.official-header-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scale(1.18);
+    transform-origin: center;
+}
+.official-header-ms {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center;
+}
+.official-header-plv {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.official-header-plv-text {
+    color: #fff;
+    font-weight: 700;
+    font-size: 1.2rem;
+    white-space: nowrap;
+}
+.official-header-class {
+    display: block;
+    color: #fff;
+    font-weight: 700;
+    font-size: 1rem;
+    white-space: nowrap;
+    text-align: center;
+}
+.official-header-ms-name {
+    color: #fff;
+    font-weight: 700;
+    font-size: 1.4rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.official-header-mastery {
+    position: absolute;
+    left: 68.15%;
+    bottom: 30%;
+    width: 15%;
+    object-fit: contain;
+}
+/* ---------- 官方战绩页头图：位置微调 ---------- */
+.official-header {
+    aspect-ratio: 878 / 624;
+}
+.official-header .myp-record-title-wrap {
+    top: 11%;
+}
+.official-header .myp-name-mastery {
+    top: 77.5%;
+}
+.official-header-ms {
+    top: 22%;
+    bottom: 22.5%;
+    height: auto;
+    object-fit: contain;
+    object-position: center;
+}
+.official-header + h2 {
+    margin-top: 8px;
+}
+/* ---------- 官方头图：阶级 / 等级图 ---------- */
+.official-header .myp-record-title .class-wrap {
+    position: relative;
+    width: 49%;
+}
+.official-header-class-img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+.official-header-class-grade {
+    position: absolute;
+    left: 69%;
+    top: 50%;
+    height: 32%;
+    width: auto;
+    pointer-events: none;
+}
+.official-header-plv {
+    position: relative;
+    display: block;
+}
+.official-header-plv-img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+.official-header-plv-text {
+    position: absolute;
+    left: 45%;
+    right: 6%;
+    top: 25%;
+    text-align: center;
+    line-height: 1;
+    color: #fff;
+    font-weight: 700;
+    font-size: 1.2rem;
+    white-space: nowrap;
+    text-shadow: 0 0 4px #000;
+}
+.official-header-plv-badge {
+    position: absolute;
+    left: 13%;
+    top: 25%;
+    width: 28%;
+    height: auto;
+}
+/* ---------- 官方头图：等级数字精灵拼装 ---------- */
+.official-header-plv-text {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.official-header-plv-label {
+    height: 13px;
+    width: auto;
+    margin-right: 2px;
+}
+.official-header-plv-digit {
+    height: 18px;
+    width: auto;
+}
+/* ---------- 通用玩家等级组件（底板+徽章+数字精灵） ---------- */
+.official-plv {
+    position: relative;
+    display: block;
+    width: 100%;
+}
+.official-plv-plate {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+.official-plv-badge {
+    position: absolute;
+    left: 13%;
+    top: 25%;
+    width: 30.8%;
+    height: auto;
+}
+.official-plv-text {
+    position: absolute;
+    left: 45%;
+    right: 6%;
+    top: 48%;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.official-plv-label {
+    height: 13px;
+    width: auto;
+    margin-right: 2px;
+}
+.official-plv-digit {
+    height: 18px;
+    width: auto;
+}
+/* =====================================================================
+   战绩页（战绩 / 排位 / 店内 / 机体别）追加样式
+   —— 与官方圆环图页面的排版对齐：大号战绩数字、行式战绩、2 列环形图、明细行
+   ===================================================================== */
+
+/* ---------- 总战绩（X 战 / X 胜 / X%） ---------- */
+.official-scoretot {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 18px;
+    padding: 6px 0;
+}
+.official-scoretot-item {
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+    margin: 0;
+}
+.official-scoretot-num {
+    color: #ffffff;
+    font-size: 3.4rem;
+    font-weight: 700;
+    line-height: 1;
+    text-shadow: 0 0 6px rgba(0, 200, 230, 0.55);
+}
+.official-scoretot-unit {
+    color: #7fb9cb;
+    font-size: 1.4rem;
+    font-weight: 400;
+}
+
+/* ---------- 行式战绩（单人/队伍、当日/7日/30日） ---------- */
+.official-statline {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0;
+    padding: 6px 2px;
+    border-bottom: 1px solid rgba(0, 200, 230, 0.10);
+}
+.official-statline:last-of-type {
+    border-bottom: 0;
+}
+.official-statline dt {
+    flex: 0 0 70px;
+    color: #9fd8e8;
+    font-size: 1.5rem;
+    font-weight: 700;
+    text-align: right;
+}
+.official-statline dd {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: baseline;
+    justify-content: flex-end;
+    gap: 18px;
+    margin: 0;
+}
+.official-statline-cell {
+    color: #ffffff;
+    font-size: 1.9rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+.official-statline-unit {
+    margin-left: 2px;
+    color: #7fb9cb;
+    font-size: 1.2rem;
+    font-weight: 400;
+}
+
+/* ---------- 环形图宫格 ---------- */
+ul.official-pie-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    padding: 10px !important;
+    list-style: none;
+}
+.official-pie-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 4px;
+    border: 1px solid rgba(0, 200, 230, 0.18);
+    border-radius: 6px;
+    background: rgba(0, 0, 0, 0.28);
+}
+.official-pie-title {
+    margin: 0;
+    color: #9fd8e8;
+    font-size: 1.2rem;
+    font-weight: 700;
+    line-height: 1.3;
+    text-align: center;
+}
+.official-pie-legend {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.official-pie-legend li {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    color: #dff3fa;
+    font-size: 1.1rem;
+    line-height: 1.3;
+}
+.official-pie-dot {
+    flex: 0 0 auto;
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+}
+.official-pie-percent {
+    margin-left: auto;
+    color: #9fd8e8;
+}
+
+/* ---------- 环形图本体（纯 CSS conic-gradient） ---------- */
+.official-donut {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    box-shadow: 0 0 8px rgba(0, 200, 230, 0.25);
+}
+.official-donut-hole {
+    position: absolute;
+    inset: 26%;
+    border-radius: 50%;
+    background: #050d12;
+}
+.official-donut-center {
+    position: relative;
+    color: #ffffff;
+    font-size: 1.4rem;
+    font-weight: 700;
+}
+
+/* ---------- 明细行（敌击破数 / 被击破数 ... ） ---------- */
+.official-detailline {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 0;
+    padding: 5px 2px;
+    border-bottom: 1px solid rgba(0, 200, 230, 0.10);
+}
+.official-detailline:last-of-type {
+    border-bottom: 0;
+}
+.official-detailline dt {
+    color: #9fd8e8;
+    font-size: 1.4rem;
+}
+.official-detailline dd {
+    margin: 0;
+    color: #ffffff;
+    font-size: 1.6rem;
+    font-weight: 700;
+}
+.official-detailline-unit {
+    margin-left: 2px;
+    color: #7fb9cb;
+    font-size: 1.1rem;
+    font-weight: 400;
+}
+.official-stat-note {
+    margin: 4px 12px 10px;
+    color: #7fb9cb;
+    font-size: 1.1rem;
+    line-height: 1.4;
+}
+
+/* ---------- 排位段位牌 ---------- */
+.official-classplate-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-around;
+    gap: 12px;
+}
+.official-classplate {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    margin: 0;
+}
+.official-classplate-label {
+    margin: 0;
+    color: #9fd8e8;
+    font-size: 1.3rem;
+    font-weight: 700;
+}
+.official-classplate-img {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 56px;
+}
+.official-classplate-img > img {
+    max-width: 150px;
+}
+.official-classplate-grade {
+    position: absolute;
+    right: 2px;
+    bottom: 2px;
+    max-width: 46px;
+}
+.official-classplate-rate {
+    margin: 0;
+    color: #7fb9cb;
+    font-size: 1.2rem;
+}
+.official-classplate-rate > span {
+    margin-left: 4px;
+    color: #ffffff;
+    font-size: 1.6rem;
+    font-weight: 700;
+}
+.official-classplate-weekly {
+    margin: 0;
+    color: #7fb9cb;
+    font-size: 1.1rem;
+}
+
+/* ---------- 机体别战绩表：可点击行 ---------- */
+.official-table-clickable tbody tr {
+    cursor: pointer;
+}
+.official-table-clickable tbody tr:hover td {
+    background: rgba(0, 200, 230, 0.12);
+}
+.official-table-chevron {
+    width: 18px;
+    color: #00c8e6;
+    font-size: 1.8rem;
+    text-align: right;
+}
+
+/* ---------- 机体详情页头部 ---------- */
+.official-mshero {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 10px;
+}
+.official-mshero-img {
+    flex: 0 0 auto;
+    width: 150px;
+    border-radius: 6px;
+    border: 1px solid rgba(0, 200, 230, 0.35);
+}
+.official-mshero-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+.official-mshero-name {
+    margin: 0;
+    color: #ffffff;
+    font-size: 1.8rem;
+    font-weight: 700;
+    line-height: 1.3;
+}
+.official-mshero-series {
+    margin: 0;
+    color: #9fd8e8;
+    font-size: 1.2rem;
+    line-height: 1.3;
+}
+.official-mshero-badges {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 2px;
+}
+.official-mshero-badges img {
+    height: 22px;
+}
+/* ---------- 页签压缩：4 个页签在窄列内一屏排下 ---------- */
+.official-tabs .mud-tabs-toolbar-content {
+    justify-content: space-between;
+}
+.official-tabs .mud-tab {
+    min-width: 0 !important;
+    padding: 8px 6px !important;
+    font-size: 12px !important;
+    white-space: nowrap;
+}
+
+/* 饼图标题固定两行高度，三个环图底部对齐 */
+.official-pie-title {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.8em;
+}
+
+/* 机体别战绩表格里缩小机体缩略图，给机体名留出宽度 */
+.official-table-clickable .official-ms-cell img {
+    width: 76px;
+}
+/* 页签字号回调，4 个页签仍可一屏排下 */
+.official-tabs .mud-tab {
+    padding: 8px 10px !important;
+    font-size: 13px !important;
+}
+/* 机体别战绩表：表头不换行，避免「对战场/数」被拆开 */
+.official-table-clickable th {
+    white-space: nowrap;
+}
+
+/* 环图无数据时的占位符 */
+.official-donut-empty {
+    color: rgba(0, 200, 230, 0.6);
+    font-size: 1.8rem;
+}
+/* 机体别战绩表：固定列宽，机体名超出省略 */
+.official-table-fixed {
+    table-layout: fixed;
+}
+.official-ms-name {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+/* 固定列表头字号略小，避免并排时挤压 */
+.official-table-fixed th {
+    font-size: 1.2rem;
+    padding: 8px 2px;
+}
+.official-table-fixed td {
+    padding: 8px 2px;
+}
+/* 机体别战绩表：数字列统一居中，表头缩小避免并排挤压 */
+.official-table-fixed th,
+.official-table-fixed td {
+    text-align: center;
+    padding: 8px 3px;
+}
+.official-table-fixed th:first-child,
+.official-table-fixed td:first-child {
+    text-align: left;
+}
+.official-table-fixed th {
+    font-size: 1.1rem;
+}
+/* ---------- 两图布局（单机体页面：觉醒 / 单人·队伍） ---------- */
+ul.official-pie-grid.official-pie-grid-2 {
+    grid-template-columns: repeat(2, 1fr);
+}
+
+/* ---------- 段位牌：GRADE 数字按底板比例缩放，落在「GRADE」文字右侧 ---------- */
+.official-classplate-img {
+    position: relative;
+    display: block;
+    width: 150px;
+    min-height: 0;
+}
+.official-classplate-img > img:first-child {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+.official-classplate-grade {
+    position: absolute;
+    left: 69%;
+    top: 50%;
+    height: 32%;
+    width: auto;
+    max-width: none;
+    pointer-events: none;
+}

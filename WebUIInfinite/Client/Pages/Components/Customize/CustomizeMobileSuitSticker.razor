@@ -13,80 +13,59 @@
 @inject INameService NameService
 @inject IMobileSuitDataService MobileSuitDataService
 @inject IDialogService DialogService
-<style>
-    .selected {
-        background-color: #1E88E5 !important;
-    }
 
-        .selected > td {
-            color: white !important;
+<div class="box">
+    <h3><p>@localizer["mobile_suit_sticker"]</p></h3>
+    <ul>
+        <li class="pa-m">
+            <button class="btn-base" @onclick="SaveTask">@localizer["s_save"]</button>
+        </li>
+        <li class="pa-m">
+            <div class="official-favms">
+                <div class="official-favms-ms">
+                    <span>
+                        @NameService.GetMobileSuitName(CustomizeCardContext.SelectedStickerMs)
+                        /
+                        @NameService.GetMobileSuitPilotName(CustomizeCardContext.SelectedStickerMs)
+                    </span>
+                </div>
+                <div class="official-favms-actions">
+                    <button class="btn-base thin" @onclick="() => OpenMobileSuitUiDialog()">
+                        <i class="fa-solid fa-pen"></i>
+                    </button>
+                </div>
+            </div>
+        </li>
+        @{
+            var msSticker = SelectMobileSuitStickerDto();
         }
-
-            .selected > td .mud-input {
-                color: white !important;
-            }
-</style>
-
-
-<MudGrid xs="12">
-    <MudItem xs="12">
-        <MudCard Class="my-2" Elevation="5">
-            <MudCardHeader>
-                <CardHeaderContent>
-                    <MudText Typo="Typo.h6">@localizer["mobile_suit_sticker"]</MudText>
-                </CardHeaderContent>
-                <CardHeaderActions>
-                    <MudStack Row>
-                        <MudProgressCircular @bind-Class="@ProgressContext.HideMobileSuitStickerProgress" Color="Color.Default" Indeterminate="true" />
-                        <MudIconButton Icon="@Icons.Material.Filled.Save" Variant="Variant.Filled" OnClick="@SaveTask"
-                                       Color="Color.Primary" Size="Size.Large" aria-label="save"></MudIconButton>
-                    </MudStack>
-                </CardHeaderActions>
-            </MudCardHeader>
-            <MudCardContent>
-                <MudStack>
-                    <MudItem xs="12">
-                        <MudGrid Class="align-center">
-                            <MudItem xs="10" sm="11">
-                                <MudField Label="@localizer["sticker_ms_selected"]" Variant="Variant.Outlined">
-                                    <MudText Align="Align.Center">@NameService.GetMobileSuitName(CustomizeCardContext.SelectedStickerMs) / @NameService.GetMobileSuitPilotName(CustomizeCardContext.SelectedStickerMs)</MudText>
-                                </MudField>
-                            </MudItem>
-                            <MudItem xs="2" sm="1">
-                                <MudIconButton Variant="Variant.Filled" Size="Size.Small" Icon="@Icons.Material.Filled.Edit" aria-label="edit"
-                                               OnClick="() => OpenMobileSuitUiDialog()" />
-                            </MudItem>
-                        </MudGrid>
-                    </MudItem>
-                    @{
-                        var msSticker = SelectMobileSuitStickerDto();
-                    }
-                    <WebUIInfinite.Client.Pages.Components.Customize.Inner.StickerImageDisplaySettings
-                        StickerDto="@msSticker"
-                        CutinImageUseLabelKey="sticker_cutin_image_use_pilot"
-                        EnableImagePreview="@EnableImagePreview"
-                        ShowCostumePool="true"
-                        MobileSuitId="@CustomizeCardContext.SelectedStickerMs"/>
-                    <WebUIInfinite.Client.Pages.Components.Customize.Inner.StickerPosePoolSettings
-                        StickerDto="@msSticker"
-                        EnableImagePreview="@EnableImagePreview"
-                        MobileSuitId="@CustomizeCardContext.SelectedStickerMs"/>
-                    <MudField Label="@NameService.GetMobileSuitName(CustomizeCardContext.SelectedStickerMs)" Variant="Variant.Outlined">
-                        <WebUIInfinite.Client.Pages.Components.Customize.Inner.StickerComponent
-                            StickerDto="@msSticker"
-                            EnableImagePreview="@EnableImagePreview"
-                            Scope="MobileSuit"/>
-                    </MudField>
-                </MudStack>
-            </MudCardContent>
-        </MudCard>
-    </MudItem>
-</MudGrid>
+        <li class="pa-m">
+            <WebUIInfinite.Client.Pages.Components.Customize.Inner.StickerImageDisplaySettings
+                StickerDto="@msSticker"
+                CutinImageUseLabelKey="sticker_cutin_image_use_pilot"
+                EnableImagePreview="@EnableImagePreview"
+                ShowCostumePool="true"
+                MobileSuitId="@CustomizeCardContext.SelectedStickerMs" />
+        </li>
+        <li class="pa-m">
+            <WebUIInfinite.Client.Pages.Components.Customize.Inner.StickerPosePoolSettings
+                StickerDto="@msSticker"
+                EnableImagePreview="@EnableImagePreview"
+                MobileSuitId="@CustomizeCardContext.SelectedStickerMs" />
+        </li>
+        <li class="pa-m">
+            <WebUIInfinite.Client.Pages.Components.Customize.Inner.StickerComponent
+                StickerDto="@msSticker"
+                EnableImagePreview="@EnableImagePreview"
+                Scope="MobileSuit" />
+        </li>
+    </ul>
+</div>
 
 @code{
     [Parameter]
     public bool EnableImagePreview { get; set; } = false;
-    
+
     private async Task OpenMobileSuitUiDialog()
     {
         var parameters = new DialogParameters
@@ -97,10 +76,10 @@
         };
         var dialog = await DialogService.ShowAsync<ChangeMobileSuitDialog>(localizer["dialogtitle_sticker_ms"], parameters, OPTIONS);
         var result = await dialog.Result;
-        
+
         if (!result.Canceled && result.Data != null)
         {
-            CustomizeCardContext.SelectedStickerMs = (uint) result.Data;
+            CustomizeCardContext.SelectedStickerMs = (uint)result.Data;
             StateHasChanged();
         }
     }
@@ -126,7 +105,7 @@
         {
             MobileSuitId = CustomizeCardContext.SelectedStickerMs
         };
-        
+
         CustomizeCardContext.MobileSuitStickerSettings.Add(targetStickerDto);
 
         return targetStickerDto;

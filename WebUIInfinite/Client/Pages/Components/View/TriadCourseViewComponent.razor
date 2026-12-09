@@ -1,25 +1,23 @@
 @using WebUIInfinite.Shared.Dto.Triad
 
-<MudTabPanel Text="@TargetCourse">
-    <MudGrid>
-        @foreach (var triadCourseConfig in TriadCourseConfigs)
-        {
-            var triadCourseResult = TriadCourseResults
-                .FirstOrDefault(result => result.CourseId == triadCourseConfig.CourseId);
+<div class="official-card-grid">
+    @foreach (var triadCourseConfig in TriadCourseConfigs)
+    {
+        var triadCourseResult = TriadCourseResults
+            .FirstOrDefault(result => result.CourseId == triadCourseConfig.CourseId);
 
-            var triadScore = triadCourseResult is not null ? triadCourseResult.Highscore : 0;
-            
-            <TriadCourseCard TriadCourseConfig="triadCourseConfig" HighScore="triadScore" CpuRibbons="CpuRibbons"/>
-        }
-    </MudGrid>
-</MudTabPanel>
+        var triadScore = triadCourseResult is not null ? triadCourseResult.Highscore : 0;
+
+        <TriadCourseCard TriadCourseConfig="triadCourseConfig" HighScore="triadScore" CpuRibbons="CpuRibbons" />
+    }
+</div>
 
 @code {
     [Parameter]
     public string TargetCourse { get; set; } = "A";
-    
+
     [Parameter]
-    public List<TriadCourseConfig> TriadCourseConfigs { get; set; } = new ();
+    public List<TriadCourseConfig> TriadCourseConfigs { get; set; } = new();
 
     [Parameter]
     public List<TriadCourseResult> TriadCourseResults { get; set; } = new();

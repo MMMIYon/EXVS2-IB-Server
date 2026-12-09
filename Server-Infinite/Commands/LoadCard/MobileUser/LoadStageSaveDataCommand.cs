@@ -1,6 +1,7 @@
 using nue.protocol.exvs;
 using ServerInfinite.Models.Cards;
 using ServerInfinite.Persistence;
+using ServerInfinite.Models.Cards.Settings;
 
 namespace ServerInfinite.Commands.LoadCard.MobileUser;
 
@@ -16,13 +17,12 @@ public class LoadStageSaveDataCommand : ILoadCardMobileUserCommand
 
     public void Fill(CardProfile cardProfile, Response.LoadCard.MobileUserGroup mobileUserGroup)
     {
-        var cardId = cardProfile.Id;
+        int cardId = cardProfile.Id;
         var data = _context.StageSaveDataDbSet.FirstOrDefault(x => x.CardId == cardId);
         if (data == null)
         {
             return;
         }
-
         var info = new Response.LoadCard.MobileUserGroup.SaveDataInfo
         {
             PatternId = data.PatternId,
@@ -39,21 +39,19 @@ public class LoadStageSaveDataCommand : ILoadCardMobileUserCommand
         {
             info.BossId2 = data.BossId2.Value;
         }
-
         mobileUserGroup.save_data_info = info;
     }
 
-    internal static uint[] ParseIds(string? s)
+    internal static uint[] ParseIds(string s)
     {
         if (string.IsNullOrWhiteSpace(s))
         {
             return Array.Empty<uint>();
         }
-
         return s.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-            .Select(v => uint.TryParse(v, out var n) ? (uint?)n : null)
+            .Select(v => uint.TryParse(v, out uint n) ? (uint?)n : null)
             .Where(v => v.HasValue)
-            .Select(v => v!.Value)
+            .Select(v => v.GetValueOrDefault())
             .ToArray();
     }
 }

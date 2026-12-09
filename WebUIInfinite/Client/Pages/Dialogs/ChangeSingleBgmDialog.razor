@@ -5,124 +5,38 @@
 @inject ILogger<ChangeSingleBgmDialog> Logger
 @inject ISnackbar Snackbar
 
-<style>
-    .selected {
-        background-color: #1E88E5 !important;
-    }
-
-        .selected > td {
-            color: white !important;
-        }
-
-            .selected > td .mud-input {
-                color: white !important;
-            }
-</style>
-
 <MudDialog>
     <DialogContent>
-        <MudTable Elevation="5" Items="@list" Filter="@Filter" @ref="mudTable" OnRowClick="@OnRowClick" RowClassFunc="@SelectedRowClassFunc" T="Bgm" Hover="true" FixedHeader="true">
-            <ColGroup>
-                <col style="width: 50px;" />
-                <col />
-            </ColGroup>
-            <ToolBarContent>
-                <MudTextField @bind-Value="searchString" Placeholder="Search" Adornment="Adornment.Start" Immediate="false"
-                              AdornmentIcon="@Icons.Material.Filled.Search" IconSize="Size.Medium" Class="mt-0">
-                </MudTextField>
-            </ToolBarContent>
-            <HeaderContent>
-                <MudTh>
-                    <MudTableSortLabel SortBy="@(new Func<Bgm, object>(x => x.Id))">
-                        Id
-                    </MudTableSortLabel>
-                </MudTh>
-                <MudTh>
-                    <MudTableSortLabel SortBy="@(SortByBgmName())">
-                        @localizer["bgm_dialog_name"]
-                    </MudTableSortLabel>
-                </MudTh>
-                <MudTh>
-                    <MudTableSortLabel SortBy="@(SortBySeries())">
-                        @localizer["bgm_dialog_series"]
-                    </MudTableSortLabel>
-                </MudTh>
-            </HeaderContent>
-            <RowTemplate>
-                @{
-#pragma warning disable CS8602
-                }
-                @{
-                    var lang = Thread.CurrentThread.CurrentCulture.Name;
-                }
-                <MudTd DataLabel="Id" Class="cursor-pointer">@context.Id</MudTd>
-                @{
-                    var bgmName = context.Value;
+        <div class="official-dialog-body">
+            <input class="official-input" placeholder="Search" @bind="searchString" @bind:event="oninput" />
 
-                    if (lang == "ja")
-                    {
-                        bgmName = context.ValueJP;
-                    }
+            <div class="official-pick-list">
+                @foreach (var item in FilteredItems)
+                {
+                    var isSelected = selectedItems.Any(x => x.Id == item.Id);
 
-                    if (lang == "zh-Hans")
-                    {
-                        bgmName = context.ValueCN;
-                    }
-                    
-                    if (lang == "zh-Hant")
-                    {
-                        bgmName = context.ValueTC;
-                    }
-                    
-                    if (lang == "zh-Hant-TW")
-                    {
-                        bgmName = context.ValueTC2;
-                    }
+                    <button type="button"
+                            class="official-pick-row @(isSelected ? "selected" : "")"
+                            @onclick="() => OnRowClick(item)">
+                        <span class="official-pick-id">@item.Id</span>
+                        <span class="official-pick-name">@LocalizedBgmName(item)</span>
+                        <span class="official-pick-clue">@LocalizedSeries(item)</span>
+                    </button>
                 }
-                <MudTd DataLabel="@localizer["bgm_dialog_name"]" Class="cursor-pointer">@bgmName</MudTd>
-                @{
-                    var series = context.Series;
+            </div>
 
-                    if (lang == "ja")
-                    {
-                        series = context.SeriesJP;
-                    }
-
-                    if (lang == "zh-Hans")
-                    {
-                        series = context.SeriesCN;
-                    }
-                    
-                    if (lang == "zh-Hant")
-                    {
-                        series = context.SeriesTC;
-                    }
-                    
-                    if (lang == "zh-Hant-TW")
-                    {
-                        bgmName = context.SeriesTC2;
-                    }
+            <div class="official-sub">
+                <b>Selected BGM:</b>
+                @foreach (var selectItem in selectedItems)
+                {
+                    <b>@selectItem.Value | </b>
                 }
-                <MudTd DataLabel="@localizer["bgm_dialog_series"]" Class="cursor-pointer">@series</MudTd>
-                @{
-#pragma warning restore CS8602
-                }
-            </RowTemplate>
-            <PagerContent>
-                <MudTablePager PageSizeOptions="@pageSizeOptions" />
-            </PagerContent>
-        </MudTable>
-        <MudText Class="mt-4 d-block" Typo="Typo.caption">
-            <b>Selected BGM:</b>
-            @foreach (var selectItem in selectedItems)
-            {
-                <b> @selectItem.Value | </b>
-            }
-        </MudText>
+            </div>
+        </div>
     </DialogContent>
     <DialogActions>
-        <MudButton OnClick="Cancel">Cancel</MudButton>
-        <MudButton Color="Color.Primary" OnClick="Submit">Ok</MudButton>
+        <button class="btn-base" @onclick="Cancel">Cancel</button>
+        <button class="btn-base strong" @onclick="Submit">Ok</button>
     </DialogActions>
 </MudDialog>
 
@@ -139,15 +53,11 @@
 
     private HashSet<IdValuePair> selectedItems = new();
 
-    private int selectedPage;
-
     private IReadOnlyList<Bgm> list = new List<Bgm>();
 
     private string searchString = string.Empty;
 
-    private readonly int[] pageSizeOptions = { 5, 10, 25, 50, 100 };
-
-    private MudTable<Bgm> mudTable = null!;
+    private IEnumerable<Bgm> FilteredItems => list.Where(Filter);
 
     protected override async Task OnInitializedAsync()
     {
@@ -158,34 +68,30 @@
             var data = CommonDataService.GetBgmById(selectData);
             if (data != null) selectedItems.Add(data);
         }
-        var firstPageOption = pageSizeOptions.ToList().FirstOrDefault();
-        selectedPage = CalculateCurrentPage(list, selectedItems.FirstOrDefault(), firstPageOption);
     }
 
-    protected override void OnAfterRender(bool firstRender)
+    private string LocalizedBgmName(Bgm bgm)
     {
-        if (firstRender)
-            mudTable.CurrentPage = selectedPage;
+        var lang = Thread.CurrentThread.CurrentCulture.Name;
+
+        if (lang == "ja") return bgm.ValueJP;
+        if (lang == "zh-Hans") return bgm.ValueCN;
+        if (lang == "zh-Hant") return bgm.ValueTC;
+        if (lang == "zh-Hant-TW") return bgm.ValueTC2;
+
+        return bgm.Value;
     }
 
-    private int CalculateCurrentPage<T>(IEnumerable<T> items, T selectedItem, int rowsPerPage)
+    private string LocalizedSeries(Bgm bgm)
     {
-        // Convert the IEnumerable to a list for better performance (if it's not already a list).
-        var itemList = items.ToList();
+        var lang = Thread.CurrentThread.CurrentCulture.Name;
 
-        // Find the index of the selected item in the list.
-        var selectedIndex = itemList.IndexOf(selectedItem);
+        if (lang == "ja") return bgm.SeriesJP;
+        if (lang == "zh-Hans") return bgm.SeriesCN;
+        if (lang == "zh-Hant") return bgm.SeriesTC;
+        if (lang == "zh-Hant-TW") return bgm.SeriesTC2;
 
-        if (selectedIndex < 0)
-        {
-            // The selected item is not found in the list.
-            Logger.LogError("Selected item is not part of the provided items list");
-        }
-
-        // Calculate the current page using integer division.
-        var currentPage = selectedIndex / rowsPerPage;
-
-        return currentPage;
+        return bgm.Series;
     }
 
     private bool Filter(Bgm? bgm)
@@ -208,16 +114,11 @@
 
     private void Cancel() => MudDialog.Cancel();
 
-    private string SelectedRowClassFunc(Bgm element, int rowNumber)
+    private void OnRowClick(Bgm item)
     {
-        return selectedItems.Contains(element) ? "selected" : string.Empty;
-    }
-
-    private void OnRowClick(TableRowClickEventArgs<Bgm> args)
-    {
-        if (selectedItems.Any(x => x.Id == args.Item.Id))
+        if (selectedItems.Any(x => x.Id == item.Id))
         {
-            selectedItems.RemoveWhere(x => x.Id == args.Item.Id);
+            selectedItems.RemoveWhere(x => x.Id == item.Id);
         }
         else
         {
@@ -226,68 +127,18 @@
                 if (MultiSelectCountLimit == 1)
                 {
                     selectedItems.Clear();
-                    selectedItems.Add(args.Item);
+                    selectedItems.Add(item);
                     StateHasChanged();
                 }
                 else
                 {
-                    Snackbar.Add($"Cannot select more than {MultiSelectCountLimit} entries! \r\n Please de-select existing entries before you select a new entry.", Severity.Warning);
+                    Snackbar.Add($"Cannot select more than {MultiSelectCountLimit} entries! \r\n Please de-select existing entries before you select a new one.", Severity.Warning);
                     return;
                 }
             }
-            selectedItems.Add(args.Item);
+            selectedItems.Add(item);
         }
 
         StateHasChanged();
-    }
-    
-    private Func<Bgm, object> SortByBgmName()
-    {
-        if (Thread.CurrentThread.CurrentCulture.Name == "en-US")
-        {
-            return bgm => bgm.Value;
-        }
-
-        if (Thread.CurrentThread.CurrentCulture.Name == "zh-Hans")
-        {
-            return bgm => bgm.ValueCN;
-        }
-        
-        if (Thread.CurrentThread.CurrentCulture.Name == "zh-Hant")
-        {
-            return bgm => bgm.ValueTC;
-        }
-        
-        if (Thread.CurrentThread.CurrentCulture.Name == "zh-Hant-TW")
-        {
-            return bgm => bgm.ValueTC2;
-        }
-
-        return bgm => bgm.ValueJP;
-    }
-
-    private Func<Bgm, object> SortBySeries()
-    {
-        if (Thread.CurrentThread.CurrentCulture.Name == "en-US")
-        {
-            return bgm => bgm.Series;
-        }
-
-        if (Thread.CurrentThread.CurrentCulture.Name == "zh-Hans")
-        {
-            return bgm => bgm.SeriesCN;
-        }
-        
-        if (Thread.CurrentThread.CurrentCulture.Name == "zh-Hant")
-        {
-            return bgm => bgm.SeriesTC;
-        }
-        
-        if (Thread.CurrentThread.CurrentCulture.Name == "zh-Hant-TW")
-        {
-            return bgm => bgm.SeriesTC2;
-        }
-
-        return bgm => bgm.SeriesJP;
     }
 }

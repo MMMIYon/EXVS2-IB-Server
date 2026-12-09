@@ -577,6 +577,9 @@ namespace ServerInfinite.Migrations
                     b.Property<DateTime>("CreateTime")
                         .HasColumnType("TEXT");
 
+                    b.Property<int>("Grade")
+                        .HasColumnType("INTEGER");
+
                     b.Property<uint>("MaxPosition")
                         .HasColumnType("INTEGER");
 
@@ -622,6 +625,9 @@ namespace ServerInfinite.Migrations
 
                     b.Property<DateTime>("CreateTime")
                         .HasColumnType("TEXT");
+
+                    b.Property<int>("Grade")
+                        .HasColumnType("INTEGER");
 
                     b.Property<uint>("MaxPosition")
                         .HasColumnType("INTEGER");
@@ -1547,6 +1553,9 @@ namespace ServerInfinite.Migrations
                     b.Property<uint>("StickerEffectId")
                         .HasColumnType("INTEGER");
 
+                    b.Property<uint>("SubBackgroundId")
+                        .HasColumnType("INTEGER");
+
                     b.Property<uint>("Tracker1")
                         .HasColumnType("INTEGER");
 
@@ -1953,6 +1962,9 @@ namespace ServerInfinite.Migrations
                         .HasColumnType("INTEGER");
 
                     b.Property<bool>("FixPositionRadar")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("MarkerColorId")
                         .HasColumnType("INTEGER");
 
                     b.Property<DateTime>("UpdateTime")
@@ -2482,6 +2494,88 @@ namespace ServerInfinite.Migrations
                         .IsUnique();
 
                     b.ToTable("exvs2ob_user_default_title");
+                });
+
+            modelBuilder.Entity("ServerInfinite.Models.Cards.Titles.User.UserSubTitle1", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("CreateTime")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("CustomText")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<uint>("TitleBackgroundPartsId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<uint>("TitleEffectId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<uint>("TitleOrnamentId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<uint>("TitleTextId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("UpdateTime")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("UserTitleSettingId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Id");
+
+                    b.HasIndex("UserTitleSettingId")
+                        .IsUnique();
+
+                    b.ToTable("exvs2ob_user_sub_title_1");
+                });
+
+            modelBuilder.Entity("ServerInfinite.Models.Cards.Titles.User.UserSubTitle2", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("CreateTime")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("CustomText")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<uint>("TitleBackgroundPartsId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<uint>("TitleEffectId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<uint>("TitleOrnamentId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<uint>("TitleTextId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("UpdateTime")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("UserTitleSettingId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Id");
+
+                    b.HasIndex("UserTitleSettingId")
+                        .IsUnique();
+
+                    b.ToTable("exvs2ob_user_sub_title_2");
                 });
 
             modelBuilder.Entity("ServerInfinite.Models.Cards.Titles.User.UserTitleSetting", b =>
@@ -3655,6 +3749,28 @@ namespace ServerInfinite.Migrations
                     b.Navigation("UserTitleSetting");
                 });
 
+            modelBuilder.Entity("ServerInfinite.Models.Cards.Titles.User.UserSubTitle1", b =>
+                {
+                    b.HasOne("ServerInfinite.Models.Cards.Titles.User.UserTitleSetting", "UserTitleSetting")
+                        .WithOne("UserSubTitle1")
+                        .HasForeignKey("ServerInfinite.Models.Cards.Titles.User.UserSubTitle1", "UserTitleSettingId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("UserTitleSetting");
+                });
+
+            modelBuilder.Entity("ServerInfinite.Models.Cards.Titles.User.UserSubTitle2", b =>
+                {
+                    b.HasOne("ServerInfinite.Models.Cards.Titles.User.UserTitleSetting", "UserTitleSetting")
+                        .WithOne("UserSubTitle2")
+                        .HasForeignKey("ServerInfinite.Models.Cards.Titles.User.UserSubTitle2", "UserTitleSettingId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("UserTitleSetting");
+                });
+
             modelBuilder.Entity("ServerInfinite.Models.Cards.Titles.User.UserTitleSetting", b =>
                 {
                     b.HasOne("ServerInfinite.Models.Cards.CardProfile", "CardProfile")
@@ -3916,6 +4032,12 @@ namespace ServerInfinite.Migrations
                         .IsRequired();
 
                     b.Navigation("UserDefaultTitle")
+                        .IsRequired();
+
+                    b.Navigation("UserSubTitle1")
+                        .IsRequired();
+
+                    b.Navigation("UserSubTitle2")
                         .IsRequired();
 
                     b.Navigation("UserTriadTitle")

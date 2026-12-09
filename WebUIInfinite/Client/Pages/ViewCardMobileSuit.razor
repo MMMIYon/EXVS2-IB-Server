@@ -1,0 +1,171 @@
+@page "/Cards/ViewDetail/{ChipId}/ms/{MsId:int}"
+@using WebUIInfinite.Client.Context.ViewCard
+@using WebUIInfinite.Client.Pages.Components.View
+@using WebUIInfinite.Client.Services.Mastery
+@using WebUIInfinite.Client.Services.MS
+@using WebUIInfinite.Client.Services.Name
+@using WebUIInfinite.Shared.Dto.History
+@using WebUIInfinite.Shared.Dto.Response
+@inject HttpClient Http
+@inject IJSRuntime JS
+@inject NavigationManager Nav
+@inject INameService NameService
+@inject IFamiliarityDataService FamiliarityDataService
+@inject IMobileSuitDataService MobileSuitDataService
+
+<PageTitle>@localizer["battle_records_tab_mobile_suit"]</PageTitle>
+
+@if (_loading)
+{
+    <div class="box">
+        <h3><p>Loading...</p></h3>
+    </div>
+}
+else if (_error is not null)
+{
+    <div class="box">
+        <h3><p>Error</p></h3>
+        <ul><li class="pa-m">@_error</li></ul>
+    </div>
+}
+else
+{
+    @if (_playerHeader is not null && _playerHeader.CardId > 0)
+    {
+        <WebUIInfinite.Client.Pages.Components.OfficialPlayerHeader Header="_playerHeader" />
+    }
+
+    <h2><p class="header-title"><span class="category-icon result"></span>@localizer["battle_records_tab_mobile_suit"]</p></h2>
+
+    <div class="box">
+        <ul>
+            <li class="item pa-m">
+                <div class="official-mshero">
+                    <img class="official-mshero-img" src="images/mobile_suits/@(MobileSuitId).webp" alt="" />
+                    <div class="official-mshero-info">
+                        <p class="official-mshero-name">@NameService.GetMobileSuitName(MobileSuitId)</p>
+                        <p class="official-mshero-series">@NameService.GetMobileSuitSeriesName(MobileSuitId)</p>
+                        <div class="official-mshero-badges">
+                            <img src="images/cost/@(Cost).webp" alt="COST" />
+                            <img src="images/mastery/mobile_suit/@(MasteryImageId).webp" alt="MASTERY" />
+                        </div>
+                    </div>
+                </div>
+            </li>
+        </ul>
+    </div>
+
+    <BattleRecordStatsPanel Stats="Stats" Title="@localizer["battle_records_ms_summary"]" ShowCostChart="false" />
+
+    <div class="box">
+        <h3><p class="col-stand fw-b">@localizer["battle_records_damage_title"]</p></h3>
+        <ul>
+            <li class="item pa-m">
+                <dl class="official-detailline">
+                    <dt>@localizer["battle_records_stat_given_damage"]</dt>
+                    <dd>@Record.GivenDamage.ToString("N0")</dd>
+                </dl>
+                <dl class="official-detailline">
+                    <dt>@localizer["battle_records_stat_ex_burst_damage"]</dt>
+                    <dd>@Record.ExBurstDamage.ToString("N0")</dd>
+                </dl>
+            </li>
+        </ul>
+    </div>
+
+    <div class="box">
+        <h3><p class="col-stand fw-b">@localizer["battle_records_ms_recent"]</p></h3>
+        <ul>
+            <li class="item pa-m">
+                @if (_msHistories.Count == 0)
+                {
+                    <p class="official-stat-note">@localizer["card_stats_no_data"]</p>
+                }
+                else
+                {
+                    <WebUIInfinite.Client.Pages.Components.View.BattleHistoriesComponent
+                        BattleHistorySummaries="_msHistories" />
+                }
+            </li>
+        </ul>
+    </div>
+
+    <div class="box">
+        <ul>
+            <li class="item">
+                <a href="Cards/ViewDetail/@ChipId/ms" class="right-arrow">
+                    <p class="fz-l fw-b col-stand pa-s">@localizer["s_back"]</p>
+                </a>
+            </li>
+        </ul>
+    </div>
+}
+
+@code {
+    [Parameter]
+    public string ChipId { get; set; } = string.Empty;
+
+    [Parameter]
+    public int MsId { get; set; }
+
+    /// <summary>Blazor 的路由参数按 int 接收，业务侧统一用 uint 机体 Id。</summary>
+    private uint MobileSuitId => (uint) MsId;
+
+    private CardBattleSummary? _summary;
+
+    private MobileSuitBattleStatsDto? _suitStats;
+
+    private OfficialPlayerHeaderDto? _playerHeader;
+
+    private List<BattleHistorySummary> _msHistories = new();
+
+    private BattleRecordStats? _stats;
+
+    private bool _loading = true;
+
+    private string? _error;
+
+    private MobileSuitBattleRecord Record =>
+        _summary?.MobileSuits.FirstOrDefault(x => x.MstMobileSuitId == MobileSuitId)
+        ?? new MobileSuitBattleRecord { MstMobileSuitId = MobileSuitId };
+
+    private uint Cost => MobileSuitDataService.GetMobileSuitById(MobileSuitId)?.Cost ?? 0;
+
+    private uint MasteryImageId =>
+        FamiliarityDataService.ResolveMsFamiliarity(Record.MasteryPoint).Id;
+
+    private BattleRecordStats Stats =>
+        _stats ??= BattleRecordStatsFactory.BuildForMobileSuit(Record, _suitStats, Cost);
+
+    protected override async Task OnInitializedAsync()
+    {
+        var code = await JS.InvokeAsync<string>("accessCode.get");
+
+        if (string.IsNullOrEmpty(code))
+        {
+            Nav.NavigateTo("SingularCardLogin");
+            return;
+        }
+
+        try
+        {
+            _summary = await Http.GetFromJsonAsync<CardBattleSummary>($"ui/card/getBattleSummary/{code}");
+            _suitStats = await Http.GetFromJsonAsync<MobileSuitBattleStatsDto>(
+                $"ui/card/getMobileSuitBattleStats/{code}/{MobileSuitId}");
+            _playerHeader = await Http.GetFromJsonAsync<OfficialPlayerHeaderDto>(
+                $"ui/card/getOfficialHeader/{code}/{ChipId}");
+
+            var histories = await Http.GetFromJsonAsync<List<BattleHistorySummary>>(
+                                $"ui/battle-history/get-recent-battle-histories/{code}/{ChipId}")
+                            ?? new List<BattleHistorySummary>();
+
+            _msHistories = BattleRecordStatsFactory.FilterByMobileSuit(histories, MobileSuitId);
+        }
+        catch (Exception e)
+        {
+            _error = e.Message;
+        }
+
+        _loading = false;
+    }
+}

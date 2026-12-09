@@ -1,0 +1,3085 @@
+@charset "UTF-8";
+
+/*==========================================*/
+/* 基本レイアウト                           */
+/*==========================================*/
+html {
+    overflow-y: scroll;
+    overflow-x: hidden;
+    font-size: 62.5%; }
+
+body {
+    position: relative;
+    background: url(../images/common/bg.jpg), #000;
+    background-repeat: repeat-x;
+    background-size: 1600px 700px;
+    background-attachment: fixed; }
+
+body, input, button, textarea, select {
+    font-size: 1.8rem;
+    font-family: "メイリオ","Hiragino Kaku Gothic Pro",Meiryo,"ヒラギノ角ゴ Pro W3","MS PGothic","MS UI Gothic",Helvetica,Arial,sans-serif; }
+
+/* ヘッダーPCのみ表示 */
+.header {
+    position: relative;
+    display: block;
+    height: 30px;
+    text-align: center;
+    font-size: 1.4rem;
+    background: url(../images/common/pc_header.png) no-repeat center center;
+    margin-bottom: -1px; }
+
+.top .header {
+    left: 50%;
+    width: 606px;
+    margin-left: -324px;
+    background-position: 0 0; }
+
+.wrap {
+    position: absolute;
+    left: 50%;
+    width: 606px;
+    /* footerを見せる */
+    min-height: calc(100% - 70px);
+    margin-left: -378px;
+    border-radius: 7px; }
+
+.top .wrap {
+    margin-left: -303px;}
+
+/* 三角枠ウィンドウ下部のマージン */
+.content:not(.mypage):not(.top) {
+    padding-bottom: 20px; }
+
+.footer {
+    bottom: -40px;
+    width: 100%;
+    height: 40px;
+    background: none; }
+
+.footer::before {
+    width: 606px;
+    height: 40px;
+    border-radius: 0 0 8px 8px; }
+
+/*==========================================*/
+/* グローバルメニュー                       */
+/*==========================================*/
+.sidebar-area {
+    position: absolute;
+    top: 4px;
+    left: 50%;
+    display: block;
+    width: 154px;
+    margin-top: 26px;
+    margin-left: 234px; }
+
+.sidebar {
+    display: block;
+    width: 160px;
+    padding: 0; }
+
+.category-icon2,
+.category-icon {
+    width: 32px;
+    height: 32px;
+    padding-bottom: 0; }
+
+.is-fixed {
+    position: fixed;
+    top: 0;
+    margin-top: 0; }
+
+.sidebar li {
+    position: relative;
+    display: flex;
+    width: 152px;
+    height: 48px;
+    margin: 0;
+    background: #1e1e1e;
+    box-shadow: 1px 1px 1px 0px rgba(148, 148, 148, 0.5) inset, -1px -1px 1px 0px rgba(0, 0, 0, 1) inset;
+    font-size: 1.2rem;
+    text-align: center;
+    border-radius: 6px; }
+
+.sidebar li:hover {
+    background: #660; }
+
+.sidebar .disabled {
+    pointer-events: none;
+    background: black;
+    box-shadow: 1px 1px 1px 0px rgba(80, 80, 80, 0.5) inset, -1px -1px 1px 0px rgba(0, 0, 0, 1) inset; }
+
+.sidebar .disabled a {
+    color: #333; }
+
+.sidebar .disabled::before {
+    opacity: .2; }
+
+.sidebar li a {
+    display: block;
+    width: 100%;
+    height: 100%; }
+
+
+
+.sidebar .gmenu5::before,
+.sidebar .gmenu4::before,
+.sidebar .gmenu3::before,
+.sidebar .gmenu2::before,
+.sidebar .gmenu1::before {
+    position: absolute;
+    top: 50%;
+    left: 16px;
+    width: 32px;
+    height: 32px;
+    background: url(../images/common/g_menu.png);
+    background-size: calc(320 / 64 * 100%) calc(64 / 64 * 100%);
+    content: "";
+    transform: translate(-50%, -50%);
+    pointer-events: none; }
+
+.sidebar .gmenu1::before {
+    background-position: 0 0; }
+
+.sidebar .gmenu2::before {
+    background-position: 25% 0; }
+
+.sidebar .gmenu3::before {
+    background-position: 50% 0; }
+
+.sidebar .gmenu4::before {
+    background-position: 75% 0; }
+
+.sidebar .gmenu5::before {
+    background-position: 100% 0; }
+
+.sidebar li a p {
+    position: absolute;
+    top: 50%;
+    left: 116px;
+    width: 100%;
+    font-weight: 700;
+    text-align: left;
+    transform: translate(-50%, -50%); }
+
+.underbar {
+    display: none; }
+
+/* サイドメニュー追従 */
+.is-fixed {
+    position: fixed; }
+
+/*==========================================*/
+/* ポップアップメニュー */
+/*==========================================*/
+.popup-menu {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    padding: 4px;
+    text-align: left; }
+
+.popup-menu li a {
+    display: block;
+    width: 128px;
+    height: 52px;
+    margin: 3px;
+    border-radius: 6px;
+    box-shadow: 2px 2px 1px 0px rgba(255, 255, 255, 0.5) inset, -2px -2px 1px 0px rgba(0, 0, 0, 0.5) inset;
+    font-size: 1.2rem; }
+
+/* Tips アイコン 未読 (黄色枠＋点滅) */
+.popup-menu li .unread{
+    border: 2px solid rgba(255, 255, 0, 0.6);
+    box-shadow: 0 0 6px rgb(255 255 0 / 60%) inset; }
+
+
+.popup-menu li p {
+    top: 50%;
+    left: 40px;
+    text-align: left;
+    width: 100%;
+    transform: translateY(-50%);}
+
+.popup-menu li .category-icon2 {
+    top: 50%;
+    bottom: 0;
+    left: 8px;
+    margin-bottom: -16px;
+    width: 32px;
+    height: 32px;
+    transform: translate(0, -50%); }
+
+.popup-menu li img {
+    position: absolute;
+    top: 50%;
+    left: 10%;
+    width: 80%;
+    transform: translateY(-50%);}
+
+/*
+ .popup-menu br {
+    display: none; }
+*/
+/*==========================================*/
+/* 背景グラデアニメ・著作権・サポートボタン */
+/*==========================================*/
+.gradation-ani {
+    min-height: calc(100% - 40px);
+    min-height: 100%;
+    z-index: -1; }
+
+.copyright {
+    padding-top: 15px;
+    font-size: 1rem; }
+
+/* 権利表記改行削除 */
+.copyright br {
+    display: none; }
+
+.support {
+    padding: 16px 8px 36px; }
+
+.support a {
+    display: block;
+    width: 264px;
+    padding: 8px 0;
+    border-radius: 6px; }
+
+.support a:nth-child(odd) {
+    margin: 0 0 8px 16px; }
+
+.support a:nth-child(even) {
+    margin: 0 16px 8px 0; }
+
+/*==========================================*/
+/* ページＴＯＰ・ページＢＡＣＫ             */
+/*==========================================*/
+.page-back,
+.page-top {
+    width: 75px;
+    height: 75px; }
+
+.page-top {
+    bottom: 10px;
+    right: -95px; }
+
+.page-top.scroll {
+    left: 50%;
+    margin-left: 240px; }
+
+.page-back {
+    top: 12px;
+    left: 12px; }
+
+.page-back.scroll {
+    top: 41px;
+    left: 50%;
+    margin-left: -366px; }
+
+/*==========================================*/
+/* 見出し                                   */
+/*==========================================*/
+/* サイトタイトル（img） */
+h1 {
+    text-indent: -9999px; }
+
+/* ページ最上部の三角枠 */
+h2 {
+    width: 606px;
+    font-size: 2.2rem;
+    margin-bottom: 24px;
+    border-radius: 8px 8px 0 0; }
+
+/*==========================================*/
+/* BOX ITEMクラス基本 　　　　　　　　　　　  */
+/*==========================================*/
+h3 {
+    border-radius: 8px;
+    font-size: 2rem;
+    padding: 16px 8px 8px;
+    margin-bottom: 16px; }
+
+.box ul::before,
+h3::before {
+    top: 4px; }
+
+hr, .item::after {
+    bottom: -2px; }
+
+h3::after {
+    bottom: 2px; }
+
+hr {
+    margin: 8px 0; }
+
+.box > h3 {
+    border-radius: 8px 8px 0 0; }
+
+.box > h3 + ul {
+    border-radius: 0 0 8px 8px; }
+
+.box > ul {
+    border-radius: 8px;
+    padding-bottom: 4px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 2px 0 rgba(0, 0, 0, .4);}
+
+
+.box .right-popup:hover,
+.box .down-arrow:hover,
+.box .left-arrow:hover,
+.box .right-arrow:hover {
+    background: rgba(0, 200, 255, .2); }
+
+.box .down-arrow::before,
+.box .left-arrow::before,
+.box .none-arrow::before,
+.box .right-arrow::before {
+    width: 20px;
+    height: 30px;
+    padding-bottom: 0;
+    margin-top: -15px; }
+
+.box .right-popup::before {
+    width: 22px;
+    padding-bottom: 22px;
+    margin-top: -13px; }
+
+.box .right-popup,
+.box .down-arrow,
+.box .none-arrow,
+.box .right-arrow {
+    padding: 16px 40px 16px 16px; }
+
+.box .left-arrow {
+    padding: 16px 16px 16px 40px; }
+
+/* CONTENTバーの直下 */
+.box .item.pt-m:first-of-type,
+.box .item.pa-m:first-of-type,
+.box .item:first-of-type .right-popup:first-of-type,
+.box .item:first-of-type .down-arrow:first-of-type,
+.box .item:first-of-type .right-arrow:first-of-type,
+.box .item:first-of-type .none-arrow:first-of-type,
+.box .item:first-of-type .left-arrow:first-of-type  {
+    padding-top: 24px; }
+
+.box .right-popup::before,
+.box .down-arrow::before,
+.box .none-arrow::before,
+.box .right-arrow::before {
+    right: 6px; }
+
+.box .left-arrow::before {
+    left: 6px; }
+
+.box .item-inner {
+    padding: 12px; }
+
+.box .down-arrow> div:last-of-type {
+    margin-top: 8px;
+    padding: 12px;
+    border-radius: 6px; }
+
+/*==========================================*/
+/* テキスト系 */
+/*==========================================*/
+.focus-item {
+    border-width: 4px;
+    border-radius: 12px; }
+
+.alert-area,
+.prompt-area {
+    border-radius: 6px;
+    padding: 0 4px; }
+
+.alert-area,
+.prompt-area-col-w {
+    border-radius: 6px;
+    padding: 0 4px; }
+
+.alert-area {
+    border: 1.5px solid #ff7896; }
+/*
+.alert-area p,
+.prompt-area p {
+  padding: 4px; }*/
+
+h3 > .col-sub {
+    font-size: 1.4rem;
+    margin-top: 10px;
+    margin-bottom: 4px; }
+
+
+/*==========================================*/
+/* BUTTON 基本                              */
+/*==========================================*/
+.btn-link {
+    /*  margin: 16px auto;*/
+    padding: 12px;
+    border-radius: 6px; }
+
+.btn-link::before {
+    width: 20px;
+    height: 30px;
+    padding-bottom: 0;
+    margin-top: -15px; }
+
+.btn-base {
+    padding: 12px;
+    border-radius: 6px; }
+
+button.btn-base {
+    padding: 16px 0;
+    font-size: 1.8rem; }
+
+button.btn-base,
+input.btn-base {
+    font-size: 1.6rem;
+    padding: 12px; }
+
+.btn-link.thin,
+.btn-base.thin {
+    padding: 8px; }
+
+/* リスト選択 */
+.choose-btn,
+.select-btn {
+    padding: 12px 8px;
+    border-radius: 6px; }
+
+.choose-btn {
+    border: 4px solid rgba(0,0,0,1); }
+
+.choose-btn.selected {
+    border: 4px solid rgba(255,255,0,1);
+}
+
+.playback::before {
+    width: 27px; /*90x66*/
+    height: 0;
+    padding-bottom: 19.8px;
+    margin-top: -12.5px;
+    margin-right: -4em; }
+
+.popup-icon {
+    width: 20px; /*66x66*/
+    height: 20px;
+    margin: 0 4px 4px; }
+
+.img-popup::before {
+    width: 20px;
+    height: 20px; }
+
+
+/*==========================================*/
+/* SELECTBOX 基本                           */
+/*==========================================*/
+.select-box {
+    /*  margin: 12px auto;*/ }
+
+.select-box::before {
+    width: 48px;
+    height: 48px;
+    border-radius: 0 6px 6px 0; }
+
+.select-box::after {
+    position: absolute;
+    top: 15px;
+    right: 6px;
+    width: 36px;
+    height: 20px; }
+
+.select-box select {
+    height: 48px;
+    padding: 0 60px 0 8px;
+    border-radius: 6px; }
+
+/*==========================================*/
+/* TEXTAREA 基本                            */
+/*==========================================*/
+.text-area,
+.input-txt {
+    height: 48px;
+    border-radius: 8px;
+    margin: auto;
+    padding: 8px;
+    border: 4px solid rgba(77, 155, 184, 0.5); }
+
+.text-area {
+    height: 10em; }
+
+/*==========================================*/
+/* セグメント化コントロール（タブ） 基本      */
+/*==========================================*/
+.segment-box {
+    border-radius: 6px; }
+
+.segment-box .label {
+    padding: 8px 0;
+    /*  font-size:  1.6rem;*/ }
+
+.segment-box :first-child .label {
+    border-radius: 6px 0 0 6px; }
+.segment-box label:first-child {
+    border-radius: 6px 0 0 6px; }
+
+.segment-box :last-child .label {
+    border-radius: 0 6px 6px 0; }
+.segment-box label:last-child {
+    border-radius: 0 6px 6px 0; }
+
+/*==========================================*/
+/* スイッチ・ラジオ 基本 ※未使用  　　　　   */
+/*==========================================*/
+.check-switch label {
+    height: 40px;
+    margin: 8px auto; }
+
+.check-switch input + .label {
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+}
+.check-switch input + .label::before,
+.check-switch input:checked + .label::before {
+    height: 16px;
+    border-radius: 6px; }
+
+.check-switch input + .label::after {
+    /* OFF */
+    bottom: 5px;
+    left: 2px; }
+
+.check-switch input:checked + .label::after {
+    /* ON */
+    top: 5px;
+    left: 6px; }
+
+.radio-btn input + .label + .label-txt,
+.check-switch input + .label + .label-txt {
+    padding: 8px; }
+
+.radio-btn input + .label {
+    width: 40px;
+    height: 40px;
+    border-radius: 8px; }
+
+.radio-btn input + .label::before,
+.radio-btn input:checked + .label::before {
+    width: 24px;
+    height: 24px;
+    border-radius: 4px; }
+
+/*==========================================*/
+/* セット切替 ON/OFFラジオボタン 　  　　　 */
+/*==========================================*/
+.check-onoff label,
+.radio-onoff label {
+    /*  height: 32px;*/
+    margin: 8px 0;}
+
+.check-onoff input + .label,
+.radio-onoff input + .label {
+    width: 92px;
+    height: 32px;
+    border-radius: 6px; }
+
+/* 横並びの幅対応(バトルナビ) */
+.ds-fx>.check-onoff input + .label,
+.ds-fx>.radio-onoff input + .label {
+    width: 110px;
+    height: 32px;
+}
+.ds-fx>.check-onoff input:checked + .label::before,
+.ds-fx>.check-onoff input + .label::before,
+.ds-fx>.radio-onoff input:checked + .label::before,
+.ds-fx>.radio-onoff input + .label::before {
+    width: 37px;
+}
+
+/* 切り替えスイッチ部分 */
+/* off時 */
+.check-onoff input:checked + .label::before,
+.check-onoff input + .label::before,
+.radio-onoff input:checked + .label::before,
+.radio-onoff input + .label::before {
+    width: 37px;
+    border-radius: 6px; }
+
+/* OFF */
+.check-onoff input + .label::after,
+.radio-onoff input + .label::after {
+    top: 9px;
+    right: 3px; }
+/* ON */
+.check-onoff input:checked + .label::after,
+.radio-onoff input:checked + .label::after {
+    top: 9px;
+    left: 8px; }
+
+.check-onoff input + .label + .label-txt,
+.radio-onoff input + .label + .label-txt {
+    line-height: 32px; }
+
+/* ショップ（ノーマル） */
+.check {
+    padding: 8px 16px;
+}
+.check input + .label {
+    width: 50px;
+    height: 50px;
+    border-radius: 4px; }
+
+.check input:checked + .label::before {
+    width: 50px;
+    height: 50px; }
+
+.check.block-list-check input + .label {
+    width: 27px;
+    height: 27px; }
+
+.check.block-list-check input:checked + .label::before {
+    width: 27px;
+    height: 27px; }
+
+/*==========================================*/
+/* ヘルプボタン                     　　　   */
+/*==========================================*/
+.help-btn {
+    top: 30px;
+    right: 42px; }
+
+h3 .help-btn {
+    top: 12px;
+    right: 24px; }
+
+.help-btn {
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border-radius: 6px; }
+
+/*==========================================*/
+/* ページネーション※無限スクロールで使わない? */
+/*==========================================*/
+.page-send {
+    font-size: 2rem; }
+
+.page-send ul {
+    margin: 0 auto 32px;
+    border-radius: 8px; }
+
+.page-send li a {
+    padding: 8px; }
+
+.page-send li:first-of-type {
+    border-radius: 8px 0 0 8px; }
+
+.page-send li:last-of-type {
+    border-right: none;
+    border-radius: 0 8px 8px 0; }
+
+.page-send li a {
+    padding: 4px; }
+
+.page-send::before {
+    bottom: -16px; }
+
+/*==========================================*/
+/* コスト・シリーズタイトル画像      　　　   */
+/*==========================================*/
+
+.check-img.series input + .label > .img-wrap {
+    border-radius: 8px; }
+
+.check-img input + .label {
+    border-width: 6px; }
+
+.check-img.other {
+    padding-bottom: 40px;
+    margin: 4px 3%; }
+
+.check-img.other input + .label {
+    padding-top: 6px; }
+
+.check-img input:checked + .label {
+    border-width: 6px; }
+
+.check-img.cost {
+    width: 120px;
+    padding-bottom: 35px;
+    margin: 4px; }
+
+.check-img.series {
+    width: 120px;
+    padding-bottom: 84px;
+    margin: 4px; }
+
+
+.check-img.ms {
+    width: 120px;
+    height: 120px;
+    padding-bottom: 84px;
+    margin: 4px; }
+
+/* MS 極小アイコン */
+.check-img.ms-ss {
+    width: 44px;
+    height: 44px;
+    padding-bottom: 36px;
+    margin: 4px; }
+
+
+
+.radio-box.stamp {
+    padding-bottom: 12px; } /* 囲み線用 */
+
+.check-box.list {
+    padding: 8px; } /* 囲み線用 */
+
+.check-box.stage {
+    margin-right: 2px;
+    padding: 8px; } /* 囲み線用 */
+
+.check-box input + .label,
+.radio-box input + .label {
+    padding: 2px;
+    border-radius: 8px;
+    border: 4px solid rgba(0,0,0,0);}
+
+.check-img input + .label {
+    border-radius: 8px;
+    border: 4px solid #220; }
+
+.check-img.cost input + .label > .img-wrap {
+    margin-top: 8px; }
+
+.cost30,
+.cost25,
+.cost20,
+.cost15 {
+    width: 97px;
+    padding-bottom: 22px; }
+
+.check-img.series input + .label > .img-wrap {
+    border-radius: 8px; }
+
+.check-img.ms input + .label > .img-wrap {
+    border-radius: 8px; }
+
+
+.check-scratch input:checked + .label,
+.check-box input:checked + .label,
+.radio-box input:checked + .label,
+.check-img input:checked + .label {
+    border: 4px solid #ff0; }
+
+.scratchpad {
+    width: 90px;
+    height: 90px;
+    margin: 6px;
+}
+.check-scratch {
+    width: 95px;
+    height: 95px;
+    margin: 6px;
+}
+
+
+.selected-scratch {
+    width: 100px;
+    height: 100px;
+    margin: 8px;
+}
+
+.scratch-tips {
+    width: 300px;
+    bottom: 20%;
+    margin-left: -80px;
+    padding: 16px;
+    border-radius: 6px;
+}
+
+/*==========================================*/
+/* 機体リスト・メッセージリスト・対戦リスト    */
+/*==========================================*/
+
+.vs-detail .ds-fx:last-child {
+    margin-top: 4px;
+}
+.vs-detail .ds-fx .name {
+    font-size: inherit; }
+
+
+/*==========================================*/
+/* 戦闘結果（WIN LOSE）表示                  */
+/*==========================================*/
+
+.vs-view {
+    height: 92px;
+    margin-top: 4px; }
+/*
+.vs-view > :nth-of-type(4),
+.vs-view > :nth-of-type(3),
+.vs-view > :nth-of-type(2),
+.vs-view > :nth-of-type(1) {
+  width: 92px; }
+.vs-view > :nth-of-type(1) {
+  left: 0;}
+.vs-view > :nth-of-type(2) {
+  left: 100px; }
+.vs-view > :nth-of-type(3) {
+  right: 100px; }
+.vs-view > :nth-of-type(4) {
+  right: 0;}
+*/
+.result-wrap >.ds-fx {
+    background: red;
+    border: 1px solid #ff0;
+    margin-top: 1vw;
+}
+.result-wrap >.ds-fx div {
+    width: 48%;}
+
+/* WIN LOSE の下の赤青グラデ帯高さ */
+.result-wrap {
+    height: 24px; }
+
+/* 連勝（wins）表示 */
+.result-wrap .col-light {
+    top: 4px; }
+
+.win .result-wrap .col-light {
+    right: 60%; }
+.lose .result-wrap .col-light {
+    left: 60%; }
+/*
+.result-wrap .name:nth-of-type(1) {
+  bottom: 0;
+  left: 0; }
+.result-wrap .name:nth-of-type(2) {
+  bottom: 0;
+  left: 0; }
+.result-wrap .name:nth-of-type(3) {
+  bottom: 3vw;
+  right: 0; }
+.result-wrap .name:nth-of-type(4) {
+  bottom: 0;
+  right: 0; }
+*/
+.result-img.lose,
+.result-img.win {
+    top: -16px; }
+
+.result-img.win {
+    /* 176x0.65 */
+    width: 114.4px;
+    /* 54x0.65*/
+    padding-bottom: 35px; }
+
+.result-img.lose {
+    /* 258x0.65 */
+    width: 167.7px;
+    /* 54x0.65 */
+    padding-bottom: 35px; }
+
+.vs-view .vs-img {
+    top: -10px;
+    width: 133px;
+    padding-bottom: 95px; /* ;190x136 */
+    margin-left: -66.5px; }
+/*
+.return-match {
+  font-size: 1.6rem; }
+.vs-img >.return-match {
+  margin-top: 72px; }
+*/
+
+/*==========================================*/
+/* お気に入り機体・並び替え                 */
+/*==========================================*/
+
+.ms-favorite-list .item-icon-img {
+    margin-bottom: 8px;
+}
+
+/*==========================================*/
+/* 熟練度                                   */
+/*==========================================*/
+
+.item-icon-img+.mastery-navi,
+.item-icon-img +.mastery {
+    width: 120px;
+    padding-bottom: 22.15px;
+    margin: 2px -10px 0; }
+
+/*==========================================*/
+/* タッグ        */
+/*==========================================*/
+
+/* 機体アイコン */
+.right-arrow .tag-detail.ds-fx > :nth-of-type(1) {
+    flex-basis: 90px; }
+/* 機体アイコン */
+:not(.right-arrow) .tag-detail.ds-fx > :nth-of-type(1) {
+    width: 110px; }
+
+.tag-detail.ds-fx > :nth-of-type(2) {
+    width: 420px; }
+
+/* 選択ボタン※取り消し */
+.tag-detail.ds-fx > :nth-of-type(3) {
+    flex-basis: 120px; }
+
+/* タッグ情報 */
+.tag-layout > div:nth-of-type(1) {
+    width: 90px; }
+.tag-layout > div:nth-of-type(2) {
+    width: 218px }
+.tag-layout > div:nth-of-type(3) {
+    flex-basis: 310px;  }
+
+.tag-wrap {
+    width: 400px; /* 640x100 */
+    height: 62.5px; }
+
+.tag-ef,
+.tag-bg {
+    width: 400px;
+    height: 62.5px; }
+
+.tag-nm {
+    font-size: 2.4rem;
+    width: 400px;
+    top: 15px;}
+
+.tag-emb {
+    width: 140px;
+}
+
+/*==========================================*/
+/* グループタッグ        */
+/*==========================================*/
+/* グループタッグ グループネーム */
+.group-tag-area .group-tag-wrap .group-name {
+    top: 4%;
+    left: 0.5%;
+    width: 68%;
+    font-size: 1.9rem;
+ }
+
+/* グループタッグ レベル */
+.group-tag-area .group-tag-wrap .group-tag-lv {
+    left: 70%;
+ }
+
+/* グループタッグ グループネーム */
+.group-tag-area .group-tag-wrap .group-tag-name-wrap .group-name {
+    font-size: 1.9rem;
+ }
+
+/*グループタッグ ネーム*/
+.group-tag-area .group-tag-wrap .group-tag-name-wrap .group-tag-nm {
+    font-size: 2.4rem;
+    top: 25%;
+ }
+
+/*==========================================*/
+/* item内 ＭＳ情報・メッセージ表示            */
+/*==========================================*/
+
+
+/* メッセージ選択キー矢印 */
+.drc-arrow {
+    padding: 0 0 0 24px;
+    vertical-align: middle; }
+
+.drc-arrow::before {
+    left: 12px;
+    box-sizing: border-box;
+    width: 18px;
+    height: 18px;
+    border: 18px solid transparent;
+    border-left: 18px solid #0099cc;}
+
+.drc-arrow::after {
+    left: 0;
+    width: 24px;
+    height: 18px;
+    border-left: 14.4px solid #0099cc; }
+
+@-moz-document url-prefix() {
+    .drc-arrow::before {
+        margin-top: -18px; }}
+
+
+/* 並び替え */
+.box > ul.sortable {
+    height: 860px; }
+
+.box > ul.sortable >.item:last-of-type {
+    font-size: 1.8rem;
+    height: 167px; }
+
+/* 並び替えのバッジの位置補正 */
+.sortable .img-base .status-badge {
+    margin-top: -26px;
+    width: 100%; }
+
+.sortable > .item {
+    height: 220px; }
+
+/* 機体アイコン位置 */
+.sortable .item-icon-img {
+    top: 40px; }
+
+.box > ul.sortable > .active img {
+    border-radius: 6px;
+    border: 4px solid #ff0; }
+
+/* アイコン下 */
+.img-base {
+    position: absolute;
+    width: 150px;
+    height: 150px;
+    padding-bottom: 0;
+    border-radius: 6px; }
+
+.img-base:nth-of-type(3),
+.img-base:nth-of-type(2),
+.img-base:nth-of-type(1) {
+    top: 42px; }
+
+.img-base:nth-of-type(6),
+.img-base:nth-of-type(5),
+.img-base:nth-of-type(4) {
+    top: 262px; }
+
+/* 3機体追加 */
+.img-base:nth-of-type(9),
+.img-base:nth-of-type(8),
+.img-base:nth-of-type(7) {
+    top: 480px; }
+
+.img-base:nth-of-type(7),
+.img-base:nth-of-type(4),
+.img-base:nth-of-type(1) {
+    left: 20px; }
+
+.img-base:nth-of-type(8),
+.img-base:nth-of-type(5),
+.img-base:nth-of-type(2) {
+    margin-left: -75px;}
+
+.img-base:nth-of-type(9),
+.img-base:nth-of-type(6),
+.img-base:nth-of-type(3) {
+    right: 20px; }
+
+/* -------------------------------------- */
+/* 曲順並び替え */
+
+.box > ul.sortable.bgm {
+    height: 550px;
+    padding-top: 16px; }
+
+.sortable.bgm>.item {
+    height: 72px;
+    margin: 0 4px 2px 66px;
+    z-index: 10; }
+
+/* 戻す */
+.box > ul.sortable.bgm>.item:last-of-type {
+    padding: 0 8px;}
+
+.box > ul.sortable.bgm > .active {
+    border-radius: 6px;
+    border: 4px solid #ff0; }
+
+/* アイコン下 */
+.sortable.bgm .order-base {
+    top: 16px;
+    left: 10px;
+}
+.sortable.bgm .order-base>.item {
+    height: 74px;
+    padding: 4px 0;
+    line-height: 70px;
+}
+
+
+/*==========================================*/
+/* バッヂ系                                  */
+/*==========================================*/
+.line-badge-mix,
+.group-badge,
+.randam-badge,
+.sub-caption,
+.status-badge,
+.line-badge,
+.line-badge-class-match,
+.datetime,
+.event-badge >.round,
+.event-badge,
+.badge {
+    border-radius: 2px; 
+}
+
+.badge {
+    min-width: 120px;
+    padding: 1px 0 0; }
+
+.event-badge {
+    border-radius: 4px; }
+
+.event-badge >.round {
+    width: 70px;
+    padding: 2px 0 1px; }
+
+.event-badge >.game {
+    width: 70px;
+    padding: 2px 0 1px;
+    border-radius: 0 4px 4px 0; }
+
+.datetime {
+    min-width: 100px;
+    padding: 2px 8px 0; }
+
+/* タッグ設定状態 */
+.tag-badge {
+    width: 80px;
+    padding: 1.5px 12px; }
+
+.tag-badge:nth-of-type(1) {
+    border-radius: 10px 0 0 10px; }
+
+.tag-badge:nth-of-type(2) {
+    border-radius: 0 10px 10px 0; }
+
+.tag-badge >.picon-wrap {
+    width: 24px; }
+
+.tag-badge:nth-of-type(1) >.picon-wrap {
+    right: 2.5px; }
+.tag-badge:nth-of-type(2) >.picon-wrap {
+    left: 2.5px; }
+
+
+.line-badge-class-match {
+    width: 130px;
+    padding: 1.5px 12px 1px; }
+
+/* 店内／オンライン、シャッフル／チーム */
+.line-badge {
+    width: 100px;
+    padding: 1.5px 12px 1px; }
+
+.line-setting {
+    min-width: 100px; }
+
+.line-badge >.picon-wrap,
+.line-badge-class-match >.picon-wrap {
+    right: 2.5px;
+    width: 24px; }
+
+.picon {
+    width: 8px;
+    height: 2px;
+    margin: 0 1px 3px 1px; }
+
+.picon:before {
+    top: -12px;
+    width: 8px;
+    height: 8px;
+    border-radius: 4px; }
+
+.picon:after {
+    top: -4px;
+    left: 0;
+    width: 8px;
+    height: 4px;
+    border-radius: 4px 4px 0 0; }
+
+.status-badge {
+    padding: 1px 8px 0; }
+
+.sub-caption {
+    padding: 1px 8px 0; }
+
+.tag-badge-2 {
+    width: auto; }
+
+.randam-badge {
+    width: 70px;
+    font-size: 1rem;
+    padding: 1px 0 0; }
+
+.tag-name {
+    padding: 0 8px;
+    border-radius: 4px;
+}
+.group-badge {
+    min-width: 100px;
+    padding: 1px 0 0; }
+
+.ticket-rank-e,
+.ticket-rank-s,
+.ticket-rank-n {
+    width: 20px;
+    height: 20px;
+    padding-top: 2px;
+}
+/*プライベートマッチ ミックス*/
+.line-badge-mix {
+    width: 110px;
+    padding: 1.5px 8px 1px;
+ }
+
+.line-badge-mix >.mix-wrap {
+    top: 2px;
+    width: 32px;
+    height: 18px;
+    right: 4px;
+ }
+/*==========================================*/
+/* キーコンフォグ系                         */
+/*==========================================*/
+
+.keyconf-btn-layout {
+    height: 440px; }
+/* LB,RB */
+.keyconf-btn-layout .keyconf-btn.rc1 {
+    width: 60px;
+    height: 42px;
+    border-radius: 8px;
+    padding-top: 13px; }
+/* LT,RT */
+.keyconf-btn-layout .keyconf-btn.rc2 {
+    width: 48px;
+    height: 60px;
+    border-radius: 8px;
+    padding-top: 21px; }
+/* XYABボタンの丸 */
+.keyconf-btn-layout .keyconf-btn.cs {
+    width: 42px;
+    height: 42px;
+    padding-top: 15px;}
+/* スティックの丸 */
+.keyconf-btn-layout .keyconf-btn.cb {
+    width: 72px;
+    height: 72px;
+    padding-top: 28px; }
+
+/* LT,RT */
+.keyconf-btn-layout .keyconf-wrap:nth-of-type(2),
+.keyconf-btn-layout .keyconf-wrap:nth-of-type(1) {
+    top: 8px;
+    width: 48px;
+    height: 60px; }
+/* LT */
+.keyconf-btn-layout .keyconf-wrap:nth-of-type(1) {
+    left: 16px; }
+/* RT */
+.keyconf-btn-layout .keyconf-wrap:nth-of-type(2) {
+    right: 16px; }
+
+/* LB,RB */
+.keyconf-btn-layout .keyconf-wrap:nth-of-type(4),
+.keyconf-btn-layout .keyconf-wrap:nth-of-type(3) {
+    top: 76px;
+    width: 60px;
+    height: 35px; }
+/* LB */
+.keyconf-btn-layout .keyconf-wrap:nth-of-type(3) {
+    left: 8px; }
+/* RB */
+.keyconf-btn-layout .keyconf-wrap:nth-of-type(4) {
+    right: 8px; }
+
+/* X,Y,A,B */
+.keyconf-btn-layout .keyconf-wrap:nth-of-type(8),
+.keyconf-btn-layout .keyconf-wrap:nth-of-type(7),
+.keyconf-btn-layout .keyconf-wrap:nth-of-type(6),
+.keyconf-btn-layout .keyconf-wrap:nth-of-type(5) {
+    width: 42px;
+    height: 42px; }
+/* Y */
+.keyconf-btn-layout .keyconf-wrap:nth-of-type(5) {
+    top: 176px;
+    margin-left: -21px;}
+/* X */
+.keyconf-btn-layout .keyconf-wrap:nth-of-type(6) {
+    top: 210px;
+    left: 215px; }
+/* B */
+.keyconf-btn-layout .keyconf-wrap:nth-of-type(7) {
+    top: 210px;
+    right: 215px; }
+/* A */
+.keyconf-btn-layout .keyconf-wrap:nth-of-type(8) {
+    top: 245px;
+    margin-left: -21px; }
+
+/* LSB,RSB */
+.keyconf-btn-layout .keyconf-wrap:nth-of-type(10),
+.keyconf-btn-layout .keyconf-wrap:nth-of-type(9) {
+    width: 72px;
+    height: 72px; }
+/* LSB */
+.keyconf-btn-layout .keyconf-wrap:nth-of-type(9) {
+    bottom: 58px;
+    left: 80px; }
+/* RSB */
+.keyconf-btn-layout .keyconf-wrap:nth-of-type(10) {
+    bottom: 58px;
+    right: 80px; }
+
+/* キーコンフィグ */
+.select-box.sp {
+    width: 210px;
+}
+.select-box.sp::before {
+    width: 40px;
+    height: 30px;
+}
+.select-box.sp::after {
+    top: 10px;
+    right: 7px;
+    width: 24px;
+    height: 14px;
+}
+.select-box.sp select {
+    font-size: 1.6rem;
+    height: 32px;
+}
+
+.keyconf {
+    position: absolute;}
+.key-lt {
+    top: 24px;
+    left: 72px; }
+.key-rt {
+    top: 24px;
+    right: 72px; }
+.key-lb {
+    top: 76px;
+    left: 72px; }
+.key-rb {
+    top: 76px;
+    right: 72px; }
+.key-y {
+    top: 130px;
+    left: 175px; }
+.key-x {
+    top: 212px;
+    left: 8px; }
+.key-b {
+    top: 212px;
+    right: 8px; }
+.key-a {
+    top: 294px;
+    left: 175px; }
+
+.key-lsb {
+    bottom: 10px;
+    left: 8px; }
+.key-rsb {
+    bottom: 10px;
+    right: 8px; }
+
+/* New */
+.keyconf-text,
+.keyconf-mark {
+    position: absolute;
+}
+
+.keyconf-text.hover {
+    color: rgba(255,255,0,.8); }
+.keyconf-mark.hover {
+    border: 3px solid rgba(255,255,0,.4); }
+/* active優先のため記述 */
+.keyconf-text.active {
+    color: #ff0; }
+.keyconf-mark.active {
+    border: 3px solid #ff0; }
+
+.keyconf-mark.rt,
+.keyconf-mark.lt {
+    top: 23px;
+    width: 31px;
+    height: 37px;
+    border-radius: 6px; }
+.keyconf-mark.lt {
+    left: 191px; }
+.keyconf-mark.rt {
+    right: 191px; }
+
+.keyconf-mark.rb,
+.keyconf-mark.lb {
+    top: 57px;
+    width: 36px;
+    height: 23px;
+    border-radius: 6px; }
+.keyconf-mark.lb {
+    left: 187px; }
+.keyconf-mark.rb {
+    right: 187px; }
+
+.keyconf-mark.cb,
+.keyconf-mark.ca,
+.keyconf-mark.cx,
+.keyconf-mark.cy {
+    width: 26px;
+    height: 26px;
+    border-radius: 50% 50%;
+}
+.keyconf-mark.cy {
+    top: 217px;
+    right: 193px; }
+.keyconf-mark.cx {
+    top: 233px;
+    right: 210px; }
+.keyconf-mark.cb {
+    top: 233px;
+    right: 178px; }
+.keyconf-mark.ca {
+    top: 249px;
+    right: 193px; }
+
+.keyconf-mark.rsb,
+.keyconf-mark.lsb {
+    top: 256px;
+    width: 34px;
+    height: 34px;
+    border-radius: 50% 50%;
+}
+.keyconf-mark.lsb {
+    left: 221px; }
+.keyconf-mark.rsb {
+    right: 221px; }
+
+.keyconf-text.lt {
+    top: 59px;
+    left: 16px; }
+.keyconf-text.rt {
+    top: 59px;
+    right: 16px; }
+.keyconf-text.lb {
+    top: 126px;
+    left: 16px; }
+.keyconf-text.rb {
+    top: 126px;
+    right: 16px; }
+.keyconf-text.cy {
+    top: 354px;
+    left: 144px; }
+.keyconf-text.cx {
+    top: 404px;
+    left: 28px; }
+.keyconf-text.cb {
+    top: 404px;
+    right: 28px; }
+.keyconf-text.ca {
+    top: 454px;
+    left: 144px; }
+.keyconf-text.lsb {
+    top: 496px;
+    left: 28px; }
+.keyconf-text.rsb {
+    top: 496px;
+    right: 28px; }
+
+.keyconf-layout {
+    position: relative;
+    width: 100%;
+    height: 580px;
+    padding-bottom: 0; }
+
+.controller-front-img,
+.controller-side-img {
+    position: absolute;
+    left: 50%;
+    width: 40%;
+    transform: translateX(-50%); }
+.controller-side-img {
+    top: 8px; }
+.controller-front-img {
+    top: 180px; }
+
+.keyconf {
+    position: absolute; }
+.keyconf.lt {
+    top: 84px;
+    left: 8px; }
+.keyconf.rt {
+    top: 84px;
+    right: 8px; }
+.keyconf.lb {
+    top: 150px;
+    left: 8px; }
+.keyconf.rb {
+    top: 150px;
+    right: 8px; }
+
+.keyconf.cy {
+    top: 350px;
+    left: 50%;
+    transform: translateX(-50%); }
+.keyconf.cx {
+    top: 400px;
+    left: 48px; }
+.keyconf.cb {
+    top: 400px;
+    right: 48px }
+.keyconf.ca {
+    top: 450px;
+    left: 50%;
+    transform: translateX(-50%); }
+
+.keyconf.lsb {
+    top: 520px;
+    left: 20px; }
+.keyconf.rsb {
+    top: 520px;
+    right: 20px; }
+
+/*==========================================*/
+/* サイトロゴフィルタ                        */
+/*==========================================*/
+.site-logo {
+    width: 100%;  /* 768x311 */
+    height: auto;
+    margin-bottom: 40px;
+}
+
+/*==========================================*/
+/* 汎用クラス                               */
+/*==========================================*/
+
+.fz-xs {
+    font-size: 1.2rem; }
+.fz-ss {
+    font-size: 1.4rem; }
+.fz-s {
+    font-size: 1.6rem; }
+.fz-m {
+    font-size: 1.8rem; }
+.fz-l {
+    font-size: 2rem; }
+.fz-ll {
+    font-size: 2.4rem; }
+.fz-xl {
+    font-size: 3.2rem; }
+
+/* アイコンサイズ固定 */
+.w40 > w50 > .item-icon-img,
+.w20.img-popup,
+.w20 > .item-icon-img {
+    width: 100px; }
+
+.mt-ss, .my-ss, .ma-ss {
+    margin-top: 4px; }
+.mb-ss, .my-ss, .ma-ss {
+    margin-bottom: 4px; }
+.ml-ss, .mx-ss, .ma-ss {
+    margin-left: 4px; }
+.mr-ss, .mx-ss, .ma-ss {
+    margin-right: 4px; }
+
+.mt-s, .my-s, .ma-s {
+    margin-top: 8px; }
+.mb-s, .my-s, .ma-s {
+    margin-bottom: 8px; }
+.ml-s, .mx-s, .ma-s {
+    margin-left: 8px; }
+.mr-s, .mx-s, .ma-s {
+    margin-right: 8px; }
+
+.mt-m, .my-m, .ma-m {
+    margin-top: 16px; }
+.mb-m, .my-m, .ma-m {
+    margin-bottom: 16px; }
+.ml-m, .mx-m, .ma-m {
+    margin-left: 16px; }
+.mr-m, .mx-m, .ma-m {
+    margin-right: 16px; }
+
+.mt-l, .my-l, .ma-l {
+    margin-top: 24px; }
+.mb-l, .my-l, .ma-l {
+    margin-bottom: 24px; }
+.ml-l, .mx-l, .ma-l {
+    margin-left: 24px; }
+.mr-l, .mx-l, .ma-l {
+    margin-right: 24px; }
+
+.mt-ll, .my-ll, .ma-ll {
+    margin-top: 32px; }
+.mb-ll, .my-ll, .ma-ll {
+    margin-bottom: 32px; }
+.ml-ll, .mx-ll, .ma-ll {
+    margin-left: 32px; }
+.mr-ll, .mx-ll, .ma-ll {
+    margin-right: 32px; }
+
+.mt-ss-ng, .my-ss-ng, .ma-ss-ng {
+    margin-top: -4px; }
+.mb-ss-ng, .my-ss-ng, .ma-ss-ng {
+    margin-bottom: -4px; }
+.ml-ss-ng, .mx-ss-ng, .ma-ss-ng {
+    margin-left: -4px; }
+.mr-ss-ng, .mx-ss-ng, .ma-ss-ng {
+    margin-right: -4px; }
+
+.mt-s-ng, .my-s-ng, .ma-s-ng {
+    margin-top: -8px; }
+.mb-s-ng, .my-s-ng, .ma-s-ng {
+    margin-bottom: -8px; }
+.ml-s-ng, .mx-s-ng, .ma-s-ng {
+    margin-left: -8px; }
+.mr-s-ng, .mx-s-ng, .ma-s-ng {
+    margin-right: -8px; }
+
+.mt-m-ng, .my-m-ng, .ma-m-ng {
+    margin-top: -16px; }
+.mb-m-ng, .my-m-ng, .ma-m-ng {
+    margin-bottom: -16px; }
+.ml-m-ng, .mx-m-ng, .ma-m-ng {
+    margin-left: -16px; }
+.mr-m-ng, .mx-m-ng, .ma-m-ng {
+    margin-right: -16px; }
+
+.mt-l-ng, .my-l-ng, .ma-l-ng {
+    margin-top: -24px; }
+.mb-l-ng, .my-l-ng, .ma-l-ng {
+    margin-bottom: -24px; }
+.ml-l-ng, .mx-l-ng, .ma-l-ng {
+    margin-left: -24px; }
+.mr-l-ng, .mx-l-ng, .ma-l-ng {
+    margin-right: -24px; }
+
+.pt-n {
+    padding-top: 0; }
+.pt-ss, .py-s, .pa-ss {
+    padding-top: 4px; }
+.pb-ss, .py-ss, .pa-ss {
+    padding-bottom: 4px; }
+.pl-ss, .px-ss, .pa-ss {
+    padding-left: 4px; }
+.pr-ss, .px-ss, .pa-ss {
+    padding-right: 4px; }
+
+.pt-s, .py-s, .pa-s {
+    padding-top: 8px; }
+.pb-s, .py-s, .pa-s {
+    padding-bottom: 8px; }
+.pl-s, .px-s, .pa-s {
+    padding-left: 8px; }
+.pr-s, .px-s, .pa-s {
+    padding-right: 8px; }
+
+.pt-m, .py-m, .pa-m {
+    padding-top: 16px; }
+.pb-m, .py-m, .pa-m {
+    padding-bottom: 16px; }
+.pl-m, .px-m, .pa-m {
+    padding-left: 16px; }
+.pr-m, .px-m, .pa-m {
+    padding-right: 16px; }
+
+.pt-l, .py-l, .pa-l {
+    padding-top: 24px; }
+.pb-l, .py-l, .pa-l {
+    padding-bottom: 24px; }
+.pl-l, .px-l, .pa-l {
+    padding-left: 24px; }
+.pr-l, .px-l, .pa-l {
+    padding-right: 24px; }
+
+.pt-ll, .py-ll, .pa-ll {
+    padding-top: 40px; }
+.pb-ll, .py-ll, .pa-ll {
+    padding-bottom: 40px; }
+.pl-ll, .px-ll, .pa-ll {
+    padding-left: 40px; }
+.pr-ll, .px-ll, .pa-ll {
+    padding-right: 40px; }
+
+/*==========================================*/
+/* ロケテストアンケート                      */
+/*==========================================*/
+.prompt-area label {
+    font-size: 1.6rem;
+    padding: 8px 4px; }
+
+.prompt-area label p {
+    width: 500px; }
+
+.prompt-area input[type="checkbox"],
+.prompt-area input[type="radio"] {
+    width: 20px;
+    height: 20px;
+    margin-right: 4px; }
+
+.research .col-stand {
+    font-size: 1.8rem;
+    margin-bottom: 8px; }
+
+.research textarea {
+    font-size: 1.8rem; }
+
+button:hover,
+input:hover,
+a:hover {
+    opacity: .7; }
+
+.entry:hover,
+.entry:hover .btn-anime {
+  opacity: 1;
+  animation: none;
+}
+
+
+/*==========================================*/
+/* DISPLAY:FLEX                             */
+/*==========================================*/
+/* item-innerとright-arrowで親widthが異なるので */
+/*.item-inner .ds-fx div:first-child {
+  width: 79px;
+  margin-right: 8px; }*/
+
+/*.right-arrow .ds-fx div:first-child {
+  width: 79px;
+  margin-right: 8px; }
+*/
+.class-img {
+    width: 72px;}
+
+.class-img1 {
+    width: 100px;
+}
+
+
+
+
+/*==========================================*/
+/* slick-top.css PC CSS                     */
+/*==========================================*/
+.slick-current .record .num3,
+.slick-current .record .num2,
+.slick-current .record .num1 {
+    /* exvs2 font-size: 1.9rem;*/
+    font-size: 2.5rem; }
+
+.top-player-data .name-class-wrap .name {
+    font-size: 2.4rem;
+    top : 25%;
+ }
+
+/* クラスアイコン --------------------*/
+.top-player-data .class-wrap .class-icon {
+    position : relative;
+    left:13px;
+ }
+
+/* ランクアイコン --------------------*/
+.top-player-data .class-wrap .player-lv-icon {
+    position : relative;
+    right: 11px;
+ }
+
+/* ランククラスアイコン --------------------*/
+.top-player-data .class-wrap .rank-class-icon {
+    position : relative;
+    left:18px;
+ }
+
+.top-player-data .record-title .num3,
+.top-player-data .record-title .num2,
+.top-player-data .record-title .num1 {
+    /* exvs2   font-size: 2.1rem;*/
+    font-size: 2.8rem; }
+
+.whatsnew {
+/*    top: 110px;*/
+    top: 84px;
+ }
+.whatsnew .num {
+    font-size: 2rem;
+    margin-top: 6%}
+
+.cm-info {
+    width: 32px;
+    height: 32px;
+    border-radius: 4px;
+    font-size: 2.5rem;}
+
+/*==========================================*/
+/* vis-parts.css PC CSS                     */
+/*==========================================*/
+#visualization {
+    font-size: 1.6rem;
+    margin: 36px auto; }
+
+.vis-custom-time.game-start:before {
+    margin-left: -58px;
+}
+.vis-custom-time.game-over:before {
+    margin-right: -58px;
+}
+
+#visualization + div> .tag-name {
+    left: 50%;
+    margin-left: -20%;
+    width: 200px;
+    font-size: 1.6rem;
+    padding: 0 2px;
+    border-radius: 4px; }
+
+#visualization + div> .tag-name:nth-of-type(1) {
+    top: 16px; }
+
+#visualization + div> .tag-name:nth-of-type(2) {
+    bottom: 8px; }
+
+.icom-ranking-wrap .ranking0 {
+    left: 50px;
+    width: 90px;
+}
+.icom-ranking-wrap .ranking-img {
+    width: 80px; }
+
+
+.ranking3,
+.ranking2,
+.ranking1 {
+    left: 0;
+    bottom: 0;
+    width: 78px;
+    height: 38px; }
+
+.ranking0 {
+    left: -12px;
+    bottom: -8px;
+    width: 90px;
+    flex-basis: 90px; }
+
+
+
+/*==========================================*/
+/* 戦績チャート系ページのレイアウトスタイル */
+/*==========================================*/
+canvas {
+    /*  border: 1px solid #ff0;*/ }
+/* 総戦績 */
+.chart-1 {
+    height: 480px;}
+
+
+/*---------- 総戦績 (短い用) ----------*/
+.chart-5 {
+    height: 420px;}
+
+
+
+/* 総戦績下のドーナツ4つ */
+.chart-2 {
+    height: 480px;}
+
+/* 機体別戦績下のドーナツ2つ */
+.chart-3 {
+    height: 280px; }
+
+/*---------- 総戦績 (ランクマッチ戦績) ----------*/
+.chart-1 .rank-much1 {
+    height: 250px;}
+.chart-5 .rank-much2 {
+    height: 250px;}
+
+
+.chart-1 .area-left {
+    /*  border: 1px solid #ff0;*/
+    width: 240px;
+    padding: 16px; }
+
+.chart-1 .area-right {
+    /*  border: 1px solid #0ff;*/
+    width: 330px;
+    padding: 16px; }
+
+/*---------- 戦績 (ランクマッチ戦績) ----------*/
+.chart-5 .area-left {
+    /*  border: 1px solid #ff0;*/
+    width: 240px;
+    padding: 16px; }
+.chart-5 .area-right {
+    /*  border: 1px solid #0ff;*/
+    width: 330px;
+    padding: 16px; }
+
+
+.pie {
+    top: 200px;
+    left: -60px;
+    width: 400px; }
+
+/* マキON最終 */
+.chart-1.mbon {
+    height: 290px; }
+.chart-1.mbon .pie {
+    top: 20px;
+    left: 200px; }
+.chart-1.mbon .class-img {
+    position: absolute;
+    top: 224px;
+    left: 350px;
+    width: 100px; }
+
+/*---------- 総戦績 (店内対戦 / カジュアルマッチ 戦績) ----------*/
+.chart-1.mbon .class-img2 {
+    position: inherit;
+    top: 224px;
+    left: 350px;
+    width: 120px; }
+
+/* 凡例サイズは固定なのでリサイズすると誤差が出るcanvas円でも調整困難 */
+.doughnut .cvs-bg,
+.pie .cvs-bg {
+    width: 176px;
+    height: 176px; }
+
+/* クラス画像 */
+.chart-1 .class-img {
+    top: 410px;
+    left: 90px;
+    width: 100px; }
+/*---------- クラス画像 (ランクマッチ戦績) ----------*/
+.chart-1 .rank-much1 .class-img2 {
+    position: inherit ;
+    top: 190px;
+    left: 130px;
+    width: 120px; }
+.chart-1 .rank-much2 .class-img2 {
+    position: inherit ;
+    top: 190px;
+    left: 130px;
+    width: 120px; }
+.chart-5 .rank-much2 .class-img2 {
+    position: inherit ;
+    top: 190px;
+    left: 130px;
+    width: 120px; }
+/*---------- クラス画像 (ランクマッチ戦績) ----------*/
+.chart-1 .rank-much1 .class-img3 {
+    position: inherit ;
+    top: 190px;
+    left: 130px;
+    width: 120px; }
+.chart-1 .rank-much2 .class-img3 {
+    position: inherit ;
+    top: 190px;
+    left: 130px;
+    width: 120px; }
+.chart-5 .rank-much2 .class-img3 {
+    position: inherit ;
+    top: 190px;
+    left: 130px;
+    width: 120px; }
+
+
+
+/* 機体熟練度 */
+.chart-1 .mastery {
+    top: 420px;
+    left: 55px; }
+
+/* 総戦績詳細 */
+.layout-1 {
+    position: relative;
+    height: 50px;
+    margin-top: 16px;
+}
+.layout-1:nth-child(odd) {
+    margin-bottom: 4px; }
+
+.layout-1:nth-child(even) {
+    margin-bottom: 8px; }
+
+.layout-1 dt {
+    position: absolute;
+    top: 0;
+    right: 220px;
+    width: 120px;
+    height: 50px;
+    padding-top: 2px;
+    padding-right: 2%;
+    border-right: 4px solid rgba(77, 167, 184, 0.5);
+}
+.layout-1 dd p:nth-of-type(1) {
+    right: 100px; }
+
+.chart-4 .doughnut,
+.chart-3 .doughnut,
+.chart-2 .doughnut {
+    width: 70%; }
+
+.chart-3 .doughnut:nth-of-type(2),
+.chart-3 .doughnut:nth-of-type(1),
+.chart-2 .doughnut:nth-of-type(2),
+.chart-2 .doughnut:nth-of-type(1) {
+    top: 12px;
+    left: -60px; }
+.chart-4 .doughnut:nth-of-type(2),
+.chart-4 .doughnut:nth-of-type(1) {
+    top: 190px;
+    left: -75px; }
+
+.chart-3 .doughnut:nth-of-type(4),
+.chart-3 .doughnut:nth-of-type(3),
+.chart-2 .doughnut:nth-of-type(4),
+.chart-2 .doughnut:nth-of-type(3) {
+    top: 12px;
+    right: -60px; }
+.chart-4 .doughnut:nth-of-type(4),
+.chart-4 .doughnut:nth-of-type(3) {
+    top: 190px;
+    right: -75px; }
+
+.chart-2 .doughnut:nth-of-type(6),
+.chart-2 .doughnut:nth-of-type(5) {
+    top: 236px;
+    left: -60px; }
+
+.chart-2 .doughnut:nth-of-type(8),
+.chart-2 .doughnut:nth-of-type(7) {
+    top: 236px;
+    right: -60px; }
+
+/* ドーナツの中の見出し */
+.chart-4 .col-sub,
+.chart-3 .col-sub,
+.chart-2 .col-sub {
+    margin-top: 70px; }
+
+.bar {
+    /*  border: 1px solid #ff0;*/
+    height: 56px; }
+
+.bar canvas {
+    /*  border: 1px solid #0ff;*/
+    top: 0;
+    height: 56px;
+    margin-top: -40px; }
+
+.bar .cvs-bg {
+    top: 27px;
+    left: 0; }
+
+.bar dl {
+    top: 10%;
+    left: 0; }
+
+.bar dd {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 35%; }
+
+.layout-2 {
+    width: 300px;}
+
+.layout-2 > .fz-m:nth-of-type(1) {
+    right: 180px;
+}
+.layout-2 > .fz-m:nth-of-type(2) {
+    right: 80px;
+}
+
+
+
+/*==========================================*/
+/* 画像ランキングとテキストランキング*/
+/*==========================================*/
+
+/* 戦績MSアイコンに付き順位画像とテキスト */
+.ranking0 {
+    width: 100px;
+    margin-left: -16px;
+    margin-bottom: -10px; /* 画像との差異 */
+    flex-basis: 100px;}
+
+/* imgタグ画像 */
+.ranking-img {
+    width: 90px;}
+
+/*==========================================*/
+/* itemリストの左付きのランキング帯 */
+/*==========================================*/
+.rank-band0::before,
+.rank-band3::before,
+.rank-band2::before,
+.rank-band1::before {
+    width: 8px; }
+
+/*==========================================*/
+/* ランキング変動  */
+/*==========================================*/
+.ranking-flu {
+    width: 82px;
+    height: 30px;
+    padding: 0 2px;
+    border: 2px solid #fff;
+    border-radius: 6px; }
+
+/* メッセージのキー操作矢印と共有 */
+.ranking-flu .drc-arrow {
+    margin-left: 8px;
+    padding: 0 0 0 8px; /* 「―」の幅 */
+}
+/* ▲ */
+.ranking-flu .drc-arrow::before {
+    width: 12px;
+    height: 12px;
+    border: 12px solid transparent;
+    border-left-width: 12px; /* 三角の高さ */ }
+/* ■ */
+.ranking-flu .drc-arrow::after {
+    left: 4px;  /* 四角位置 */
+    height: 12px;
+    border-left-width: 12px; /* 三角を突き抜けない高さ */}
+
+.ranking-flu .drc-arrow.up {
+    margin-bottom: -20px; }
+
+.ranking-flu .drc-arrow.down {
+    margin-top: -20px; }
+/* 変動なし横棒 */
+.ranking-flu .drc-arrow.same::after {
+    left: 22px;  /* 四角位置 */
+    height: 3px;
+    border-left-width: 12px; }
+
+@-moz-document url-prefix() {
+    .ranking-flu .drc-arrow::before {
+        margin-top: -12px; }
+}
+
+.burst-img {
+    width: 48px;
+    height: 48px;
+    padding-bottom: 0;
+    filter: drop-shadow(0 0 2px #fff);
+    -webkit-filter: drop-shadow(0 0 2px #fff); }
+
+.burst-img.sho + span {
+    text-shadow: 0 0 2px #3ff; }
+.burst-img.ext + span {
+    text-shadow: 0 0 2px #3f3; }
+.burst-img.fig + span {
+    text-shadow: 0 0 2px #f63; }
+.burst-img.ver + span {
+    text-shadow: 0 0 2px #ff3; }
+
+/* ボタン */
+.item-btn-layout .btn-base {
+    width: 80px; }
+/* アイコン */
+.item-btn-layout .focus-item .item-icon-img {
+    width: 110px; }
+
+.icon-shirt {
+    top: 70px;
+    right: 4px;
+    width: 30px;
+    height: 30px;
+}
+.icon-shirt::before {
+    width: 22px;
+    height: 22px;
+}
+
+
+
+
+/*==========================================*/
+/* チャレンジミッション */
+/*==========================================*/
+
+.cm-bg {
+    margin-top: 32px;
+/*    margin-bottom: 32px;*/ }
+
+.cm-bg::before {
+    top: -18px; }
+
+.cm-bg::after {
+    position: absolute;
+    bottom: -18px; }
+
+.cm-dummy {
+    min-height: 104px;
+}
+
+/*==========================================*/
+/* プロフィール */
+/*==========================================*/
+
+.profile ul>.item>div {
+    margin-bottom: 5%;
+}
+.profile .name-class-wrap .name,
+.relative-wrap .name-class-wrap .name {
+    font-size: 2.4rem;
+}
+
+
+
+
+/* プレイヤー ID */
+.profile ul>.item>div .player-id-wrap {
+    top: 21.0%;
+}
+.profile .player-id-wrap .player-id {
+/*    font-size: 1.6rem;*/
+}
+
+/* Twitter ID */
+.profile .twitter-id-wrap .twitter-id {
+    font-size: 0.95em;
+}
+
+/* ランクアイコン */
+.profile .rank-icon {
+position: absolute; top: 41.0%; right: 2.5%;
+}
+/* ランクアイコン (大きさ) */
+.profile .rank-icon .class-large-img {
+    width: 92px;
+}
+
+/* 戦績 */
+.profile ul>.item>div>p:nth-of-type(1),
+.profile ul>.item>div>div:nth-of-type(3)>p {
+    font-size: 2.8rem;
+}
+
+/* メイン機体 */
+.profile ul>.item>div>div:nth-of-type(4) .item-icon-img {
+    width: 110px;
+}
+.profile ul>.item>div>div:nth-of-type(4) .item-icon-img+.mastery {
+    width: 132px;
+    height: 24.36px
+}
+
+/* サブ機体 */
+.profile ul>.item>div>div:last-of-type {
+    bottom: -6%;
+    left: -.7%;
+}
+.profile ul>.item>div>div:last-of-type .item-icon-img {
+    width: 90px;}
+
+.profile ul>.item>div>div:last-of-type .item-icon-img +.mastery {
+    width: 108px;
+    height: 19.9px;
+}
+
+/*==========================================*/
+/* プレイヤープロフィール (プレイヤーカードスタイル) */
+/*==========================================*/
+/*カスタムテキスト 称号*/
+.text-shogo-wrap {
+    height: 2.5vw;
+    width: 45%;
+    padding-bottom: 0.7vw;
+ }
+.text-shogo-wrap .text-shogo {
+    font-size: 90%;
+ }
+/*プレイヤーネーム*/
+.player-profile-area .name {/* font-size: 1.8vw; */font-size: 100%;}
+
+/* プレイヤー ID */
+.player-profile-area .player-id-wrap .player-id {
+/*    font-size: 1.6vw;*/
+    font-size: 90%;
+ }
+
+/* クラスアイコン　ソロ */
+.player-profile-area .class-icon-solo {
+    top: 17.5%;
+ }
+/* クラスアイコン　チーム */
+.player-profile-area .class-icon-team {
+    top: 17.5%;
+ }
+
+/* 戦績 */
+.player-profile-area .total-battle-rec .num3,
+.player-profile-area .total-battle-rec .num2,
+.player-profile-area .total-battle-rec .num1 {
+    font-size: 90%;
+ }
+
+
+/* SNS ID */
+.player-profile-area .sns-id-wrap {
+    left: 61%;
+    width: 37%;
+ }
+/* SNS アイコン */
+/*.player-profile-area .sns-img {
+    top: 3px *5px*;
+ }
+*/
+/* SNS ID (テキスト) */
+.player-profile-area .sns-id {
+    top: 4px;
+    width: 85%;
+    font-size: 55%;
+ }
+
+/* 機体名 (画像) */
+.player-profile-area .ms-neme {
+    font-size: 90%;
+ }
+
+
+.tag-info-bg {
+    top: 18px; }
+
+
+
+.prev-arrow {
+    width: 32px;
+    height: 32px;
+    border: 8px solid;
+    border-color:  transparent transparent rgba(255,255,255,1) rgba(255,255,255,1);
+    transform: rotate(45deg);}
+
+.next-arrow {
+    width: 32px;
+    height: 32px;
+    border: 8px solid;  border-color: rgba(255,255,255,1) rgba(255,255,255,1) transparent transparent;
+    transform: rotate(45deg);}
+
+.score-graph {
+    height: 12px;
+    padding: 2px;
+}
+
+.triad-bg {
+    border-radius: 10px;
+}
+.card00 {
+    border: 3px solid #2F3031;
+    border-radius: 8px;
+}
+.card01 {
+    border: 3px solid #2F3031;
+    border-radius: 8px;
+}
+.ms-igh-r-mask,
+.ms-igh-c-mask,
+.ms-igh-l-mask {
+    border-radius: 2px;
+}
+
+.scratch-ani {
+    background: url(./images/scratch/scratch_ani.png) no-repeat;
+    background-size: 1000% 100%;
+    width: 200px;
+    height: 200px;
+}
+
+@keyframes scrape {
+  to {
+    background-position: -2000px 0;
+  }
+}
+
+
+/* ゲージカスタマイズ限定 */
+.hud .badge {
+    margin-bottom: -14px;
+}
+.hud .select-btn {
+  height: 170px;
+}
+.hud .select-btn:not(.disabled) img {
+  margin-top: -8px;
+}
+
+/*==========================================*/
+/* フレンド                                 */
+/*==========================================*/
+/* フレンド メッセージ未読 アイコン */
+.icon-unread {
+    top: 70px;
+    right: 7px;
+/*    right: 4px;*/
+    width: 30px;
+    height: 30px;
+}
+.icon-unread::before {
+    width: 22px;
+    height: 22px;
+}
+
+a .pos-rel .icon-unread {
+    top: 70px;
+    right: 2px;
+    width: 30px;
+    height: 30px;
+}
+a .pos-rel .icon-unread::before {
+    width: 22px;
+    height: 22px;
+}
+
+/* フレンド メッセージ未読 アイコン (ボタン内表示用：テキストで表示) */
+.text-icon {
+    position: absolute;
+    top: -25%;
+    left: -5%;
+    width: 26px;
+    height: 26px;
+    background-color: red;
+    border-radius: 13px;
+    padding-top: 5px;
+}
+
+
+
+/*==========================================*/
+/* リザルトキャプチャー（WIN LOSE）表示     */
+/*==========================================*/
+
+.check-img.capture-img {
+/*    width: 120px;
+    height: 120px;*/
+    width: 47.0%;
+    height: 36.1%;
+    margin: 4px; }
+
+/*
+.check-img.capture-img input + .label > .img-wrap {
+    border-radius: 8px; }*/
+
+
+
+.check-img.capture-img-list {
+/*    width: 120px;
+    height: 120px;*/
+    width: 47.0%;
+    height: 36.1%;
+    margin: 4px; }
+
+
+/* 鍵アイコン */
+.img-lock {
+/*    top: 70px;
+    right: 4px;
+*/
+    width: 30px;
+    height: 30px;
+}
+.img-lock::before {
+    width: 22px;
+    height: 22px;
+}
+
+
+
+/*==========================================*/
+/* プレイヤーカードのレイアウトスタイル */
+/*==========================================*/
+/*-------------------- 縦表示 --------------------*/
+.player-card-001 {
+/*    height: auto;*/
+    width: 320px;
+    margin: 0 auto;
+}
+
+.ul .li .player-card-001 .stage-s-img {
+/*    height: 360px;*/
+    width: 320px;
+}
+
+.player-card-001 .player-card-area-left {
+    margin : 25% auto;
+    position: absolute;
+/*    border: 1px solid #ff0;*/
+ }
+
+.player-card-001 .player-card-area-right {
+    margin : 25% auto;
+    right: 22.5%;
+    position: absolute;
+/*    border: 1px solid #0ff;
+    top: 4.75vw;
+    right : 3%;
+    width: 4vw;
+    height: 4vw;
+    background: rgba(0,0,0,0.5);*/
+ }
+
+/*プレイヤーネーム*/
+.player-card-002 .player-card-area-right .name {
+    top: 20%;
+    font-size: 18px;
+}
+
+/* プレイヤー ID */
+.player-card-002 .player-card-area-right .player-id-wrap {
+    top: 18.5%;
+}
+
+/* ソロランクアイコン */
+.player-card-002 .player-card-area-right .rank-icon-solo {
+    top: 17.5%;
+    width: 18.5%;
+}
+/* チームランクアイコン */
+.player-card-002 .player-card-area-right .rank-icon-team {
+    top: 17.5%;
+    width: 18.5%;
+}
+
+/* SNS ID */
+.player-card-002 .player-card-area-right .sns-id-wrap {
+    top: 29%;
+    left: 54%;
+}
+
+/* 戦績 (テキスト) */
+.player-card-002 .player-card-area-right .total-battle-rec {
+    top: 43.0%;
+    left: 45%;
+}
+
+/* ホームスポット */
+.player-card-002 .player-card-area-right .home-spot {
+    top: 50.0%;
+    right: 0%;
+}
+
+/* カスタマイズコメント */
+.player-card-002 .player-card-area-right .customize-comment {
+    top: 60.0%;
+    left: 52%;
+    text-align: left;
+}
+
+/*-------------------- 横表示 --------------------*/
+.player-card-002 {
+/*    width: auto;*/
+    height: auto;
+}
+
+.player-card-002 .stage-s-img {
+/*    height: 360px;*/
+    height: auto;
+}
+
+.player-card-002 .player-card-area-left {
+    margin : 8% auto;
+/*    border: 1px solid #ff0;*/
+ }
+
+.player-card-002 .player-card-area-right {
+/*    margin : 8% auto;*/
+/*    border: 1px solid #0ff;
+    position: absolute;
+    top: 4.75vw;
+    right : 3%;
+    width: 4vw;
+    height: 4vw;
+    background: rgba(0,0,0,0.5);*/
+ }
+
+
+/*==========================================*/
+/* ランクマッチパス */
+/*==========================================*/
+/*---------- ランクアイコン ----------*/
+.rank-large-img {
+    width: 120px;
+ }
+
+
+/*==========================================*/
+/* マイページ */
+/*==========================================*/
+/*---------- 所持GP ----------*/
+.gp-bg .gp-text {
+    font-size: 24px;
+}
+
+
+/*==========================================*/
+/* h2 ヘッダータイトル */
+/*==========================================*/
+.header-title {
+    padding-top: 10px;
+ }
+
+/*==========================================*/
+/* ルームボード */
+/*==========================================*/
+.comment-icon {
+    height: 24px;
+    width: 24px;
+    margin: 0;
+ }
+
+.block-user {
+    margin: 10px 0px;
+    height: 40px;
+    border-radius: 5px;
+}
+
+/*==========================================*/
+/*    トラッカー編集 */
+/*==========================================*/
+.tracker-text-area {
+    position: absolute;
+    top: 34.0%;
+    left: 6.0%;
+    width: 90%;
+    height: 100%;
+}
+
+
+.tracker-text-area .tracker-text {
+    position: absolute;
+    top: -7.0%;
+    left: 0.0%;
+    width: 100.0%;
+ }
+
+/*----  トラッカー編集 極小フォント (フォントサイズ fz を基準にスケール縮小される) ----*/
+.tracker-text-area .ss-font {
+font-size:10px
+-webkit-transform:scale(1.0);
+-moz-transform:scale(1.0);
+-ms-transform:scale(1.0);
+-o-transform:scale(1.0);
+transform:scale(1.0);
+}
+
+
+
+
+/*==========================================*/
+/* プレイヤーステッカーのレイアウトスタイル */
+/*==========================================*/
+/*----  極小フォント (フォントサイズ fz を基準にスケール縮小される) ----*/
+ .player-sticker-area .ss-font {
+font-size:10px
+-webkit-transform:scale(1.0);
+-moz-transform:scale(1.0);
+-ms-transform:scale(1.0);
+-o-transform:scale(1.0);
+transform:scale(0.85);
+}
+ .player-sticker-area .sss-font {
+font-size:10px
+-webkit-transform:scale(1.0);
+-moz-transform:scale(1.0);
+-ms-transform:scale(1.0);
+-o-transform:scale(1.0);
+transform:scale(0.55);
+}
+
+/* 機体名 (トラッカー有) */
+ .player-sticker-area .ms-name .ss-font {
+font-size:10px
+-webkit-transform:scale(0.90);
+-moz-transform:scale(0.90);
+-ms-transform:scale(0.90);
+-o-transform:scale(0.90);
+transform:scale(0.90);
+}
+
+/* 機体名 (トラッカー無し)*/
+ .player-sticker-area .ms-name2 .ss-font {
+font-size:10px
+-webkit-transform:scale(0.90);
+-moz-transform:scale(0.90);
+-ms-transform:scale(0.90);
+-o-transform:scale(0.90);
+transform:scale(0.9);
+}
+
+/*--------------プレイヤーステッカー    プレイヤーネーム --------------*/
+.player-sticker-area .player-name-bg {
+    position: absolute;
+    top: 10.75%;
+    left: 57.5%;
+    width: 35.0%;
+ }
+
+.player-sticker-area .player-name {
+    position: absolute;
+    top: 12.5%;
+    left: 60%;
+    width: 30%;
+}
+/*-- ポップアップ 用 --*/
+.player-sticker-area .player-name-2 {
+    position: absolute;
+    top: 12.5%;
+    left: 60%;
+    width: 30%;
+}
+/*-------------- プレイヤーステッカー    機体名 (トラッカー有) --------------*/
+.player-sticker-area .ms-name {
+    position: absolute;
+    top: 64%;
+    left: -2%;
+    width: 70%;
+    height: 6%;
+    line-height:1.0;
+}
+
+/*==========================================*/
+/* プレイヤーステッカーのレイアウトスタイル */
+/*==========================================*/
+/*-------------- プレイヤーステッカー    機体名 (トラッカー無し) --------------*/
+.player-sticker-area .ms-name2 {
+    position: absolute;
+    top: 80% ;
+    left: -1%;
+    width: 68.5% ;
+    height: 6%;
+    line-height: 1 ;
+}
+
+/*-------------- プレイヤーステッカー    熟練度アイコン (トラッカー 無し) --------------*/
+.player-sticker-area .mastery-icon2 {
+    position: absolute;
+    top: 74%;
+    left: 9.1%;
+    width: 12.0%;
+ }
+/*--------------プレイヤーステッカー    カスタマイズコメント --------------*/
+.player-sticker-area .customize-comment-text {
+    position: absolute;
+    top: 58.5%;
+    left: 45%;
+    width:70%;
+    line-height:1.25;
+}
+
+/*-------------- プレイヤーステッカー    トラッカー テキスト --------------*/
+.player-sticker-area .tracker-text-wrap {
+    z-index: 3;
+    top: 73%;
+    left: 3%;
+    width: 90%;
+/*    width: 88%;*/
+}
+
+.player-sticker-area .tracker-text-wrap .tracker-text-01 {
+    position: absolute;
+    top: 0%;
+    left: -6%;
+    width: 38%;
+}
+
+.player-sticker-area .tracker-text-wrap .tracker-text-02 {
+    position: absolute;
+    top: 0%;
+    left: 29%;
+    width: 38%;
+}
+
+.player-sticker-area .tracker-text-wrap .tracker-text-03 {
+    position: absolute;
+        top: 0%;
+    left: 64.5%;
+    width: 38%;
+}
+
+/*==========================================*/
+/* プレイヤーステッカーのレイアウトスタイル */
+/*==========================================*/
+/*-------------- プレイヤーステッカー    トラッカー カスタム称号文字 --------------*/
+.player-sticker-area .tracker-text-wrap .tracker-shogo-text-01 {
+    position: absolute;
+    top: 21%;
+    left: -5%;
+    width: 37%;
+ }
+
+.player-sticker-area .tracker-text-wrap .tracker-shogo-text-02 {
+    position: absolute;
+    top: 21%;
+    left: 30%;
+    width: 37%;
+ }
+
+.player-sticker-area .tracker-text-wrap .tracker-shogo-text-03 {
+    position: absolute;
+    top: 23%;
+    left: 65%;
+    width: 37%;
+ }
+/* トラッカー カスタム称号文字 (文字サイズ調整) */
+.player-sticker-area .tracker-text-wrap .tracker-shogo-text {
+    font-size: 1.2rem;
+}
+/*=====================================================================*/
+/*-------------- 全画面対応：プレイヤーステッカーポップアップ表示用追加 ----------*/
+/*=====================================================================*/
+/*-------------- プレイヤーステッカー    トラッカー カスタム称号文字 --------------*/
+#sticker-popup-container .player-sticker-area .tracker-text-wrap .tracker-shogo-text-01 {
+    position: absolute;
+    top: 30%;
+    left: -3%;
+    width: 37%;
+ }
+
+#sticker-popup-container .player-sticker-area .tracker-text-wrap .tracker-shogo-text-02 {
+    position: absolute;
+    top: 30%;
+    left: 31%;
+    width: 37%;
+ }
+
+#sticker-popup-container .player-sticker-area .tracker-text-wrap .tracker-shogo-text-03 {
+    position: absolute;
+    top: 30%;
+    left: 65.5%;
+    width: 37%;
+ }
+
+/* トラッカー カスタム称号文字 (文字サイズ調整) */
+#sticker-popup-container .player-sticker-area .tracker-text-wrap .tracker-shogo-text {
+    font-size: 1.3rem;
+ }
+/*==========================================*/
+/* カスタム称号テキスト */
+/*==========================================*/
+.custom-text-edit {
+    font-size: 1.7rem;
+    text-shadow:
+     2px  2px 0px #000,
+     2px  0px 0px #000,
+     0px  2px 0px #000,
+     2px -2px 0px #000,
+    -2px  2px 0px #000,
+    -2px -2px 0px #000,
+    -2px -0px 0px #000,
+    -0px -2px 0px #000;
+ }
+
+.title-wrap .title-comment-area .customize-comment {
+    position: relative;
+ }
+
+/*-------------- カスタマイズ称号 1個表示用 ----------*/
+.title-wrap .title-comment-area .s-font {
+    font-size:10px;
+    -webkit-transform:scale(1.0);
+    -moz-transform:scale(1.0);
+    -ms-transform:scale(1.0);
+    -o-transform:scale(1.0);
+    transform:scale(1.0);
+}
+
+/*==========================================*/
+/* お知らせ / 重要通知 */
+/*==========================================*/
+/*---------- お知らせ ----------*/
+.link-notice .link-notice-new {
+    font-size: 1.5rem;
+}
+
+.link-notice .link-notice-text {
+    font-size: 2.2rem;
+}
+
+/*---------- 重要通知 ----------*/
+.link-important {
+    position: relative; display: block; width: 100%; height: 0; padding-bottom: 14%;
+}
+
+.link-important .link-important-new {
+    position: absolute; left: 9%; top: 29%; font-size: 1.5rem;
+}
+
+.link-important .link-important-text {
+    position: absolute; left: 23.5%; top: 12%;
+    font-size: 2.2rem;
+}
+
+.setting-training-ms {
+    width: 94%;
+}
+
+/*==========================================*/
+/* マイページ (プレイヤーメニュー) */
+/*==========================================*/
+/*-------------- プレイヤーID ----------*/
+.myp-player-wrap .myp-player-data .myp-player-id {
+    font-size: 1.4rem;
+    top : 25%;
+}
+.myp-player-wrap .myp-player-data .myp-player-id .myp-player-id-num {
+    font-size: 1.2rem;
+}
+/*---------- プレイヤーネーム ----------*/
+.myp-player-wrap .myp-name-class-wrap {
+    top: 20%;
+}
+
+.myp-player-wrap .myp-name-class-wrap .myp-name {
+    font-size: 2.15rem;
+}
+
+/*-------------- トータルバトルレコード ----------*/
+.myp-player-wrap .myp-record-title-wrap .num3,
+.myp-player-wrap .myp-record-title-wrap .num2,
+.myp-player-wrap .myp-record-title-wrap .num1 {
+    font-size: 2.3rem;
+}
+
+/*---------- 機体戦績 ----------*/
+.myp-player-wrap .myp-name-mastery .num3,
+.myp-player-wrap .myp-name-mastery .num2,
+.myp-player-wrap .myp-name-mastery .num1 {
+    font-size: 1.8rem;
+}
+
+.badge-unread {
+    top: 81%;
+    border-radius: 0.4vw;
+}
+
+.badge-unread .badge-unread-num {
+    top: 0%;
+    left: 13%;
+    font-size: 100%;
+    width: 70%;
+}
+
+/*=====================================================================*/
+/*-------------- 全画面対応：プレイヤーステッカーポップアップ表示用追加 ----------*/
+/*=====================================================================*/
+#sticker-popup-container {
+    transform: rotate(0);
+    width: min(90vw, 740px);
+    margin: 0 -90px;
+}
+
+/*-------------- プレイヤーステッカー    ポップアップベース --------------*/
+#popup-card {
+    padding: 0;
+}
+/* プレイヤーネーム */
+.ps-player-name-txt {
+    font-size:1.2rem;
+}
+#sticker-popup-container .player-sticker-area .player-name {
+    position: absolute;
+    top: 13%;
+    left: 62.5%;
+    width: 25%;
+}
+/* 機体名 */
+.ps-ms-name-txt {
+    font-size:1.2rem;
+    text-align: center;
+}
+#sticker-popup-container .player-sticker-area .ms-name {
+    position: absolute;
+    top: 65%;
+    left: 9%;
+    width: 48%;
+    height: 6%;
+    line-height: 1.0;
+}
+#sticker-popup-container .player-sticker-area .ms-name2 {
+    position: absolute;
+    top: 80.5%;
+    left: 9%;
+    width: 48%;
+    height: 6%;
+    line-height: 1.0;
+}
+
+/* カスタム称号 */
+#sticker-popup-container .custom-text-edit {
+    font-size: 1.4rem;
+}
+
+/*-------------- プレイヤーステッカー    コメント テキスト --------------*/
+.ps-comment-txt {
+    font-size:1.2rem;
+}
+#sticker-popup-container .player-sticker-area .customize-comment-text {
+    position: absolute;
+    top: 61%;
+    left: 55.5%;
+    width: 70%;
+    line-height: 1.25;
+}
+/*-------------- プレイヤーステッカー    トラッカー テキスト --------------*/
+.ps-tracker-txt {
+/*    font-size:1.4rem;*/
+    font-size:1.3rem;
+}
+
+#sticker-popup-container .player-sticker-area .tracker-text-wrap {
+    z-index: 3;
+    top: 72.5%;
+    left: 8%;
+    width: 78.5%;
+/*    top: 73%;
+    left: 3%;
+    width: 90%;*/
+    /*    width: 88%;*/
+}
+
+#sticker-popup-container .player-sticker-area .tracker-text-wrap .tracker-text-01 {
+    position: absolute;
+    top: 14%;
+    left: -3%;
+    width: 37%;
+}
+
+#sticker-popup-container .player-sticker-area .tracker-text-wrap .tracker-text-02 {
+    position: absolute;
+    top: 14%;
+    left: 30%;
+    width: 38%;
+}
+
+#sticker-popup-container .player-sticker-area .tracker-text-wrap .tracker-text-03 {
+    position: absolute;
+    top: 14%;
+    left: 64.2%;
+    width: 38%;
+}
+
+/*==========================================*/
+/* 参戦機体 */
+/*==========================================*/
+/*-- パイロット＋機体詳細エリア --*/
+.detail-par-ms-wrap {
+    padding-bottom: 10%;
+ }
+
+#tracker-custom-title {
+    margin-top: 6%;
+    left: -2%;
+}
+.chart-solo {
+    position: relative;
+    left: 25.5%; }

@@ -45,6 +45,8 @@ namespace ServerInfinite.Persistence
         public DbSet<UserTitleSetting> UserTitleSettingDbSet { get; set; }
         
         public DbSet<PlayerLevel> PlayerLevelDbSet { get; set; }
+        public DbSet<RouteBattleHighScore> RouteBattleHighScoreDbSet { get; set; }
+        public DbSet<StageSaveData> StageSaveDataDbSet { get; set; }
         public DbSet<Navi> NaviDbSet { get; set; }
         public DbSet<MobileSuitUsage> MobileSuitUsageDbSet { get; set; }
         public DbSet<FavouriteMobileSuit> FavouriteMobileSuitDbSet { get; set; }
@@ -66,10 +68,6 @@ namespace ServerInfinite.Persistence
         public DbSet<GamepadSetting> GamepadSettingDbSet { get; set; }
         public DbSet<QuickStartSetting> QuickStartSettingDbSet { get; set; }
         public DbSet<TeamSetting> TeamSettingDbSet { get; set; }
-        
-        // Route Battle Domain (vsac29)
-        public DbSet<StageSaveData> StageSaveDataDbSet { get; set; }
-        public DbSet<RouteBattleHighScore> RouteBattleHighScoreDbSet { get; set; }
         
         // Message Domain
         public DbSet<MessageSetting> MessageSettingDbSet { get; set; }

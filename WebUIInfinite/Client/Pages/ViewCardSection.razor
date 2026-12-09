@@ -1,0 +1,359 @@
+@page "/Cards/ViewDetail/{ChipId}/{Section}"
+@using WebUIInfinite.Shared.Dto.History
+@using WebUIInfinite.Shared.Dto.Response
+@using WebUIInfinite.Client.Context.ViewCard
+@using WebUIInfinite.Client.Pages.Components.View
+@using WebUIInfinite.Client.Services.Mastery
+@using WebUIInfinite.Client.Services.MS
+@using WebUIInfinite.Client.Services.Name
+@inject HttpClient Http
+@inject IJSRuntime JS
+@inject NavigationManager Nav
+@inject INameService NameService
+@inject IFamiliarityDataService FamiliarityDataService
+@inject IMobileSuitDataService MobileSuitDataService
+
+<PageTitle>@SectionTitle</PageTitle>
+
+@if (_loading)
+{
+    <div class="box">
+        <h3><p>Loading...</p></h3>
+    </div>
+}
+else if (_error is not null)
+{
+    <div class="box">
+        <h3><p>Error</p></h3>
+        <ul><li class="pa-m">@_error</li></ul>
+    </div>
+}
+else if (_summary is not null)
+{
+    @if (_playerHeader is not null && _playerHeader.CardId > 0)
+    {
+        <WebUIInfinite.Client.Pages.Components.OfficialPlayerHeader Header="_playerHeader" />
+    }
+
+    <h2><p class="header-title"><span class="category-icon result"></span>@SectionTitle</p></h2>
+
+    @if (IsMobileSuitSection)
+    {
+        <div class="box">
+            <h3><p class="col-stand fw-b">@localizer["card_stats_mobile_suits"]</p></h3>
+            <ul>
+                <li class="item pa-m">
+                    <table class="official-table official-table-clickable official-table-fixed">
+                        <colgroup>
+                            <col style="width:42%" />
+                            <col style="width:15%" />
+                            <col style="width:9%" />
+                            <col style="width:15%" />
+                            <col style="width:14%" />
+                            <col style="width:5%" />
+                        </colgroup>
+                        <thead>
+                            <tr>
+                                <th>@localizer["card_stats_ms"]</th>
+                                <th style="text-align:center">@localizer["card_stats_battle_count"]</th>
+                                <th style="text-align:center">@localizer["card_stats_win_count"]</th>
+                                <th style="text-align:center">@localizer["card_stats_win_rate"]</th>
+                                <th style="text-align:center">@localizer["card_stats_mastery"]</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var ms in MsPageItems)
+                            {
+                                var mastery = FamiliarityDataService.ResolveMsFamiliarity(ms.MasteryPoint);
+                                var msName = NameService.GetMobileSuitName(ms.MstMobileSuitId);
+                                <tr @onclick="() => OpenMobileSuit(ms.MstMobileSuitId)">
+                                    <td>
+                                        <div class="official-ms-cell">
+                                            <img src="images/mobile_suits/@(ms.MstMobileSuitId).webp" alt="" />
+                                            <span class="official-ms-name" title="@msName">@msName</span>
+                                        </div>
+                                    </td>
+                                    <td style="text-align:center">@ms.BattleCount</td>
+                                    <td style="text-align:center">@ms.WinCount</td>
+                                    <td style="text-align:center">@FormatRate(ms.WinRate)</td>
+                                    <td style="text-align:center">
+                                        <img src="images/mastery/mobile_suit/@(mastery.Id).webp" alt="" style="height:20px" />
+                                    </td>
+                                    <td class="official-table-chevron">›</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+
+                    @if (MsPageCount > 1)
+                    {
+                        <div class="official-pager">
+                            <button class="btn-base thin" disabled="@(_msPage <= 1)" @onclick="MsPrev">‹</button>
+                            <span class="official-pager-info">@_msPage / @MsPageCount</span>
+                            <button class="btn-base thin" disabled="@(_msPage >= MsPageCount)" @onclick="MsNext">›</button>
+                        </div>
+                    }
+                </li>
+            </ul>
+        </div>
+    }
+    else
+    {
+        @if (IsClassMatchSection)
+        {
+            <div class="box">
+                <h3><p class="col-stand fw-b">@localizer["battle_records_classmatch_class"]</p></h3>
+                <ul>
+                    <li class="item pa-m">
+                        <div class="official-classplate-row">
+                            @ClassPlate(localizer["battle_records_solo"], _summary.SoloClass, false)
+                            @ClassPlate(localizer["battle_records_team"], _summary.TeamClass, true)
+                        </div>
+                    </li>
+                </ul>
+            </div>
+        }
+
+        <BattleRecordStatsPanel Stats="CurrentStats" Title="@SectionTitle" />
+
+        @if (IsOverallSection)
+        {
+            <div class="box">
+                <h3><p class="col-stand fw-b">@localizer["card_stats_title"]</p></h3>
+                <ul>
+                    <li class="item pa-m">
+                        <table class="official-table">
+                            <thead>
+                                <tr>
+                                    <th>@localizer["card_stats_mode"]</th>
+                                    <th style="text-align:center">@localizer["card_stats_battle_count"]</th>
+                                    <th style="text-align:center">@localizer["card_stats_win_count"]</th>
+                                    <th style="text-align:center">@localizer["card_stats_win_rate"]</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>@localizer["card_stats_offline_solo"]</td>
+                                    <td style="text-align:center">@_summary.OfflineSolo.BattleCount</td>
+                                    <td style="text-align:center">@_summary.OfflineSolo.WinCount</td>
+                                    <td style="text-align:center">@FormatRate(_summary.OfflineSolo.WinRate)</td>
+                                </tr>
+                                <tr>
+                                    <td>@localizer["card_stats_offline_team"]</td>
+                                    <td style="text-align:center">@_summary.OfflineTeam.BattleCount</td>
+                                    <td style="text-align:center">@_summary.OfflineTeam.WinCount</td>
+                                    <td style="text-align:center">@FormatRate(_summary.OfflineTeam.WinRate)</td>
+                                </tr>
+                                <tr>
+                                    <td>@localizer["card_stats_class_solo"]</td>
+                                    <td style="text-align:center">@_summary.ClassMatchSolo.BattleCount</td>
+                                    <td style="text-align:center">@_summary.ClassMatchSolo.WinCount</td>
+                                    <td style="text-align:center">@FormatRate(_summary.ClassMatchSolo.WinRate)</td>
+                                </tr>
+                                <tr>
+                                    <td>@localizer["card_stats_class_team"]</td>
+                                    <td style="text-align:center">@_summary.ClassMatchTeam.BattleCount</td>
+                                    <td style="text-align:center">@_summary.ClassMatchTeam.WinCount</td>
+                                    <td style="text-align:center">@FormatRate(_summary.ClassMatchTeam.WinRate)</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </li>
+                </ul>
+            </div>
+        }
+    }
+
+    <div class="box">
+        <ul>
+            <li class="item">
+                <a href="Cards/ViewDetail/@ChipId" class="right-arrow">
+                    <p class="fz-l fw-b col-stand pa-s">@localizer["s_back"]</p>
+                </a>
+            </li>
+        </ul>
+    </div>
+}
+
+@code {
+    private const int MsPageSize = 10;
+
+    [Parameter]
+    public string ChipId { get; set; } = string.Empty;
+
+    [Parameter]
+    public string Section { get; set; } = string.Empty;
+
+    private CardBattleSummary? _summary;
+
+    private CardBattlePeriodSummary? _periods;
+
+    private OfficialPlayerHeaderDto? _playerHeader;
+
+    private List<BattleHistorySummary> _histories = new();
+
+    private BattleRecordStats? _stats;
+
+    private bool _loading = true;
+
+    private string? _error;
+
+    private int _msPage = 1;
+
+    private string NormalizedSection => (Section ?? string.Empty).ToLowerInvariant();
+
+    private bool IsOverallSection => NormalizedSection is "overall" or "result" or "results";
+
+    private bool IsClassMatchSection => NormalizedSection is "classmatch";
+
+    private bool IsOfflineSection => NormalizedSection is "offline";
+
+    private bool IsMobileSuitSection => NormalizedSection is "ms" or "mobilesuit";
+
+    private BattleRecordScope CurrentScope =>
+        IsClassMatchSection
+            ? BattleRecordScope.ClassMatch
+            : IsOfflineSection
+                ? BattleRecordScope.Offline
+                : BattleRecordScope.Overall;
+
+    private string SectionTitle => NormalizedSection switch
+    {
+        "classmatch" => localizer["battle_records_classmatch_title"],
+        "offline" => localizer["battle_records_offline_title"],
+        "ms" or "mobilesuit" => localizer["battle_records_tab_mobile_suit"],
+        _ => localizer["battle_records_overall_title"]
+    };
+
+    private BattleRecordStats CurrentStats =>
+        _stats ??= BattleRecordStatsFactory.Build(_summary, _histories, CurrentScope, ResolveCost, _periods);
+
+    private int MsPageCount =>
+        _summary is null ? 1 : Math.Max(1, (int) Math.Ceiling(_summary.MobileSuits.Count / (double) MsPageSize));
+
+    private IEnumerable<MobileSuitBattleRecord> MsPageItems =>
+        _summary is null
+            ? Enumerable.Empty<MobileSuitBattleRecord>()
+            : _summary.MobileSuits.Skip((_msPage - 1) * MsPageSize).Take(MsPageSize);
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!IsOverallSection && !IsClassMatchSection && !IsOfflineSection && !IsMobileSuitSection)
+        {
+            Nav.NavigateTo($"Cards/ViewDetail/{ChipId}");
+            return;
+        }
+
+        var code = await JS.InvokeAsync<string>("accessCode.get");
+
+        if (string.IsNullOrEmpty(code))
+        {
+            Nav.NavigateTo("SingularCardLogin");
+            return;
+        }
+
+        try
+        {
+            _summary = await Http.GetFromJsonAsync<CardBattleSummary>($"ui/card/getBattleSummary/{code}");
+            _periods = await Http.GetFromJsonAsync<CardBattlePeriodSummary>(
+                $"ui/card/getBattlePeriodSummary/{code}");
+            _playerHeader = await Http.GetFromJsonAsync<OfficialPlayerHeaderDto>(
+                $"ui/card/getOfficialHeader/{code}/{ChipId}");
+
+            _histories = await Http.GetFromJsonAsync<List<BattleHistorySummary>>(
+                             $"ui/battle-history/get-recent-battle-histories/{code}/{ChipId}")
+                         ?? new List<BattleHistorySummary>();
+        }
+        catch (Exception e)
+        {
+            _error = e.Message;
+        }
+
+        _loading = false;
+    }
+
+    private uint ResolveCost(uint mobileSuitId)
+    {
+        return MobileSuitDataService.GetMobileSuitById(mobileSuitId)?.Cost ?? 0;
+    }
+
+    private void OpenMobileSuit(uint mobileSuitId)
+    {
+        Nav.NavigateTo($"Cards/ViewDetail/{ChipId}/ms/{mobileSuitId}");
+    }
+
+    private void MsPrev()
+    {
+        if (_msPage > 1)
+        {
+            _msPage--;
+        }
+    }
+
+    private void MsNext()
+    {
+        if (_msPage < MsPageCount)
+        {
+            _msPage++;
+        }
+    }
+
+    private static string FormatRate(double rate) => $"{rate:0.00}%";
+
+    /// <summary>
+    /// 段位牌 + GRADE 数字 + RATE。
+    /// ClassId 0 = 未定级（只有 01 底板），1..4 对应大段；队伍最低从 02 段起。
+    /// </summary>
+    private RenderFragment ClassPlate(string label, ClassMatchRecordInfo? record, bool isTeam) =>
+        @<div class="official-classplate">
+            <p class="official-classplate-label">@label</p>
+            <div class="official-classplate-img">
+                <img src="@ClassPlateImage(record?.ClassId ?? 0, isTeam)" alt="" />
+                @if (ClassGradeImage(record?.ClassId ?? 0, record?.Grade ?? 10, isTeam) is { } gradeImage)
+                {
+                    <img class="official-classplate-grade" src="@gradeImage" alt="" />
+                }
+            </div>
+            <p class="official-classplate-rate">
+                @localizer["battle_records_rate"]
+                <span>@((record?.Rate ?? 0).ToString("0"))</span>
+            </p>
+        </div>;
+
+    private static string ClassPlateImage(uint classId, bool isTeam)
+    {
+        if (classId == 0)
+        {
+            return "images/class/rank_class_01.png";
+        }
+
+        var tier = ResolveTier(classId, isTeam);
+        return $"images/class/rank_class_{(tier + 1):00}.png";
+    }
+
+    private static string? ClassGradeImage(uint classId, int grade, bool isTeam)
+    {
+        if (classId == 0)
+        {
+            return null;
+        }
+
+        var tier = ResolveTier(classId, isTeam);
+        var gradeName = grade >= 11 ? "inf" : Math.Clamp(grade, 1, 10).ToString();
+
+        return $"images/class/grade/{tier:00}_{gradeName}.png";
+    }
+
+    private static int ResolveTier(uint classId, bool isTeam)
+    {
+        var tier = Math.Clamp((int) classId, 1, 4);
+
+        if (isTeam && tier < 2)
+        {
+            tier = 2;
+        }
+
+        return tier;
+    }
+}

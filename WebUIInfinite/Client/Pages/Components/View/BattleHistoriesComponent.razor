@@ -1,104 +1,97 @@
-@using Blazorise.Icons.FontAwesome
 @using WebUIInfinite.Shared.Dto.History
 
-<MudGrid xs="12">
-    <MudItem xs="12">
-        <MudTable Elevation="5" Items="@BattleHistorySummaries"
-                  LoadingProgressColor="Color.Info" T="BattleHistorySummary" Loading="@_loading" Hover="true" FixedHeader="true">
-            <RowTemplate>
-                <MudTd>
-                    <MudGrid>
-                        <MudItem xs="2" Style="text-align: center"></MudItem>
-                        <MudItem xs="8" Style="text-align: center">
-                            @{
-                                var utcMatchDateTime = DateTimeOffset.FromUnixTimeSeconds((long)context.PlayedAt);
-                                var convertedMatchDateTime = utcMatchDateTime.ToLocalTime();
-                            }
-                            <MudText>@convertedMatchDateTime.ToString("G")</MudText>
-                        </MudItem>
-                        <MudItem xs="2" Style="text-align: right">
-                            @{
-                                var currentWin = context.IsWin ? 1 : 0;
-                                var totalConsecutiveWins = context.SelfPlayer.ConsecutiveWinCount + currentWin;
+@if (_loading)
+{
+    <div class="official-subpanel">
+        <div class="official-subpanel-body">Loading...</div>
+    </div>
+}
+else
+{
+    <div class="official-battle-list">
+        @foreach (var context in PageItems)
+        {
+            var utcMatchDateTime = DateTimeOffset.FromUnixTimeSeconds((long)context.PlayedAt);
+            var convertedMatchDateTime = utcMatchDateTime.ToLocalTime();
+            var currentWin = context.IsWin ? 1 : 0;
+            var totalConsecutiveWins = (context.SelfPlayer?.ConsecutiveWinCount ?? 0) + currentWin;
+            var stageImagePath = $"images/stages/mini/{context.StageId}.webp";
 
-                                if (context.IsWin)
-                                {
-                                    if (totalConsecutiveWins >= 10)
-                                    {
-                                        var winLabel = $"{totalConsecutiveWins} WINS";
-                                        <MudText Color="Color.Info"><MudIcon Icon="@FontAwesomeIcons.WebAwesome"/> @winLabel</MudText>
-                                    }
-                                    else if (totalConsecutiveWins > 1 && totalConsecutiveWins < 10)
-                                    {
-                                        <MudText Color="Color.Info">@totalConsecutiveWins WINS</MudText>
-                                    }
-                                    else if (totalConsecutiveWins == 1)
-                                    {
-                                        <MudText Color="Color.Info">@totalConsecutiveWins WIN</MudText>
-                                    }
-                                }
+            <div class="official-battle">
+                <div class="official-battle-head">
+                    <span class="official-battle-time">@convertedMatchDateTime.ToString("G")</span>
+                    <span class="official-battle-result @(context.IsWin ? "win" : "lose")">@(context.IsWin ? "WIN" : "LOSE")</span>
+                    @if (context.IsWin && totalConsecutiveWins > 1)
+                    {
+                        <span class="official-battle-streak">@totalConsecutiveWins WINS</span>
+                    }
+                </div>
+                <div class="official-battle-body">
+                    <div class="official-battle-team">
+                        @if (context.Teammate is not null)
+                        {
+                            <WebUIInfinite.Client.Pages.Components.View.Inner.SelfTeammateGrid BattleHistoryPlayer="@context.Teammate" />
+                        }
+                        @if (context.SelfPlayer is not null)
+                        {
+                            <WebUIInfinite.Client.Pages.Components.View.Inner.SelfTeammateGrid BattleHistoryPlayer="@context.SelfPlayer" />
+                        }
+                    </div>
+                    <div class="official-battle-vs">
+                        <img src="images/history/vs.webp" alt="VS" />
+                        <img src="@stageImagePath" alt="" class="official-battle-stage" />
+                    </div>
+                    <div class="official-battle-foes">
+                        @if (context.Opponents is not null)
+                        {
+                            @if (context.Opponents.Count >= 2)
+                            {
+                                <WebUIInfinite.Client.Pages.Components.View.Inner.OpponentGrid BattleHistoryPlayer="@context.Opponents[1]" />
                             }
-                        </MudItem>
-                        <MudItem xs="12" sm="5">
-                            <MudGrid>
-                                @if (context.Teammate is not null)
-                                {
-                                    <WebUIInfinite.Client.Pages.Components.View.Inner.SelfTeammateGrid BattleHistoryPlayer="@context.Teammate"/>
-                                }
+                            @if (context.Opponents.Count >= 1)
+                            {
+                                <WebUIInfinite.Client.Pages.Components.View.Inner.OpponentGrid BattleHistoryPlayer="@context.Opponents[0]" />
+                            }
+                        }
+                    </div>
+                </div>
+                <div class="official-battle-foot">
+                    <WebUIInfinite.Client.Pages.Components.View.Inner.BattleDetailComponent BattleHistorySummary="context" />
+                </div>
+            </div>
+        }
+    </div>
 
-                                <WebUIInfinite.Client.Pages.Components.View.Inner.SelfTeammateGrid BattleHistoryPlayer="@context.SelfPlayer"/>
-                            </MudGrid>
-                        </MudItem>
-                        <MudItem sm="2" Style="text-align: center;" Class="my-auto d-none d-sm-inline-block">
-                            <MudImage ObjectPosition="ObjectPosition.Center" Src="images/history/vs.webp" Fluid="true" ObjectFit="ObjectFit.Cover"/>
-                            @if (context.IsWin)
-                            {
-                                <MudText Color="Color.Info">WIN</MudText>
-                            }
-                            else
-                            {
-                                <MudText Color="Color.Error">LOSE</MudText>
-                            }
-                            <br/>
-                            @{
-                                var stageImagePath = $"images/stages/mini/{context.StageId}.webp";
-                            }
-                            <MudImage ObjectPosition="ObjectPosition.Center" Src="@stageImagePath" Fluid="true"
-                                      ObjectFit="ObjectFit.Cover" Class="rounded-lg"/>
-                        </MudItem>
-                        <MudItem xs="12" sm="5">
-                            <MudGrid>
-                                @if (context.Opponents.Count == 2)
-                                {
-                                    <WebUIInfinite.Client.Pages.Components.View.Inner.OpponentGrid BattleHistoryPlayer="@context.Opponents[1]"/>
-                                }
-                                <WebUIInfinite.Client.Pages.Components.View.Inner.OpponentGrid BattleHistoryPlayer="@context.Opponents[0]"/>
-                            </MudGrid>
-                        </MudItem>
-                        <MudItem xs="12">
-                            <WebUIInfinite.Client.Pages.Components.View.Inner.BattleDetailComponent BattleHistorySummary="context"/>
-                        </MudItem>
-                    </MudGrid>
-                </MudTd>
-            </RowTemplate>
-            <PagerContent>
-                <MudTablePager PageSizeOptions="@(new []{ 10 })" />
-            </PagerContent>
-        </MudTable>
-    </MudItem>
-</MudGrid>
+    @if (PageCount > 1)
+    {
+        <div class="official-pager">
+            <button class="btn-base thin" disabled="@(_page <= 1)" @onclick="Prev">‹</button>
+            <span class="official-pager-info">@_page / @PageCount</span>
+            <button class="btn-base thin" disabled="@(_page >= PageCount)" @onclick="Next">›</button>
+        </div>
+    }
+}
 
 @code {
     [Parameter]
-    public List<BattleHistorySummary> BattleHistorySummaries { get; set; } = new ();
-    
+    public List<BattleHistorySummary> BattleHistorySummaries { get; set; } = new();
+
+    private const int PageSize = 10;
+
     private bool _loading = true;
+
+    private int _page = 1;
+
+    private int PageCount => Math.Max(1, (int)Math.Ceiling(BattleHistorySummaries.Count / (double)PageSize));
+
+    private IEnumerable<BattleHistorySummary> PageItems =>
+        BattleHistorySummaries.Skip((_page - 1) * PageSize).Take(PageSize);
 
     protected override void OnInitialized()
     {
         _loading = true;
     }
-    
+
     protected override void OnParametersSet()
     {
         if (BattleHistorySummaries == default)
@@ -108,5 +101,22 @@
         }
 
         _loading = false;
+        _page = 1;
+    }
+
+    private void Prev()
+    {
+        if (_page > 1)
+        {
+            _page--;
+        }
+    }
+
+    private void Next()
+    {
+        if (_page < PageCount)
+        {
+            _page++;
+        }
     }
 }

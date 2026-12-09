@@ -1,6 +1,5 @@
 @using WebUIInfinite.Client.Services.Name
 @using WebUIInfinite.Client.Services.Selector
-@using WebUIInfinite.Client.Pages.Components.Customize.Inner
 @using WebUIInfinite.Shared.Dto.Group
 @using WebUIInfinite.Shared.Dto.Response
 @inherits BasicCustomizeComponent
@@ -9,108 +8,68 @@
 @inject INameService NameService
 @inject ISelectorService SelectorService
 
-<MudGrid xs="12">
-    <MudItem xs="12">
-        <MudCard Class="my-2" Elevation="5">
-            <MudCardHeader>
-                <CardHeaderContent>
-                    <MudText Typo="Typo.h6">@localizer["mscostumesetting"]</MudText>
-                </CardHeaderContent>
-                <CardHeaderActions>
-                    <MudStack Row>
-                        <MudProgressCircular @bind-Class="@ProgressContext.HideMsCostumeProgress" Color="Color.Default" Indeterminate="true" />
-                        <MudIconButton Icon="@Icons.Material.Filled.Save" Variant="Variant.Filled" OnClick="@SaveTask"
-                                       Color="Color.Primary" Size="Size.Large" aria-label="save"></MudIconButton>
-                    </MudStack>
-                </CardHeaderActions>
-            </MudCardHeader>
-            <MudCardContent>
-                <MudStack>
-                    <MudDataGrid Elevation="5"
-                                 Items="@CustomizeCardContext.AlternativeCostumeMobileSuitsSkillGroups"
-                                 ReadOnly="false"
-                                 EditMode="@(DataGridEditMode.Cell)"
-                                 EditTrigger="@(DataGridEditTrigger.OnRowClick)"
-                                 SortMode="@SortMode.None"
-                                 Filterable="true" 
-                                 QuickFilter="@QuickFilter"
-                                 ColumnResizeMode="ResizeMode.None"
-                                 Groupable="false">
-                        <ToolBarContent>
-                            <MudTextField @bind-Value="MsCostumeSearchString" Placeholder="@localizer["search"]" Adornment="Adornment.Start" Immediate="false"
-                                          AdornmentIcon="@Icons.Material.Filled.Search" IconSize="Size.Medium" Class="mt-4" Variant="Variant.Outlined">
-                            </MudTextField>
-                            <MudTooltip Text="@localizer["mscostumehint"]">
-                                <MudIconButton Class="mx-2" Icon="@Icons.Material.Outlined.Info" />
-                            </MudTooltip>
-                        </ToolBarContent>
-                        <Columns>
-                            <PropertyColumn Property="x => x.MobileSuit.Id" Editable="true" Title="@localizer["mscostumemsheader"]">
-                                <EditTemplate>
-                                    <MudText Typo="Typo.body2">@NameService.GetMobileSuitName(context.Item.MobileSuit.Id)</MudText>
-                                </EditTemplate>
-                            </PropertyColumn>
-                            <PropertyColumn Property="SelectorService.GetMsPilotSelector()" Editable="true" Title="@localizer["mscostumepilotheader"]">
-                                <EditTemplate>
-                                    <MudText Typo="Typo.body2">@NameService.GetMobileSuitPilotName(context.Item.MobileSuit.Id)</MudText>
-                                </EditTemplate>
-                            </PropertyColumn>
-                            <PropertyColumn Property="x => x.SkillGroup" Title="@localizer["mscostumecostumeheader"]">
-                                <EditTemplate>
-                                    @if(context.Item.SkillGroup != null)
-                                    {
-                                        <MudChipSet T="uint" @bind-SelectedValue="context.Item.SkillGroup.CostumeId" SelectionMode="SelectionMode.SingleSelection" Style="max-width: 570px;">
-                                            <MudGrid>
-                                                @foreach (var costume in context.Item.MobileSuit.Costumes)
-                                                {
-                                                    <MudItem xs="12" sm="4">
-                                                        <MudChip Text="purple" Variant="Variant.Text" Color="Color.Primary" Value="costume.Id"
-                                                                 Style="width: 100%; min-height: 150px; height: auto;">
-                                                            <AlternativeCostumeChipContent
-                                                                ImageSrc="@($"images/pilots/{context.Item.MobileSuit.Id}_{costume.Id}.webp")"
-                                                                Label="@NameService.GetLocalizedName(costume)"/>
-                                                        </MudChip>
-                                                    </MudItem>
-                                                }
-                                            </MudGrid>
-                                        </MudChipSet>
-                                    }
-                                </EditTemplate>
-                            </PropertyColumn>
-                        </Columns>
-                        <PagerContent>
-                            <MudDataGridPager PageSizeOptions="@_pageSizeOptions" />
-                        </PagerContent>
-                    </MudDataGrid>
-                </MudStack>
-            </MudCardContent>
-        </MudCard>
-    </MudItem>
-</MudGrid>
+<div class="box">
+    <h3><p>@localizer["mscostumesetting"]</p></h3>
+    <ul>
+        <li class="pa-m">
+            <button class="btn-base" @onclick="SaveTask">@localizer["s_save"]</button>
+        </li>
+        <li class="pa-m">
+            <input class="official-input" placeholder="@localizer["search"]"
+                   @bind="MsCostumeSearchString" @bind:event="oninput" />
+        </li>
+
+        @foreach (var item in FilteredCostumes)
+        {
+            var msId = item.MobileSuit.Id;
+            <li class="pa-m">
+                <div class="official-msrow">
+                    <div class="official-msrow-head">
+                        <span>@NameService.GetMobileSuitName(msId)</span>
+                        <span class="official-sub">@NameService.GetMobileSuitPilotName(msId)</span>
+                    </div>
+                    <div class="official-choice-grid">
+                        @foreach (var costume in item.MobileSuit.Costumes)
+                        {
+                            <button type="button"
+                                    class="official-choice @(item.SkillGroup?.CostumeId == costume.Id ? "selected" : "")"
+                                    @onclick="() => SelectCostume(item, costume.Id)">
+                                <img src="images/pilots/@(msId)_@(costume.Id).webp" alt="" />
+                                <span>@NameService.GetLocalizedName(costume)</span>
+                            </button>
+                        }
+                    </div>
+                </div>
+            </li>
+        }
+    </ul>
+</div>
 
 @code{
     private string MsCostumeSearchString { get; set; } = string.Empty;
-    private readonly int[] _pageSizeOptions = { 5, 10, 25, 50, 100 };
-    
-    private async Task OnCostumeSelectChanged(IEnumerable<uint> selectedIds, MobileSuitWithSkillGroup context)
+
+    private IEnumerable<MobileSuitWithSkillGroup> FilteredCostumes =>
+        CustomizeCardContext.AlternativeCostumeMobileSuitsSkillGroups.Where(QuickFilter);
+
+    private void SelectCostume(MobileSuitWithSkillGroup item, uint costumeId)
     {
-        if (context.SkillGroup == null)
+        if (item.SkillGroup == null)
         {
-            context.SkillGroup = new MsSkillGroup()
+            item.SkillGroup = new MsSkillGroup
             {
-                MstMobileSuitId = context.MobileSuit.Id,
+                MstMobileSuitId = item.MobileSuit.Id,
                 MsUsedNum = 0,
-                CostumeId = selectedIds.FirstOrDefault(),
+                CostumeId = costumeId,
                 SkinId = 0,
                 TriadBuddyPoint = 0
             };
         }
         else
         {
-            context.SkillGroup.CostumeId = selectedIds.FirstOrDefault();
+            item.SkillGroup.CostumeId = costumeId;
         }
     }
-    
+
     private Func<MobileSuitWithSkillGroup, bool> QuickFilter => x =>
     {
         if (string.IsNullOrWhiteSpace(MsCostumeSearchString))
@@ -118,28 +77,20 @@
 
         if (x.MobileSuit.Value.Contains(MsCostumeSearchString, StringComparison.OrdinalIgnoreCase))
             return true;
-
         if (x.MobileSuit.ValueJP.Contains(MsCostumeSearchString, StringComparison.OrdinalIgnoreCase))
             return true;
-
         if (x.MobileSuit.ValueCN.Contains(MsCostumeSearchString, StringComparison.OrdinalIgnoreCase))
             return true;
-        
         if (x.MobileSuit.Pilot.Contains(MsCostumeSearchString, StringComparison.OrdinalIgnoreCase))
             return true;
-
         if (x.MobileSuit.PilotJP.Contains(MsCostumeSearchString, StringComparison.OrdinalIgnoreCase))
             return true;
-
         if (x.MobileSuit.PilotCN.Contains(MsCostumeSearchString, StringComparison.OrdinalIgnoreCase))
             return true;
-        
         if (x.MobileSuit.Series.Contains(MsCostumeSearchString, StringComparison.OrdinalIgnoreCase))
             return true;
-
         if (x.MobileSuit.SeriesJP.Contains(MsCostumeSearchString, StringComparison.OrdinalIgnoreCase))
             return true;
-
         if (x.MobileSuit.SeriesCN.Contains(MsCostumeSearchString, StringComparison.OrdinalIgnoreCase))
             return true;
 

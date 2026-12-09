@@ -4,102 +4,88 @@
 
 @inject HttpClient Http
 
-<MudBreadcrumbs Items="breadcrumbs" Class="px-0"></MudBreadcrumbs>
-
 <PageTitle>@localizer["server_player_level_ranks"]</PageTitle>
-<MudStack Row Class="flex-column">
-    <h1>@localizer["server_player_level_ranks"]</h1>
-</MudStack>
 
 @if (errorMessage is not null)
 {
-    <MudText Color="Color.Error" Typo="Typo.h3">@errorMessage</MudText>
+    <div class="box">
+        <h3><p>Error</p></h3>
+        <ul><li class="pa-m">@errorMessage</li></ul>
+    </div>
     return;
 }
+
 @if (_loading)
 {
-    <MudOverlay Visible="true" DarkBackground="true" ZIndex="9999">
-        <MudProgressCircular Color="Color.Primary" Indeterminate="true" />
-    </MudOverlay>
+    <div class="box">
+        <h3><p>Loading...</p></h3>
+        <ul><li class="pa-m">...</li></ul>
+    </div>
 }
 else
 {
-    <MudStack Class="mt-2">
-        <MudGrid>
-            <MudItem xs="12" Style="font-weight: bold;">
-                @localizer["server_player_level_ranks_note"]
-            </MudItem>
-            <MudItem xs="12">
-                <MudTable Elevation="5" Items="@_playerLevelRankData.PlayerLevelRanks"
-                          LoadingProgressColor="Color.Info" T="PlayerLevelRankDto" Loading="@_loading" Hover="true" FixedHeader="true">
-                    <HeaderContent>
-                        <MudTh Style="text-align:center">@localizer["server_player_level_ranks_leaderboard_ranking"]</MudTh>
-                        <MudTh>@localizer["server_player_level_ranks_leaderboard_name"]</MudTh>
-                        <MudTh Style="text-align:center; min-width:80px">@localizer["server_player_level_ranks_leaderboard_level"]</MudTh>
-                        <MudTh Style="text-align:center">@localizer["server_player_level_ranks_leaderboard_exp"]</MudTh>
-                        <MudTh Style="text-align:center">@localizer["server_player_level_ranks_leaderboard_total_battles"]</MudTh>
-                        <MudTh Style="text-align:center">@localizer["server_player_level_ranks_leaderboard_win"]</MudTh>
-                        <MudTh Style="text-align:center">@localizer["server_player_level_ranks_leaderboard_win_rate"]</MudTh>
-                    </HeaderContent>
-                    <RowTemplate>
-                        @{
-                            var targetExp = GetTargetExp(context);
-                            var playerLevelClass = GetPlayerLevelClass(context);
-
-                            var styleClass = $"player-level {playerLevelClass}";
-
-                            var totalBattles = context.TotalWin + context.TotalLose;
+    <div class="box">
+        <h3><p>@localizer["server_player_level_ranks"]</p></h3>
+        <ul>
+            <li class="pa-m">@localizer["server_player_level_ranks_note"]</li>
+            <li class="pa-m">
+                <table class="official-table">
+                    <thead>
+                        <tr>
+                            <th style="text-align:center">@localizer["server_player_level_ranks_leaderboard_ranking"]</th>
+                            <th>@localizer["server_player_level_ranks_leaderboard_name"]</th>
+                            <th style="text-align:center">@localizer["server_player_level_ranks_leaderboard_level"]</th>
+                            <th style="text-align:center">@localizer["server_player_level_ranks_leaderboard_exp"]</th>
+                            <th style="text-align:center">@localizer["server_player_level_ranks_leaderboard_total_battles"]</th>
+                            <th style="text-align:center">@localizer["server_player_level_ranks_leaderboard_win"]</th>
+                            <th style="text-align:center">@localizer["server_player_level_ranks_leaderboard_win_rate"]</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var rank in _playerLevelRankData.PlayerLevelRanks)
+                        {
+                            var targetExp = _playerLevelRankData.ExpRequirement.Round1Exp;
+                            var totalBattles = rank.TotalWin + rank.TotalLose;
                             double winRate = 0;
-
                             if (totalBattles > 0)
                             {
-                                winRate = 100 * ((double)context.TotalWin / totalBattles);
+                                winRate = 100 * ((double)rank.TotalWin / totalBattles);
                             }
-                            
                             var winRateString = String.Format("{0:0.00}", winRate) + "%";
+                            <tr>
+                                <td style="text-align:center">
+                                    @if (rank.Rank == 1) { <span style="color:#f5c542;font-weight:700;">1</span> }
+                                    else if (rank.Rank == 2) { <span style="color:#cfd4dd;font-weight:700;">2</span> }
+                                    else if (rank.Rank == 3) { <span style="color:#d0803a;font-weight:700;">3</span> }
+                                    else { @rank.Rank }
+                                </td>
+                                <td>@rank.UserName</td>
+                                <td style="text-align:center">
+                                    <div style="width:120px;margin:0 auto;">
+                                        <WebUIInfinite.Client.Pages.Components.OfficialPlayerLevel
+                                            PlayerLevelId="@rank.PlayerLevelId"
+                                            BadgeId="@rank.BadgeId" />
+                                    </div>
+                                </td>
+                                <td style="text-align:center">EXP: @rank.PlayerExp / @targetExp</td>
+                                <td style="text-align:center">@totalBattles</td>
+                                <td style="text-align:center">@rank.TotalWin</td>
+                                <td style="text-align:center">@winRateString</td>
+                            </tr>
                         }
-                        <MudTd DataLabel="@localizer["server_player_level_ranks_leaderboard_ranking"]" Class="cursor-pointer" Style="text-align:center">
-                            @if (context.Rank == 1)
-                            {
-                                <Icon Name="FontAwesomeIcons.Crown" Style="color: #cb0;"/>@((MarkupString) " 1")
-                            }
-                            else if (context.Rank == 2)
-                            {
-                                <Icon Name="FontAwesomeIcons.Crown" Style="color: #bbc;"/>@((MarkupString) " 2")
-                            }
-                            else if (context.Rank == 3)
-                            {
-                                <Icon Name="FontAwesomeIcons.Crown" Style="color: #d63;"/>@((MarkupString) " 3")
-                            }
-                            else
-                            {
-                                @context.Rank
-                            }
-                        </MudTd>
-                        <MudTd DataLabel="@localizer["server_player_level_ranks_leaderboard_name"]" Class="cursor-pointer">@context.UserName</MudTd>
-                        <MudTd DataLabel="@localizer["server_player_level_ranks_leaderboard_level"]" Class="cursor-pointer" Style="text-align:center; min-width:80px">
-                            <MudItem xs="12" Class="my-auto">
-                                @{
-                                    var levelImage = $"images/player_level/{context.PrestigeId}/{context.PlayerLevelId}.webp";
-                                }
-                                <MudImage ObjectPosition="ObjectPosition.Center" Src="@levelImage" Width="90" Fluid="true" ObjectFit="ObjectFit.Cover"/>
-                            </MudItem>
-                        </MudTd>
-                        <MudTd DataLabel="@localizer["server_player_level_ranks_leaderboard_level"]" Class="cursor-pointer" Style="text-align:center">
-                            <MudProgressLinear Rounded="true" Color="Color.Tertiary" Striped="true" Size="Size.Large"
-                                               Min="0" Max="@targetExp"
-                                               Value="@context.PlayerExp" Class="my-2">
-                            </MudProgressLinear>
-                            <MudText Typo="Typo.subtitle2" Align="Align.Center">
-                                <b>EXP: @context.PlayerExp / @targetExp</b>
-                            </MudText>
-                        </MudTd>
-                        <MudTd DataLabel="@localizer["server_player_level_ranks_leaderboard_total_battles"]" Class="cursor-pointer" Style="text-align:center">@totalBattles</MudTd>
-                        <MudTd DataLabel="@localizer["server_player_level_ranks_leaderboard_win"]" Class="cursor-pointer" Style="text-align:center">@context.TotalWin</MudTd>
-                        <MudTd DataLabel="@localizer["server_player_level_ranks_leaderboard_win_rate"]" Class="cursor-pointer" Style="text-align:center">@winRateString</MudTd>
-                    </RowTemplate>
-                </MudTable>
-            </MudItem>
-        </MudGrid>
-    </MudStack>
+                    </tbody>
+                </table>
+            </li>
+        </ul>
+    </div>
+
+    <div class="box">
+        <ul>
+            <li class="item">
+                <a href="Ranking" class="right-arrow">
+                    <p class="fz-l fw-b col-stand pa-s">@localizer["s_back"]</p>
+                </a>
+            </li>
+        </ul>
+    </div>
 }

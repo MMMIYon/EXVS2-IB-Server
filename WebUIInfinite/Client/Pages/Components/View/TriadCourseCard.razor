@@ -1,48 +1,34 @@
 @using WebUIInfinite.Shared.Dto.Triad
-<MudItem xs="12" sm="6" md="4">
-    <MudCard Class="my-2" Elevation="5" Outlined="true">
-        <MudCardHeader>
-            <CardHeaderContent>
-                <MudText>@TriadCourseConfig.CourseName</MudText>
-            </CardHeaderContent>
-        </MudCardHeader>
-        <MudCardContent>
-            <MudGrid>
-                @{
-                    var defaultBackgroundColor = "rgb(59, 64, 68)";
-                    var completeBackgroundColor = Array.Exists(CpuRibbons, element => element == TriadCourseConfig.CompleteBadgeId) ? "rgb(216, 138, 60)" : defaultBackgroundColor;
-                    var highScoreBackgroundColor = Array.Exists(CpuRibbons, element => element == TriadCourseConfig.HighScoreBadgeId) ? "rgb(189, 206, 210)" : defaultBackgroundColor;
-                    var noDamageBackgroundColor = Array.Exists(CpuRibbons, element => element == TriadCourseConfig.NoDamageBadgeId) ? "rgb(246, 219, 99)" : defaultBackgroundColor;
 
-                    var scoreStyle = "";
+@{
+    var defaultBackgroundColor = "rgb(59, 64, 68)";
+    var completeBackgroundColor = Array.Exists(CpuRibbons, element => element == TriadCourseConfig.CompleteBadgeId) ? "rgb(216, 138, 60)" : defaultBackgroundColor;
+    var highScoreBackgroundColor = Array.Exists(CpuRibbons, element => element == TriadCourseConfig.HighScoreBadgeId) ? "rgb(189, 206, 210)" : defaultBackgroundColor;
+    var noDamageBackgroundColor = Array.Exists(CpuRibbons, element => element == TriadCourseConfig.NoDamageBadgeId) ? "rgb(246, 219, 99)" : defaultBackgroundColor;
 
-                    if (HighScore >= TriadCourseConfig.GoldScore)
-                    {
-                        scoreStyle = "color: rgb(246, 219, 99)";
-                    }
-                }
-                <MudItem xs="4">
-                    <div class="pa-3 rounded" style="background-color: @completeBackgroundColor;"></div>
-                </MudItem>
-                <MudItem xs="4">
-                    <div class="pa-3 rounded" style="background-color: @highScoreBackgroundColor;"></div>
-                </MudItem>
-                <MudItem xs="4">
-                    <div class="pa-3 rounded" style="background-color: @noDamageBackgroundColor;"></div>
-                </MudItem>
-                <MudItem xs="12" Class="mx-auto my-auto">
-                    <MudProgressLinear Rounded="true" Color="Color.Tertiary" Striped="true" Size="Size.Large"
-                                       Min="0" Max="@TriadCourseConfig.GoldScore"
-                                       Value="@HighScore" Class="my-2">
-                    </MudProgressLinear>
-                    <MudText Typo="Typo.subtitle2" Align="Align.Center" Style="@scoreStyle">
-                        <b>@localizer["triad_high_score"]: @HighScore / @TriadCourseConfig.GoldScore</b>
-                    </MudText>
-                </MudItem>
-            </MudGrid>
-        </MudCardContent>
-    </MudCard>
-</MudItem>
+    var scoreStyle = HighScore >= TriadCourseConfig.GoldScore ? "color: rgb(246, 219, 99)" : "";
+
+    var pct = TriadCourseConfig.GoldScore == 0
+        ? 0
+        : Math.Min(100.0, 100.0 * HighScore / TriadCourseConfig.GoldScore);
+}
+
+<div class="official-subpanel">
+    <div class="official-subpanel-title">@TriadCourseConfig.CourseName</div>
+    <div class="official-subpanel-body">
+        <div class="official-ribbon-row">
+            <div class="official-ribbon" style="background-color: @completeBackgroundColor;"></div>
+            <div class="official-ribbon" style="background-color: @highScoreBackgroundColor;"></div>
+            <div class="official-ribbon" style="background-color: @noDamageBackgroundColor;"></div>
+        </div>
+        <div class="official-expbar">
+            <div class="official-expbar-fill" style="width:@pct.ToString("0.##")%"></div>
+        </div>
+        <div class="official-expbar-text" style="@scoreStyle">
+            @localizer["triad_high_score"]: @HighScore / @TriadCourseConfig.GoldScore
+        </div>
+    </div>
+</div>
 
 @code {
     [Parameter]
@@ -50,7 +36,7 @@
 
     [Parameter]
     public uint HighScore { get; set; } = 0;
-    
+
     [Parameter]
     public uint[] CpuRibbons { get; set; } = Array.Empty<uint>();
 }

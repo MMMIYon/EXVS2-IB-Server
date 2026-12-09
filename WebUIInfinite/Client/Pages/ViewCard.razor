@@ -1,44 +1,99 @@
 @page "/Cards/ViewDetail/{ChipId}"
-@inject ILogger<CustomizeCard> Logger
-@inject ISnackbar Snackbar
-@inject ITriadStageDataService TriadStageDataService
+@using WebUIInfinite.Shared.Dto.Response
+@inject HttpClient Http
+@inject IJSRuntime JS
+@inject NavigationManager Nav
 
-@using WebUIInfinite.Client.Services.Triad
-
-<MudBreadcrumbs Items="breadcrumbs" Class="px-0"></MudBreadcrumbs>
-
-<PageTitle>@localizer["viewcarddetailtitle"]</PageTitle>
-<MudStack Row Class="flex-column">
-    <h1>@localizer["viewcarddetailtitle"]</h1>
-</MudStack>
-
-@if (errorMessage is not null)
-{
-    <MudText Color="Color.Error" Typo="Typo.h3">@errorMessage</MudText>
-    return;
-}
+<PageTitle>@localizer["s_results"]</PageTitle>
 
 @if (_loading)
 {
-    <MudOverlay Visible="true" DarkBackground="true" ZIndex="9999">
-        <MudProgressCircular Color="Color.Primary" Indeterminate="true" />
-    </MudOverlay>
+    <div class="box">
+        <h3><p>Loading...</p></h3>
+    </div>
+}
+else if (_error is not null)
+{
+    <div class="box">
+        <h3><p>Error</p></h3>
+        <ul><li class="pa-m">@_error</li></ul>
+    </div>
 }
 else
 {
-    <MudStack Class="mt-2">
-        <MudTabs Outlined="true" Position="Position.Top" Rounded="true" Border="true" ApplyEffectsToContainer="true" Class="mt-8" PanelClass="pa-6">
-            <MudTabPanel Text="@localizer["triadcoursescores"]">
-                <WebUIInfinite.Client.Pages.Components.View.TriadViewComponent
-                    TriadCourseConfigs="TriadStageDataService.GetTriadCourseConfigs()"
-                    TriadCourseOverallResult="_viewCardContext.TriadCourseOverallResult"
-                />
-            </MudTabPanel>
-            <MudTabPanel Text="@localizer["battle_histories"]">
-                <WebUIInfinite.Client.Pages.Components.View.BattleHistoriesComponent
-                    BattleHistorySummaries="_viewCardContext.BattleHistorySummaries"
-                />
-            </MudTabPanel>
-        </MudTabs>
-    </MudStack>
+    @if (_playerHeader is not null && _playerHeader.CardId > 0)
+    {
+        <WebUIInfinite.Client.Pages.Components.OfficialPlayerHeader Header="_playerHeader" />
+    }
+
+    <h2><p class="header-title"><span class="category-icon result"></span>@localizer["s_results"]</p></h2>
+
+    <div class="box">
+        <ul>
+            <li class="item">
+                <a href="Cards/ViewDetail/@ChipId/overall" class="right-arrow">
+                    <p class="fz-l fw-b col-stand pa-s">@localizer["battle_records_tab_overall"]</p>
+                </a>
+            </li>
+            <li class="item">
+                <a href="Cards/ViewDetail/@ChipId/classmatch" class="right-arrow">
+                    <p class="fz-l fw-b col-stand pa-s">@localizer["battle_records_tab_classmatch"]</p>
+                </a>
+            </li>
+            <li class="item">
+                <a href="Cards/ViewDetail/@ChipId/offline" class="right-arrow">
+                    <p class="fz-l fw-b col-stand pa-s">@localizer["battle_records_tab_offline"]</p>
+                </a>
+            </li>
+            <li class="item">
+                <a href="Cards/ViewDetail/@ChipId/ms" class="right-arrow">
+                    <p class="fz-l fw-b col-stand pa-s">@localizer["battle_records_tab_mobile_suit"]</p>
+                </a>
+            </li>
+        </ul>
+    </div>
+
+    <div class="box">
+        <ul>
+            <li class="item">
+                <a href="/" class="right-arrow">
+                    <p class="fz-l fw-b col-stand pa-s">@localizer["s_back"]</p>
+                </a>
+            </li>
+        </ul>
+    </div>
+}
+
+@code {
+    [Parameter]
+    public string ChipId { get; set; } = string.Empty;
+
+    private OfficialPlayerHeaderDto? _playerHeader;
+
+    private bool _loading = true;
+
+    private string? _error;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var code = await JS.InvokeAsync<string>("accessCode.get");
+
+        if (string.IsNullOrEmpty(code))
+        {
+            Nav.NavigateTo("SingularCardLogin");
+            return;
+        }
+
+        try
+        {
+            _playerHeader = await Http.GetFromJsonAsync<OfficialPlayerHeaderDto>(
+                $"ui/card/getOfficialHeader/{code}/{ChipId}");
+        }
+        catch (Exception e)
+        {
+            _error = e.Message;
+        }
+
+        _loading = false;
+    }
 }

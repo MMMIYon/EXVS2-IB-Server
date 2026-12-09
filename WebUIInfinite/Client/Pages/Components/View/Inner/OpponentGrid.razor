@@ -2,103 +2,37 @@
 @using WebUIInfinite.Client.Services.MS
 @using WebUIInfinite.Shared.Dto.Common
 @using WebUIInfinite.Shared.Dto.History
+@using Microsoft.Extensions.Localization
+@using WebUIInfinite.Shared.Resources
 @inject IMobileSuitDataService MobileSuitDataService
 @inject IFamiliarityDataService FamiliarityDataService
+@inject IStringLocalizer<Resource> localizer
 
 @{
     var mobileSuitId = BattleHistoryPlayer.MobileSuitId;
     var skinId = BattleHistoryPlayer.SkinId;
-    var pilotImagePath = $"images/pilots/opposite/{mobileSuitId}_{BattleHistoryPlayer.CostumeId}.webp";
     var mobileSuitPath = $"images/mobile_suits/history/opponent/{mobileSuitId}_{skinId}.webp";
-    
-    var playerLevelClass = GetPlayerLevelClass(BattleHistoryPlayer);
+    var mobileSuit = MobileSuitDataService.GetMobileSuitById(mobileSuitId);
+    var masteryLevel = FamiliarityDataService.ResolveMsFamiliarity(BattleHistoryPlayer.Mastery);
+    var masteryImagePath = $"images/mastery/mobile_suit/{masteryLevel.Id}.webp";
 }
-<MudItem xs="6">
-    <MudImage ObjectPosition="ObjectPosition.Center" Src="@mobileSuitPath" Fluid="true" ObjectFit="ObjectFit.Cover"/>
-</MudItem>
-<MudItem xs="6" Style="margin-top: auto;">
-    <MudImage ObjectPosition="ObjectPosition.Center" Src="@pilotImagePath" Fluid="true" ObjectFit="ObjectFit.Cover"/>
-</MudItem>
-@{
-    var mobileSuit = @MobileSuitDataService.GetMobileSuitById(mobileSuitId);
-}
-<MudItem xs="4" Class="my-auto" Style="text-align: left;">
-    <MudGrid>
-        <MudItem xs="4" Class="my-auto" Style="text-align: left;">
-            @{
-                var burstImagePath = $"images/bursts/{BattleHistoryPlayer.BurstType}.webp";
-            }
-            <MudImage ObjectPosition="ObjectPosition.Center" Src="@burstImagePath" Fluid="true" ObjectFit="ObjectFit.Cover" Width="40"/>
-        </MudItem>
-        <MudItem xs="8" Class="my-auto" Style="text-align: left;">
-            @{
-                if (mobileSuit is not null)
-                {
-                    var costPath = $"images/cost/{mobileSuit.Cost}.webp";
-                    <MudImage ObjectPosition="ObjectPosition.Center" Src="@costPath" Fluid="true" ObjectFit="ObjectFit.Cover"/>
-                }
-            }
-        </MudItem>
-    </MudGrid>
-</MudItem>
-<MudItem xs="8" Class="my-auto" Style="text-align: left;">
-    @{
-        var masteryLevel = FamiliarityDataService.ResolveMsFamiliarity(BattleHistoryPlayer.Mastery);
 
-        var masteryImagePath = $"images/mastery/mobile_suit/{masteryLevel.Id}.webp";
-
-        if (mobileSuit is not null)
-        {
-            <div>
-                <MudText Style="font-size: 0.8em">@GetMobileSuitName(mobileSuit)</MudText>
-            </div>
-            <div>
-                <MudImage ObjectPosition="ObjectPosition.Center" Src="@masteryImagePath" Width="100" Fluid="true" ObjectFit="ObjectFit.Cover"/>
-            </div>
-        }
-    }
-</MudItem>
-<MudItem xs="2" Class="my-auto" Style="text-align: left;">
-    @if (BattleHistoryPlayer.ConsecutiveWinCount >= 2)
-    {
-        <MudText>@BattleHistoryPlayer.ConsecutiveWinCount Wins</MudText>
-    }
-    else if (BattleHistoryPlayer.ConsecutiveWinCount == 1)
-    {
-        <MudText>@BattleHistoryPlayer.ConsecutiveWinCount Win</MudText>
-    }
-</MudItem>
-<MudItem sm="3" Class="my-auto">
-    @{
-        var levelImage = $"images/player_level/{BattleHistoryPlayer.PrestigeId}/{BattleHistoryPlayer.LevelId}.webp";
-
-        if (!BattleHistoryPlayer.HasCard)
-        {
-            levelImage = "images/player_level/NO_CARD.webp";
-        }
-    }
-    <MudImage ObjectPosition="ObjectPosition.Center" Src="@levelImage" Width="90" Fluid="true" ObjectFit="ObjectFit.Cover"/>
-</MudItem>
-<MudItem sm="3" Class="my-auto">
-    @{
-        var classImage = $"images/class/{BattleHistoryPlayer.ClassId}.webp";
-    }
-    <MudImage ObjectPosition="ObjectPosition.Center" Src="@classImage" Width="90" Fluid="true" ObjectFit="ObjectFit.Cover"/>
-</MudItem>
-<MudItem xs="3" Class="my-auto" Style="text-align: right;">
-    <MudText Style="font-size: 0.9em">@BattleHistoryPlayer.PlayerName</MudText>
-</MudItem>
-<MudItem xs="1" Class="my-auto" Style="text-align: right;">
-    @if (BattleHistoryPlayer.HasCard)
-    {
-        <MudImage ObjectPosition="ObjectPosition.Center" Width="30" Src="images/history/card.webp" Fluid="true" ObjectFit="ObjectFit.Cover"/>
-    }
-</MudItem>
+<div class="official-player-row">
+    <div class="official-player-names">
+        <span class="official-player-name">@(BattleHistoryPlayer.HasCard ? BattleHistoryPlayer.PlayerName : localizer["s_foreign_player"])</span>
+        <span class="official-player-ms">@(mobileSuit is not null ? GetMobileSuitName(mobileSuit) : "")</span>
+    </div>
+    <div class="official-player-images">
+        <img class="official-player-ms-img" src="@mobileSuitPath" alt="" />
+        <BurstMark BurstType="@((int)BattleHistoryPlayer.BurstType)" Class="official-player-burst-img" />
+        <img class="official-player-mastery" src="@masteryImagePath" alt="" />
+    </div>
+</div>
 
 @code {
-    [Parameter] 
+    [Parameter]
     public required BattleHistoryPlayer BattleHistoryPlayer { get; set; }
-    
+
     private string GetMobileSuitName(MobileSuit mobileSuit)
     {
         var lang = Thread.CurrentThread.CurrentCulture.Name;
@@ -131,25 +65,5 @@
         }
 
         return msName;
-    }
-    
-    private string GetPlayerLevelClass(BattleHistoryPlayer battleHistoryPlayer)
-    {
-        if (battleHistoryPlayer.PrestigeId == 1)
-        {
-            return "player-level-stage-two";
-        }
-        
-        if (battleHistoryPlayer.PrestigeId == 2)
-        {
-            return "player-level-stage-three";
-        }
-        
-        if (battleHistoryPlayer.PrestigeId == 3)
-        {
-            return "player-level-stage-ex";
-        }
-        
-        return "player-level-stage-one";
     }
 }

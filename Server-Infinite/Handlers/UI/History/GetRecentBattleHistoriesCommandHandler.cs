@@ -48,6 +48,7 @@ public class GetRecentBattleHistoriesCommandHandler : IRequestHandler<GetRecentB
                 var battleHistorySummary = new BattleHistorySummary()
                 {
                     BattleHistoryId = battleHistory.Id,
+                    BattleMode = battleHistory.BattleMode,
                     PlayedAt = battleHistory.PlayedAt,
                     IsWin = battleHistory.IsWin,
                     ElapsedSeconds = battleHistory.ElapsedSeconds,
@@ -102,11 +103,12 @@ public class GetRecentBattleHistoriesCommandHandler : IRequestHandler<GetRecentB
         }
         
         var teammatePlayer = teammate.ToBattleHistoryPlayer();
-        teammatePlayer.HasCard = teammatePlayer.CardId > 0;
+        teammatePlayer.HasCard = teammatePlayer.CardId > 0
+                                 && _context.CardProfiles.Any(x => x.Id == teammatePlayer.CardId);
 
-        if (teammatePlayer.CardId == 0)
+        if (!teammatePlayer.HasCard)
         {
-            teammatePlayer.HasCard = false;
+
             teammatePlayer.ConsecutiveWinCount = 0;
             return teammatePlayer;
         }
@@ -146,11 +148,12 @@ public class GetRecentBattleHistoriesCommandHandler : IRequestHandler<GetRecentB
         return opponents.Select(opponent =>
             {
                 var opponentPlayer = opponent.ToBattleHistoryPlayer();
-                opponentPlayer.HasCard = opponentPlayer.CardId > 0;
+                opponentPlayer.HasCard = opponentPlayer.CardId > 0
+                                         && _context.CardProfiles.Any(x => x.Id == opponentPlayer.CardId);
 
-                if (opponentPlayer.CardId == 0)
+                if (!opponentPlayer.HasCard)
                 {
-                    opponentPlayer.HasCard = false;
+
                     opponentPlayer.ConsecutiveWinCount = 0;
                     return opponentPlayer;
                 }

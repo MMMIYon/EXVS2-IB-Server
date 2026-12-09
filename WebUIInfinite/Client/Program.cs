@@ -43,6 +43,7 @@ builder.Services
 
 builder.Services.AddSingleton<INameService, NameService>();
 builder.Services.AddSingleton<IGeneralPreviewService, GeneralPreviewService>();
+builder.Services.AddSingleton<ImageZoomService>();
 
 builder.Services.AddSingleton<IResponseSnackService, ResponseSnackService>();
 

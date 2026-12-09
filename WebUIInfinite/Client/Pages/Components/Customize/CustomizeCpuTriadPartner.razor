@@ -112,9 +112,9 @@
                                                     <MudGrid>
                                                         <MudItem xs="12">
                                                             @{
-                                                                var burstImagePath = $"images/bursts/{(int)burstType}.webp";
+                                                                
                                                             }
-                                                            <MudImage ObjectPosition="ObjectPosition.Center" Src="@burstImagePath" Fluid="true" ObjectFit="ObjectFit.Cover"/>
+                                                            <BurstMark BurstType="@((int)burstType)" />
                                                         </MudItem>
                                                         <MudItem xs="12" Style="padding-top: 0;">
                                                             <MudText Typo="Typo.caption" Style="white-space: pre-line;">@burstType</MudText>

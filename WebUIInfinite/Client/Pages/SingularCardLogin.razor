@@ -6,37 +6,51 @@
 @inject HttpClient Http
 @inject ISnackbar Snackbar
 
-<PageTitle>Cards</PageTitle>
+<PageTitle>@localizer["login"]</PageTitle>
 
-<h1>@localizer["login"]</h1>
+<h2><p class="header-title"><span class="category-icon2 profile"></span>@localizer["login"]</p></h2>
 
-<MudGrid Class="my-8">
-    <MudItem xs="12" sm="6" Class="my-auto">
-        <MudTextField @bind-Value="AccessCode" Label="Access Code" Variant="Variant.Outlined"/>
-        <br/>
-        <MudButton Color="Color.Primary" FullWidth="true" Variant="Variant.Filled"
-                   StartIcon="@Icons.Material.Filled.Login"
-                   OnClick="() => Login()">
-            @localizer["login"]
-        </MudButton>
-    </MudItem>
-    <MudItem xs="12" sm="6" Class="my-auto">
-        <MudText Typo="Typo.h5">@localizer["login_hint"]:</MudText>
-        <br/>
-        <MudText>@localizer["access_code_can_be_found_from"]:</MudText>
-        <MudText>@localizer["access_code_source_1"]</MudText>
-        <MudImage Src="images/BanaPassAccessCode.webp" Class="my-auto" Fluid="true" 
-                  Width="350" ObjectFit="ObjectFit.Cover"></MudImage>
-        <br/>
-        <MudText>@localizer["access_code_or"]</MudText>
-        <MudText>@localizer["access_code_source_2"]</MudText>
-    </MudItem>
-</MudGrid>
+<div class="box">
+    <h3><p>@localizer["login"]</p></h3>
+    <ul>
+        <li class="pa-m">
+            <span class="official-label">Access Code</span>
+            <input class="official-input" placeholder="Access Code"
+                   @bind="AccessCode" @bind:event="oninput" />
+        </li>
+        <li class="pa-m">
+            <button class="btn-base" @onclick="() => Login()">@localizer["login"]</button>
+        </li>
+    </ul>
+</div>
+
+<div class="box">
+    <h3><p>@localizer["login_hint"]</p></h3>
+    <ul>
+        <li class="pa-m">@localizer["access_code_can_be_found_from"]：</li>
+        <li class="pa-m">@localizer["access_code_source_1"]</li>
+        <li class="pa-m">
+            <img src="images/BanaPassAccessCode.webp" style="max-width:100%;" alt="Access Code" />
+        </li>
+        <li class="pa-m">@localizer["access_code_or"]</li>
+        <li class="pa-m">@localizer["access_code_source_2"]</li>
+    </ul>
+</div>
+
+<div class="box">
+    <ul>
+        <li class="item">
+            <a href="/" class="right-arrow">
+                <p class="fz-l fw-b col-stand pa-s">@localizer["s_back"]</p>
+            </a>
+        </li>
+    </ul>
+</div>
 
 @code{
     [Inject]
     private IJSRuntime _jsRuntime { get; set; }
-    
+
     private string AccessCode { get; set; } = "";
 
     private BareboneCardProfile _cardProfile = new BareboneCardProfile()
@@ -45,7 +59,7 @@
         ChipId = "",
         UserName = ""
     };
-    
+
     protected override async Task OnInitializedAsync()
     {
         AccessCode = "";
@@ -65,7 +79,7 @@
             Snackbar.Add(localizer["invalid_user_login"], Severity.Error);
             return;
         }
-        
+
         var cardProfileResponse = await Http.GetFromJsonAsync<BareboneCardProfile>($"ui/card/getBy/{AccessCode}");
         cardProfileResponse.ThrowIfNull();
 
@@ -76,14 +90,14 @@
             Snackbar.Add(localizer["invalid_user_login"], Severity.Error);
             return;
         }
-        
+
         var authRequest = new CardAuthorizationRequest
         {
             CardId = _cardProfile.CardId,
-            ChipId = _cardProfile.ChipId, 
+            ChipId = _cardProfile.ChipId,
             AccessCode = AccessCode
         };
-        
+
         var response = await Http.PostAsJsonAsync($"ui/card/authorize", authRequest);
         var result = await response.Content.ReadFromJsonAsync<BasicResponse>();
         result.ThrowIfNull();
@@ -93,10 +107,9 @@
             Snackbar.Add(localizer["invalid_user_login"], Severity.Error);
             return;
         }
-        
+
         await _jsRuntime.InvokeVoidAsync("accessCode.set", AccessCode);
-        
-        NavManager.NavigateTo($"Cards/SingularCardMenu/{_cardProfile.ChipId}"); 
+
+        NavManager.NavigateTo("/");
     }
 }
-

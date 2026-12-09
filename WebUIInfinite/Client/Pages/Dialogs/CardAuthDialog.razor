@@ -3,29 +3,31 @@
 @inject ISnackbar Snackbar
 @inject HttpClient Http
 
-@using Throw;
-@using WebUIInfinite.Shared.Dto.Response;
-@using WebUIInfinite.Shared.Dto.Request;
+@using Throw
+@using WebUIInfinite.Shared.Dto.Response
+@using WebUIInfinite.Shared.Dto.Request
 
 <MudDialog>
     <TitleContent>
-        <MudText Typo="Typo.h6">
-            @localizer["enteraccesscode"]
-        </MudText>
+        <div class="official-dialog-title">@localizer["enteraccesscode"]</div>
     </TitleContent>
     <DialogContent>
-        <MudStack>
-            <MudTextField Value="@Data.ChipId" Label="@localizer["cardid"]" Variant="Variant.Outlined" ReadOnly="true" />
-            <MudTextField @ref="mudTextField" @bind-Value="AccessCode" Label="@localizer["accesscode"]"
-                          Immediate="true"
-                          Counter="ACCESS_CODE_MAX_LENGTH"
-                          MaxLength="ACCESS_CODE_MAX_LENGTH"
-                          Variant="Variant.Outlined"    />   
-        </MudStack>
+        <div class="official-dialog-body">
+            <div class="official-row">
+                <span class="official-label">@localizer["cardid"]</span>
+                <input class="official-input" value="@Data.ChipId" readonly />
+            </div>
+            <div class="official-row">
+                <span class="official-label">@localizer["accesscode"]</span>
+                <input class="official-input" @bind="AccessCode" @bind:event="oninput"
+                       maxlength="20" />
+            </div>
+            <div class="official-sub">@localizer["fromcardini"]</div>
+        </div>
     </DialogContent>
     <DialogActions>
-        <MudButton OnClick="Cancel">Cancel</MudButton>
-        <MudButton Color="Color.Primary" OnClick="Submit">Confirm</MudButton>
+        <button class="btn-base" @onclick="Cancel">Cancel</button>
+        <button class="btn-base strong" @onclick="Submit">Confirm</button>
     </DialogActions>
 </MudDialog>
 
@@ -43,30 +45,17 @@
     [Inject]
     private IJSRuntime _jsRuntime { get; set; }
 
-    private MudTextField<string> mudTextField { get; set; }
-
     private string AccessCode { get; set; } = string.Empty;
-
-    private const int ACCESS_CODE_MAX_LENGTH = 20;
-
-    protected override async Task OnAfterRenderAsync(bool firstRender)
-    {
-        if (firstRender)
-        {
-            mudTextField.HelperText = $"{localizer["fromcardini"]}";
-            StateHasChanged();
-        }
-    }
 
     public async Task Submit()
     {
         var authRequest = new CardAuthorizationRequest
         {
             CardId = Data.CardId,
-            ChipId = Data.ChipId, 
+            ChipId = Data.ChipId,
             AccessCode = AccessCode
         };
-        
+
         var response = await Http.PostAsJsonAsync<CardAuthorizationRequest>($"ui/card/authorize", authRequest);
         var result = await response.Content.ReadFromJsonAsync<BasicResponse>();
         result.ThrowIfNull();
@@ -81,11 +70,11 @@
 
             if (Mode == "EditCard")
             {
-                NavManager.NavigateTo($"Cards/Customize/{Data.ChipId}");
+                NavManager.NavigateTo("/");
                 return;
             }
 
-            NavManager.NavigateTo($"Cards/ViewDetail/{Data.ChipId}"); 
+            NavManager.NavigateTo($"Cards/ViewDetail/{Data.ChipId}");
         }
     }
 

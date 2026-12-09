@@ -1,9 +1,10 @@
+using nue.protocol.exvs;
+using ServerInfinite.Models.Cards;
+using ServerInfinite.Persistence;
 using MediatR;
 using Microsoft.Extensions.Options;
-using nue.protocol.exvs;
-using ServerInfinite.Commands.SaveBattle.Common;
 using ServerInfinite.Models.Config;
-using ServerInfinite.Persistence;
+using ServerInfinite.Commands.SaveBattle.Common;
 
 namespace ServerInfinite.Handlers.Game.Online;
 
@@ -16,35 +17,36 @@ public record SaveVsmOnResultCommand(Request Request) : IRequest<Response>;
 public class SaveVsmOnResultCommandHandler : IRequestHandler<SaveVsmOnResultCommand, Response>
 {
     private readonly ILogger<SaveVsmOnResultCommandHandler> _logger;
+
     private readonly ServerDbContext _context;
+
     private readonly CardServerConfig _config;
-    
+
     public SaveVsmOnResultCommandHandler(ILogger<SaveVsmOnResultCommandHandler> logger, ServerDbContext context, IOptions<CardServerConfig> options)
     {
         _logger = logger;
         _context = context;
         _config = options.Value;
     }
-    
+
     public Task<Response> Handle(SaveVsmOnResultCommand request, CancellationToken cancellationToken)
     {
-        var save = request.Request.save_vsm_on_result;
+        Request.SaveVsmOnResult save = request.Request.save_vsm_on_result;
         if (save != null && save.Result != null && !string.IsNullOrEmpty(save.SessionId))
         {
-            var cardProfile = _context.CardProfiles
-                .FirstOrDefault(x => x.SessionId == save.SessionId && x.Id == save.PilotId);
+            string sessionId = save.SessionId;
+            long pilotId = save.PilotId;
+            var cardProfile = _context.CardProfiles.FirstOrDefault(x => x.SessionId == sessionId && (long)x.Id == pilotId);
             if (cardProfile != null)
             {
-                _logger.LogInformation("SaveVsmOnResult CardId={CardId} badge_id={BadgeId} badge_point={Point}",
-                    cardProfile.Id, save.Result.BadgeId, save.Result.ObtainedBadgePoint);
+                _logger.LogInformation("SaveVsmOnResult CardId={CardId} badge_id={BadgeId} badge_point={Point}", cardProfile.Id, save.Result.BadgeId, save.Result.ObtainedBadgePoint);
                 // exp delta first, then the reported badge (a badge change may reset exp, see SaveBadgeCommand).
-                var badge = new SaveBadgeCommand(_context, _config, _logger);
+                SaveBadgeCommand badge = new SaveBadgeCommand(_context, _config, _logger);
                 badge.Save(cardProfile, save.Result.ObtainedBadgePoint);
                 badge.ApplyReportedBadge(cardProfile, save.Result.BadgeId, "SaveVsmOnResult");
                 _context.SaveChanges();
             }
         }
-
         return Task.FromResult(new Response
         {
             Type = request.Request.Type,

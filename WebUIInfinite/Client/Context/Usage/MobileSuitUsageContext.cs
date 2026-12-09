@@ -13,14 +13,15 @@ public class MobileSuitUsageContext
     public string[] BurstChartLabels = ["Extend", "Fighting", "Shooting"];
     public ChartOptions BurstPieChartOptions { get; set; } = new()
     {
-        ChartPalette = ["#92cbae", "#e93500", "#004790"]
+        // Extend 绿 / Fighting 红 / Shooting 蓝
+        ChartPalette = ["#8ed400", "#f7003a", "#2f8fff"]
     };
     public double[] BurstPieChartData { get; set; } = [0, 0, 0];
     public ChartOptions BurstBarChartOptions { get; set; } = new()
     {
         ShowLegend = false,
         ShowLegendLabels = false,
-        ChartPalette = ["#000000", "#92cbae", "#e93500", "#004790", "#000000"]
+        ChartPalette = ["#000000", "#8ed400", "#f7003a", "#2f8fff", "#000000"]
     };
     public string[] BurstBarChartXAxisLabels { get; set; }= { "", "Extend", "Fighting", "Shooting", "" };
     public List<ChartSeries> BurstBarChartData = new()
@@ -37,14 +38,15 @@ public class MobileSuitUsageContext
     public string[] CostChartLabels = ["1500", "2000", "2500", "3000"];
     public ChartOptions CostPieChartOptions { get; set; } = new()
     {
-        ChartPalette = ["#99ff00", "#fff11d", "#ff8900", "#f7003a"]
+        // 1500 绿 / 2000 蓝 / 2500 橙 / 3000 红
+        ChartPalette = ["#8ed400", "#2f8fff", "#ff8900", "#f7003a"]
     };
     
     public ChartOptions CostBarChartOptions { get; set; } = new()
     {
         ShowLegend = false,
         ShowLegendLabels = false,
-        ChartPalette = ["#000000", "#99ff00", "#fff11d", "#ff8900", "#f7003a", "#000000"]
+        ChartPalette = ["#000000", "#8ed400", "#2f8fff", "#ff8900", "#f7003a", "#000000"]
     };
     public string[] CostBarChartXAxisLabels { get; set; }= { "", "1500", "2000", "2500", "3000", "" };
     public List<ChartSeries> CostBarChartData = new()

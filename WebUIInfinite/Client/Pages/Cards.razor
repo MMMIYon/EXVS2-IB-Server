@@ -8,93 +8,52 @@
 
 @inject ILogger<Cards> Logger
 
-<PageTitle>Cards</PageTitle>
+<PageTitle>@localizer["cards"]</PageTitle>
 
-<h1>@localizer["cards"]</h1>
+<h2><p class="header-title"><span class="category-icon2 profile"></span>@localizer["cards"]</p></h2>
 
-<MudGrid Class="my-8">
-    <MudItem xs="12">
-        <MudTextField @ref="mudTextField" @bind-Value="_searchText" Label="@localizer["search"]" Variant="Variant.Outlined" OnDebounceIntervalElapsed="SearchEntered" DebounceInterval="350" />
-    </MudItem>
-    
-    @if (cardDtos is null)
-    {
-        @for (var i = 0; i < 3; i++)
+<div class="box">
+    <h3><p class="col-stand fw-b">@localizer["cards"]</p></h3>
+    <ul>
+        <li class="item pa-m">
+            <input class="official-input" placeholder="@localizer["search"]"
+                   value="@_searchText" @onchange="OnSearchChanged" />
+        </li>
+
+        @if (cardDtos is null)
         {
-            <MudItem xs="12" md="6" lg="4">
-                <MudCard Outlined="true">
-                    <MudCardHeader>
-                        <CardHeaderContent>
-                            <MudSkeleton Width="30%" Height="32px;" Class="mb-5"/>
-                        </CardHeaderContent>
-                    </MudCardHeader>
-                    <MudCardContent>
-                        <MudSkeleton Width="60%"/>
-                        <MudSkeleton Width="100%"/>
-                    </MudCardContent>
-                    <MudCardActions>
-                        <MudStack Row="true" Style="width:100%" Spacing="4" Justify="Justify.FlexEnd">
-                            <MudSkeleton Width="128px" Height="32px"/>
-                            <MudSkeleton Width="148px" Height="32px"/>
-                        </MudStack>
-                    </MudCardActions>
-                </MudCard>
-            </MudItem>
+            <li class="item pa-m">Loading...</li>
         }
-        return;
-    }
-    
-    @if (cardDtos.Count != 0)
-    {
-        @foreach (var card in cardDtos)
+        else if (cardDtos.Count == 0)
         {
-            <MudItem xs="12" md="6" lg="4">
-                <MudCard Elevation="4">
-                    <MudCardHeader>
-                        <CardHeaderContent>
-                            <MudText Typo="Typo.h5">@ObfuscateName(card.UserName)</MudText>
-                        </CardHeaderContent>
-                        <CardHeaderActions>
-                        </CardHeaderActions>
-                    </MudCardHeader>
-                    <MudCardContent>
-                        <MudText Style="font-weight: bold">@localizer["cardid"]</MudText>
-                        <MudText Style="font-family:monospace">@card.ChipId</MudText>
-                    </MudCardContent>
-                    <MudCardActions>
-                        <MudStack Row="true" Style="width:100%" Spacing="4" Justify="Justify.FlexEnd">
-                            <MudMenu Icon="@Icons.Material.Filled.Leaderboard" Color="Color.Primary">
-                                <MudMenuItem>
-                                    <MudButton OnClick="() => OnViewDetailClicked(card)"
-                                               Variant="Variant.Text"
-                                               StartIcon="@Icons.Material.Filled.Info"
-                                               Color="Color.Primary">
-                                        @localizer["cardviewdetail"]
-                                    </MudButton>
-                                </MudMenuItem>
-                            </MudMenu>
-                            <MudButton OnClick="() => OnEditCardClicked(card)"
-                                       Variant="Variant.Text"
-                                       StartIcon="@Icons.Material.Filled.DisplaySettings"
-                                       Color="Color.Primary">
-                                @localizer["cardseditoptions"]
-                            </MudButton>
-                        </MudStack>
-                    </MudCardActions>
-                </MudCard>
-            </MudItem>
+            <li class="item pa-m">No Data</li>
         }
-        return;
-    }
-    else
-    {
-        <MudItem xs="12">
-            <MudText Align="Align.Center" Typo="Typo.h3">
-                No Data
-            </MudText>
-        </MudItem>
-    }
-</MudGrid>
+        else
+        {
+            @foreach (var card in cardDtos)
+            {
+                <li class="item pa-m">
+                    <p class="fz-l fw-b col-stand pa-s">@ObfuscateName(card.UserName)</p>
+                    <p class="badge w100 fz-ss">@localizer["cardid"]: @card.ChipId</p>
+                    <div class="ds-fx fx-hz-s mt-s">
+                        <button class="btn-base thin" @onclick="() => OnViewDetailClicked(card)">@localizer["cardviewdetail"]</button>
+                        <button class="btn-base thin strong" @onclick="() => OnEditCardClicked(card)">@localizer["cardseditoptions"]</button>
+                    </div>
+                </li>
+            }
+        }
+    </ul>
+</div>
+
+<div class="box">
+    <ul>
+        <li class="item">
+            <a href="/" class="right-arrow">
+                <p class="fz-l fw-b col-stand pa-s">@localizer["s_back"]</p>
+            </a>
+        </li>
+    </ul>
+</div>
 
 @code{
     [Inject]
@@ -102,9 +61,7 @@
 
     private List<BareboneCardProfile>? cardDtos;
 
-    private MudTextField<string> mudTextField { get; set; }
-
-    private string _searchText { get; set; }
+    private string _searchText { get; set; } = "";
 
     private int _maxCardsShownCount { get; set; }
 
@@ -112,7 +69,7 @@
     {
         _maxCardsShownCount = _config.GetValue<int>("MaxCardsShownCount", 9);
 
-        Logger.LogInformation("Max cards shown count: {_maxCardsShownCount}", _maxCardsShownCount);
+        Logger.LogInformation("Max cards shown count: {MaxCardsShownCount}", _maxCardsShownCount);
 
         cardDtos = await Http.GetFromJsonAsync<List<BareboneCardProfile>>($"ui/card/getAll?PageSize={_maxCardsShownCount}");
 
@@ -120,13 +77,10 @@
             cardDtos = new List<BareboneCardProfile>();
     }
 
-    protected override async Task OnAfterRenderAsync(bool firstRender)
+    private async Task OnSearchChanged(ChangeEventArgs e)
     {
-        if (firstRender)
-        {
-            mudTextField.HelperText = $"{localizer["cardid"]}";
-            StateHasChanged();
-        }
+        _searchText = e.Value?.ToString() ?? "";
+        await SearchEntered(_searchText);
     }
 
     private async Task OnEditCardClicked(BareboneCardProfile card)
@@ -143,7 +97,6 @@
             { "Mode", "EditCard"}
         };
         var dialog = await DialogService.ShowAsync<CardAuthDialog>("Authorization", parameters, options);
-        // ReSharper disable once UnusedVariable
         var result = await dialog.Result;
         if (!result.Canceled)
         {
@@ -165,14 +118,13 @@
             { "Mode", "ViewDetail"}
         };
         var dialog = await DialogService.ShowAsync<CardAuthDialog>("Authorization", parameters, options);
-        // ReSharper disable once UnusedVariable
         var result = await dialog.Result;
         if (!result.Canceled)
         {
             StateHasChanged();
         }
     }
-    
+
     private async Task SearchEntered(string input)
     {
         var queryStringBuilder = new StringBuilder();
@@ -197,7 +149,7 @@
         {
             return new string('*', minLength);
         }
-        
+
         string filledInput = name.PadRight(minLength, obfuscationChar[0]);
 
         string prefix = filledInput.Substring(0, minLength);

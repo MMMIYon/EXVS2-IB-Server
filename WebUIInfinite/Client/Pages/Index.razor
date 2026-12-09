@@ -1,10 +1,151 @@
-﻿@page "/"
+@page "/"
 @page "/index"
+@using WebUIInfinite.Shared.Dto.Response
+@inject IJSRuntime JS
+@inject HttpClient Http
+@inject NavigationManager Nav
 
-<PageTitle>Index</PageTitle>
+<PageTitle>ガンダムVS.モバイル</PageTitle>
 
-<MudText Typo="Typo.h3" GutterBottom="true">VS2 Over The Nextreme</MudText>
-<MudStack>
-	<MudAlert Severity="Severity.Normal">@localizer["index_update"]<MudLink Href="https://github.com/asesidaa/EXVS2-POC" Typo="Typo.body2" Color="Color.Inherit"><b>www.github.com</b></MudLink></MudAlert>
-	<MudAlert Severity="Severity.Warning" Variant="Variant.Filled">@localizer["index_warn"]</MudAlert>
-</MudStack>
+<!-- hero -->
+<div class="site-logo">
+    <img src="images/common/logo.png" alt="GUNDAM VS. MOBILE" />
+</div>
+
+<!-- login state -->
+@if (!_loaded)
+{
+    <div class="mx-auto w90 mb-l"></div>
+}
+else if (string.IsNullOrEmpty(_userName))
+{
+    <div class="mx-auto w90 mb-l">
+        <a href="SingularCardLogin" class="btn-base strong">@localizer["login"]</a>
+    </div>
+}
+else
+{
+    <div class="mx-auto w90 mb-l">
+        <div class="btn-base strong official-account-name">@_userName</div>
+    </div>
+}
+
+<!-- notice -->
+<div class="mx-auto mb-l w90">
+    <a class="link-important" href="#">
+        <span class="link-important-new col-danger fw-b">NEW</span>
+        <span class="link-important-text">@localizer["index_update"]</span>
+        <img class="btn-base-important" src="images/common/link_important.png" alt="" />
+    </a>
+</div>
+
+<!-- information -->
+<div class="box">
+    <h3><p>@localizer["s_information"]</p></h3>
+    <ul class="pt-l">
+        <li class="item pa-m">@localizer["index_update"]</li>
+        <li class="item pa-m">@localizer["index_warn"]</li>
+    </ul>
+</div>
+
+<!-- menu grid -->
+<div class="box">
+    <h3><p>@localizer["s_menu"]</p></h3>
+    <ul class="popup-menu pt-m">
+        <li><a href="Go/basic"><span class="category-icon2 setting"></span><p>@localizer["s_basic_info"]</p></a></li>
+        <li><a href="Go/customize"><span class="category-icon2 custom"></span><p>@localizer["s_customize"]</p></a></li>
+        <li><a href="Go/results"><span class="category-icon2 result"></span><p>@localizer["s_results"]</p></a></li>
+        <li><a href="Go/battle-records"><span class="category-icon2 result"></span><p>@localizer["s_battle_records"]</p></a></li>
+        <li><a href="Go/gamepad"><span class="category-icon2 setting"></span><p>@localizer["s_gamepad"]</p></a></li>
+        <li><a href="Go/profile"><span class="category-icon2 profile"></span><p>@localizer["s_account"]</p></a></li>
+        <li><a href="Ranking"><span class="category-icon2 ranking"></span><p>@localizer["s_ranking"]</p></a></li>
+        <li class="disabled"><a href="#"><span class="category-icon2 friend"></span><p>@localizer["s_friends"]</p></a></li>
+    </ul>
+</div>
+
+<!-- news -->
+<div class="box">
+    <h3><p class="col-stand fw-b">@localizer["s_news"]</p></h3>
+    <ul>
+        <li class="item pa-m">
+            <div class="segment-box fz-xs">
+                @foreach (var tab in _newsTabs)
+                {
+                    <label class="tab_label @(_activeTab == tab.Key ? "active" : "")"
+                           @onclick="() => _activeTab = tab.Key">
+                        <span class="label">@tab.Value</span>
+                    </label>
+                }
+            </div>
+        </li>
+        @if (_activeTab is "all" or "notice")
+        {
+            <li class="item">
+                <a class="right-arrow" href="#">
+                    <p class="badge 1 fz-xs cp">お知らせ</p>
+                    <p class="datetime fz-xs">@DateTime.Now.ToString("MM/dd")</p>
+                    <p>@localizer["index_update"]</p>
+                </a>
+            </li>
+        }
+        <li class="px-l py-s">
+            <a href="#" class="btn-base thin">@localizer["s_more"]</a>
+        </li>
+    </ul>
+</div>
+
+<!-- support -->
+<div class="support ds-fx fx-wrap">
+    <a href="https://github.com/Chiang-17/EXVS2-IB-Server" target="_blank" class="fz-s">GitHub</a>
+    <a href="#" class="official-logout" @onclick="Logout" @onclick:preventDefault="true">@localizer["s_logout"]</a>
+</div>
+
+@code {
+    private string _activeTab = "all";
+
+    private bool _loaded;
+
+    private string? _userName;
+
+    private static readonly (string Key, string Value)[] _newsTabs =
+    {
+        ("all", "全て"),
+        ("update", "アップデート"),
+        ("event", "イベント"),
+        ("notice", "お知らせ"),
+        ("other", "その他"),
+    };
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var accessCode = await JS.InvokeAsync<string>("accessCode.get");
+
+            if (!string.IsNullOrEmpty(accessCode))
+            {
+                var cardProfile = await Http.GetFromJsonAsync<BareboneCardProfile>($"ui/card/getBy/{accessCode}");
+
+                if (cardProfile is not null && cardProfile.CardId > 0)
+                {
+                    _userName = cardProfile.UserName;
+                }
+            }
+        }
+        catch
+        {
+            // 读取登录态失败时按未登录处理
+        }
+
+        _loaded = true;
+    }
+
+    private async Task Logout()
+    {
+        await JS.InvokeVoidAsync("accessCode.set", "");
+        _userName = null;
+
+        // 强制刷新，确保退出后页面立即回到未登录状态
+        Nav.NavigateTo("/", forceLoad: true);
+    }
+}

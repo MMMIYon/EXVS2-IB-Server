@@ -1,6 +1,7 @@
 using nue.protocol.exvs;
 using ServerInfinite.Models.Cards;
 using ServerInfinite.Persistence;
+using ServerInfinite.Models.Cards.Battle;
 
 namespace ServerInfinite.Commands.LoadCard.PilotData;
 
@@ -16,13 +17,12 @@ public class RouteBattleHighScoreCommand : IPilotDataCommand
 
     public void Fill(CardProfile cardProfile, Response.LoadCard.PilotDataGroup pilotDataGroup)
     {
-        var cardId = cardProfile.Id;
+        int cardId = cardProfile.Id;
         var rows = _context.RouteBattleHighScoreDbSet
             .Where(x => x.CardId == cardId)
             .OrderBy(x => x.Difficulty)
             .ToList();
-
-        foreach (var r in rows)
+        foreach (RouteBattleHighScore r in rows)
         {
             pilotDataGroup.HighScoreInfos.Add(new Response.LoadCard.PilotDataGroup.HighScoreInfo
             {

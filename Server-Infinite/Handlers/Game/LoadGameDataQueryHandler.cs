@@ -43,7 +43,6 @@ public class LoadGameDataQueryHandler : IRequestHandler<LoadGameDataQuery, Respo
             new TriadWantedDataCommand(_config),
             new FesDataCommand(_config),
             new FreeMatchDataCommand(),
-            // Route battle / badge parameters (LoadGameData 21-36, 38) and Fes playable dates.
             new RouteBattleSettingCommand(_config)
         };
         

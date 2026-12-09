@@ -1,0 +1,80 @@
+@page "/Cards/Customize/{ChipId}/customize"
+@inherits CustomizeCardPageBase
+
+<PageTitle>カスタマイズ</PageTitle>
+
+@if (_errorMessage is not null)
+{
+    <div class="box">
+        <h3><p>Error</p></h3>
+        <ul><li class="pa-m">@_errorMessage</li></ul>
+    </div>
+    return;
+}
+
+@if (_loading)
+{
+    <div class="box">
+        <h3><p>Loading...</p></h3>
+        <ul><li class="pa-m">...</li></ul>
+    </div>
+}
+else
+{
+    <h2><p class="header-title"><span class="category-icon custom"></span>@localizer["s_customize"]</p></h2>
+
+    <div class="box">
+        <ul>
+            <li class="item">
+                <a href="Cards/Customize/@ChipId/gauge" class="right-arrow">
+                    <p class="fz-l fw-b col-stand pa-s">@localizer["s_gameui"]</p>
+                </a>
+            </li>
+            <li class="item">
+                <a href="Cards/Customize/@ChipId/title" class="right-arrow">
+                    <p class="fz-l fw-b col-stand pa-s">@localizer["s_title"]</p>
+                </a>
+            </li>
+            <li class="item">
+                <a href="Cards/Customize/@ChipId/navi" class="right-arrow">
+                    <p class="fz-l fw-b col-stand pa-s">@localizer["s_navigator"]</p>
+                </a>
+            </li>
+            <li class="item">
+                <a href="Cards/Customize/@ChipId/mscostume" class="right-arrow">
+                    <p class="fz-l fw-b col-stand pa-s">@localizer["s_costume"]</p>
+                </a>
+            </li>
+            <li class="item">
+                <a href="Cards/Customize/@ChipId/msskin" class="right-arrow">
+                    <p class="fz-l fw-b col-stand pa-s">@localizer["s_mscolor"]</p>
+                </a>
+            </li>
+            <li class="item">
+                <a href="Cards/Customize/@ChipId/bgm" class="right-arrow">
+                    <p class="fz-l fw-b col-stand pa-s">@localizer["s_bgm"]</p>
+                </a>
+            </li>
+            <li class="item">
+                <a href="Cards/Customize/@ChipId/sticker" class="right-arrow">
+                    <p class="fz-l fw-b col-stand pa-s">@localizer["s_preset_sticker"]</p>
+                </a>
+            </li>
+            <li class="item">
+                <a href="Cards/Customize/@ChipId/mssticker" class="right-arrow">
+                    <p class="fz-l fw-b col-stand pa-s">@localizer["s_ms_sticker"]</p>
+                </a>
+            </li>
+        </ul>
+    </div>
+
+    <div class="box">
+        <ul>
+            <li class="item">
+                <a href="/" class="right-arrow">
+                    <p class="fz-l fw-b col-stand pa-s">@localizer["s_back"]</p>
+                </a>
+            </li>
+        </ul>
+    </div>
+}

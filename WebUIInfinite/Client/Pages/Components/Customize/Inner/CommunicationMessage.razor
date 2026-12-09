@@ -9,61 +9,44 @@
 @inject IDialogService DialogService
 @inject INameValidator NameValidator
 
-<MudGrid Class="align-center my-3">
-    <MudItem xs="12" sm="6">
-        @* <MudTextField @bind-Value="CustomMessage.MessageText" *@
-        @*               Immediate="true" *@
-        @*               Variant="Variant.Outlined" *@
-        @*               Counter="@((int) NameLength.MessageMaxLength)" *@
-        @*               MaxLength="@((int) NameLength.MessageMaxLength)" *@
-        @*               Label="@DisplayLabel" *@
-        @*               Validation="NameValidator.ValidateCustomizeMessage" *@
-        @*               Disabled="@(!CanCustomizeTextMessage)"/> *@
-        <MudAutocomplete T="string" Label="@DisplayLabel" @bind-Value="CustomMessage.MessageText" SearchFunc="@Search"
-                                 ResetValueOnEmptyText="@ResetValueOnEmptyText"
-                                 CoerceText="@CoerceText" CoerceValue="@CoerceValue" 
-                                 Immediate="true"
-                                 Variant="Variant.Outlined"
-                                 Counter="@((int) NameLength.MessageMaxLength)"
-                                 MaxLength="@((int) NameLength.MessageMaxLength)"
-                                 Validation="@(new Func<string, IEnumerable<string>>(NameValidator.ValidateMessageEnumerable))" 
-                                 Disabled="@(!CanCustomizeTextMessage)" />
-    </MudItem>
-    @if (ForDataCollection)
-    {
-        <MudItem xs="12" sm="6">
-            <MudNumericField T="uint" @bind-Value="CustomMessage.UniqueMessageId" 
-                             Label="@StampLabel" 
-                             Variant="Variant.Text" Min="0" Max="1000" HelperText="0-1000"/>
-        </MudItem>
-    }
-    else
-    {
-        <MudItem xs="10" sm="5">
-            @{
-                var imagePath = CommunicationMessageStampIds.GetStampImageWebPath(CustomMessage.UniqueMessageId);
-                var stamp = StampDataService.GetStampById(CustomMessage.UniqueMessageId);
-                var stampName = CommunicationMessageStampDisplay.GetDisplayName(
-                    CustomMessage.UniqueMessageId, StampDataService, localizer);
-                var showStampImage = CommunicationMessageStampIds.IsStampImage(CustomMessage.UniqueMessageId)
-                                     && stamp is not null;
-            }
-            @if (showStampImage && EnableImagePreview)
+@{
+    var imagePath = CommunicationMessageStampIds.GetStampImageWebPath(CustomMessage.UniqueMessageId);
+    var stamp = StampDataService.GetStampById(CustomMessage.UniqueMessageId);
+    var stampName = CommunicationMessageStampDisplay.GetDisplayName(
+        CustomMessage.UniqueMessageId, StampDataService, localizer);
+    var showStampImage = CommunicationMessageStampIds.IsStampImage(CustomMessage.UniqueMessageId)
+                         && stamp is not null;
+}
+
+<div class="official-msg-row">
+    <div class="official-msg-text">
+        <span class="official-sub">@DisplayLabel</span>
+        <input class="official-input" list="@_listId"
+               @bind="CustomMessage.MessageText" @bind:event="oninput"
+               maxlength="@((int)NameLength.MessageMaxLength)"
+               disabled="@(!CanCustomizeTextMessage)" />
+        <datalist id="@_listId">
+            @foreach (var t in Templates)
             {
-                <div class="d-flex justify-center">
-                    <MudImage ObjectPosition="ObjectPosition.Center" Src="@imagePath" Fluid="true" ObjectFit="ObjectFit.Cover" Class="rounded-lg"/>
-                </div>
+                <option value="@t"></option>
             }
-            <div class="d-flex justify-center">
-                <MudText Align="Align.Center">@((MarkupString) stampName)</MudText>
-            </div>
-        </MudItem>
-        <MudItem xs="2" sm="1">
-            <MudIconButton Variant="Variant.Filled" Size="Size.Small" Icon="@Icons.Material.Filled.Edit" aria-label="edit"
-                           OnClick="() => OpenChangeStampsDialog(CustomMessage)"/>
-        </MudItem>
-    }
-</MudGrid>
+        </datalist>
+    </div>
+
+    <div class="official-msg-stamp">
+        @if (showStampImage && EnableImagePreview)
+        {
+            <ImageZoomButton Src="@imagePath" />
+        }
+        <span>@((MarkupString)stampName)</span>
+    </div>
+
+    <div class="official-msg-actions">
+        <button class="btn-base thin" @onclick="() => OpenChangeStampsDialog(CustomMessage)">
+            <i class="fa-solid fa-pen"></i>
+        </button>
+    </div>
+</div>
 
 @code{
     [Parameter]
@@ -71,10 +54,10 @@
 
     [Parameter]
     public string DisplayLabel { get; set; } = string.Empty;
-    
+
     [Parameter]
     public string StampLabel { get; set; } = string.Empty;
-    
+
     [Parameter]
     public string[] Templates { get; set; } = Array.Empty<string>();
 
@@ -83,17 +66,8 @@
 
     private const bool ForDataCollection = false;
 
-    private const bool ResetValueOnEmptyText = false;
-    private const bool CoerceText = false;
-    private const bool CoerceValue = true;
-    
-    private async Task<IEnumerable<string>> Search(string value, CancellationToken token)
-    {
-        if (string.IsNullOrEmpty(value))
-            return Templates;
-        return Templates.Where(x => x.Contains(value, StringComparison.InvariantCultureIgnoreCase));
-    }
-    
+    private readonly string _listId = $"msg-{Guid.NewGuid():N}";
+
     private async Task OpenChangeStampsDialog(CustomMessage customMessage)
     {
         var parameters = new DialogParameters
@@ -123,7 +97,7 @@
 
     private bool CanCustomizeTextMessage =>
         CommunicationMessageStampIds.AllowsCustomText(CustomMessage.UniqueMessageId);
-    
+
     private static readonly DialogOptions DialogOptions = new()
     {
         CloseOnEscapeKey = false,

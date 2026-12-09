@@ -35,119 +35,30 @@
 
 <MudDialog>
     <DialogContent>
-        <MudGrid>
-            <MudItem xs="8">
-                <MudTable Elevation="5" Items="@bgmList" Filter="@Filter" @ref="mudTable"
-                          T="Bgm" Hover="true" FixedHeader="true">
-                    <ColGroup>
-                        <col style="width: 50px;"/>
-                        <col/>
-                        <col/>
-                        <col style="width: 60px;"/>
-                    </ColGroup>
-                    <ToolBarContent>
-                        <MudTextField @bind-Value="searchString" Placeholder="Search" Adornment="Adornment.Start" Immediate="false"
-                                      AdornmentIcon="@Icons.Material.Filled.Search" IconSize="Size.Medium" Class="mt-0">
-                        </MudTextField>
-                    </ToolBarContent>
-                    <HeaderContent>
-                        <MudTh>
-                            <MudTableSortLabel SortBy="@(new Func<Bgm, object>(x => x.Id))">
-                                Id
-                            </MudTableSortLabel>
-                        </MudTh>
-                        <MudTh>
-                            <MudTableSortLabel SortBy="@(SortByBgmName())">
-                                @localizer["bgm_dialog_name"]
-                            </MudTableSortLabel>
-                        </MudTh>
-                        <MudTh>
-                            <MudTableSortLabel SortBy="@(SortBySeries())">
-                                @localizer["bgm_dialog_series"]
-                            </MudTableSortLabel>
-                        </MudTh>
-                        <MudTh/>
-                    </HeaderContent>
-                    <RowTemplate>
-                        @{
-                            #pragma warning disable CS8602
+        <div class="official-dialog-body">
+            <div class="official-bgm-cols">
+                <div class="official-bgm-pick">
+                    <input class="official-input" placeholder="Search" @bind="searchString" @bind:event="oninput" />
+                    <div class="official-pick-list">
+                        @foreach (var bgm in FilteredBgms)
+                        {
+                            <button type="button"
+                                    class="official-pick-row @(IsAdded(bgm.Id) ? "selected" : "")"
+                                    @onclick="() => AddBgmById(bgm.Id)">
+                                <span class="official-pick-id">@bgm.Id</span>
+                                <span class="official-pick-name">@GetBgmDisplayName(bgm, bgm.Id)</span>
+                                <span class="official-pick-clue">@GetBgmSeriesName(bgm)</span>
+                                <span class="official-pick-cat">@(IsAdded(bgm.Id) ? "✓" : "+")</span>
+                            </button>
                         }
-                        @{
-                            var lang = Thread.CurrentThread.CurrentCulture.Name;
-                        }
-                        <MudTd DataLabel="Id">@context.Id</MudTd>
-                        @{
-                            var bgmName = context.Value;
-        
-                            if (lang == "ja")
-                            {
-                                bgmName = context.ValueJP;
-                            }
-        
-                            if (lang == "zh-Hans")
-                            {
-                                bgmName = context.ValueCN;
-                            }
-                            
-                            if (lang == "zh-Hant")
-                            {
-                                bgmName = context.ValueTC;
-                            }
-                            
-                            if (lang == "zh-Hant-TW")
-                            {
-                                bgmName = context.ValueTC2;
-                            }
-                        }
-                        <MudTd DataLabel="@localizer["bgm_dialog_name"]">@bgmName</MudTd>
-                        @{
-                            var series = context.Series;
-        
-                            if (lang == "ja")
-                            {
-                                series = context.SeriesJP;
-                            }
-        
-                            if (lang == "zh-Hans")
-                            {
-                                series = context.SeriesCN;
-                            }
-                            
-                            if (lang == "zh-Hant")
-                            {
-                                series = context.SeriesTC;
-                            }
-                            
-                            if (lang == "zh-Hant-TW")
-                            {
-                                series = context.SeriesTC2;
-                            }
-                        }
-                        <MudTd DataLabel="@localizer["bgm_dialog_series"]">@series</MudTd>
-                        <MudTd Style="text-align:center;">
-                            <MudIconButton Icon="@Icons.Material.Filled.Add" Size="Size.Small"
-                                           Variant="Variant.Filled" Color="Color.Primary"
-                                           Style="border-radius:4px;"
-                                           aria-label="add"
-                                           Disabled="@IsAdded(context.Id)"
-                                           OnClick="@(() => AddBgmById(context.Id))"/>
-                        </MudTd>
-                        @{
-                            #pragma warning restore CS8602
-                        }
-                    </RowTemplate>
-                    <PagerContent>
-                        <MudTablePager PageSizeOptions="@pageSizeOptions"/>
-                    </PagerContent>
-                </MudTable>
-            </MudItem>
+                    </div>
+                </div>
 
-            <MudItem xs="4" Style="position: sticky; top: 8px; align-self: flex-start;">
-                <MudPaper Elevation="5" Class="pa-2">
-                    <MudText Typo="Typo.h6" Class="pa-2">Order</MudText>
+                <div class="official-bgm-order">
+                    <div class="official-sub">Order</div>
                     @if (items.Count == 0)
                     {
-                        <MudText Typo="Typo.body2" Class="pa-2 mud-text-secondary">—</MudText>
+                        <div class="official-sub">—</div>
                     }
                     @for (var i = 0; i < items.Count; i++)
                     {
@@ -158,29 +69,22 @@
                             : _animFromBottom.Contains(item.Id)
                                 ? "bgm-anim-from-bottom"
                                 : string.Empty;
-                        <MudPaper @key="item.Id" Outlined="true"
-                                  Class="@($"bgm-order-item d-flex align-center justify-space-between pa-2 my-1 {animClass}")">
-                            <MudText>@item.ValueJP</MudText>
-                            <div class="d-flex">
-                                <MudIconButton Icon="@Icons.Material.Filled.ArrowUpward" Size="Size.Small" Color="Color.Primary"
-                                               aria-label="move up" Disabled="@(index == 0)"
-                                               OnClick="@(() => MoveUp(item))"/>
-                                <MudIconButton Icon="@Icons.Material.Filled.ArrowDownward" Size="Size.Small" Color="Color.Primary"
-                                               aria-label="move down" Disabled="@(index == items.Count - 1)"
-                                               OnClick="@(() => MoveDown(item))"/>
-                                <MudIconButton Icon="@Icons.Material.Filled.Remove" Size="Size.Small" Color="Color.Error"
-                                               aria-label="remove"
-                                               OnClick="@(() => RemoveItem(item))"/>
-                            </div>
-                        </MudPaper>
+                        <div class="official-order-item bgm-order-item @animClass" @key="item.Id">
+                            <span class="official-order-name">@item.ValueJP</span>
+                            <span class="official-order-actions">
+                                <button class="btn-base thin" disabled="@(index == 0)" @onclick="() => MoveUp(item)">↑</button>
+                                <button class="btn-base thin" disabled="@(index == items.Count - 1)" @onclick="() => MoveDown(item)">↓</button>
+                                <button class="btn-base thin" @onclick="() => RemoveItem(item)">✕</button>
+                            </span>
+                        </div>
                     }
-                </MudPaper>
-            </MudItem>
-        </MudGrid>
+                </div>
+            </div>
+        </div>
     </DialogContent>
     <DialogActions>
-        <MudButton OnClick="Cancel">Cancel</MudButton>
-        <MudButton Color="Color.Primary" OnClick="Submit">Ok</MudButton>
+        <button class="btn-base" @onclick="Cancel">Cancel</button>
+        <button class="btn-base strong" @onclick="Submit">Ok</button>
     </DialogActions>
 </MudDialog>
 
@@ -189,11 +93,7 @@
     [CascadingParameter]
     IMudDialogInstance MudDialog { get; set; } = null!;
 
-    private MudTable<Bgm> mudTable = null!;
-
     private string searchString = string.Empty;
-
-    private readonly int[] pageSizeOptions = { 10, 25, 50, 100 };
 
     [Parameter]
     public uint[] Data { get; set; } = null!;
@@ -202,11 +102,7 @@
 
     private List<DropItem> items = new();
 
-    // Legacy: add by uint ID input
-    // private uint _bgmIdInput;
-
-    // Legacy: test Custom ID
-    // private uint _customBgmId;
+    private IEnumerable<Bgm> FilteredBgms => bgmList.Where(Filter);
 
     protected override async Task OnInitializedAsync()
     {
@@ -215,7 +111,6 @@
         bgmList = CommonDataService.GetBgmSortedById();
 
         items = Data.Select(CreateDropItemFromId).ToList();
-        // Legacy: _bgmIdInput = Data.FirstOrDefault();
     }
 
     private void Submit()
@@ -223,7 +118,7 @@
         var selectedBgm = items.Select(x => x.Id).ToArray();
 
         Data = selectedBgm;
-        
+
         MudDialog.Close(DialogResult.Ok(Data));
     }
 
@@ -239,7 +134,6 @@
         StateHasChanged();
     }
 
-    // Slide animation state: ids of items currently sliding into place.
     private readonly HashSet<uint> _animFromTop = new();
     private readonly HashSet<uint> _animFromBottom = new();
     private const int SwapAnimationMs = 250;
@@ -257,7 +151,6 @@
         return index < 0 || index >= items.Count - 1 ? Task.CompletedTask : AnimateSwapAsync(index, index + 1);
     }
 
-    // Swaps two adjacent items (upper < lower) and plays a slide animation on both.
     private async Task AnimateSwapAsync(int upper, int lower)
     {
         if (_isAnimating)
@@ -271,9 +164,7 @@
 
         _animFromTop.Clear();
         _animFromBottom.Clear();
-        // The item now at 'lower' came from above -> slide in from the top.
         _animFromTop.Add(items[lower].Id);
-        // The item now at 'upper' came from below -> slide in from the bottom.
         _animFromBottom.Add(items[upper].Id);
         StateHasChanged();
 
@@ -284,19 +175,6 @@
         _isAnimating = false;
         StateHasChanged();
     }
-
-    // Legacy: add by uint ID input
-    /*
-    private void AddBgmFromInput()
-    {
-        TryAddToOrder(CreateDropItemFromId(_bgmIdInput));
-    }
-
-    private void AddCustomBgmId()
-    {
-        TryAddToOrder(CreateDropItemFromId(_customBgmId));
-    }
-    */
 
     private void TryAddToOrder(DropItem dropItem)
     {
@@ -357,6 +235,33 @@
         return bgm.ValueJP;
     }
 
+    private string GetBgmSeriesName(Bgm bgm)
+    {
+        var lang = Thread.CurrentThread.CurrentCulture.Name;
+
+        if (lang == "en-US")
+        {
+            return bgm.Series;
+        }
+
+        if (lang == "zh-Hans")
+        {
+            return bgm.SeriesCN;
+        }
+
+        if (lang == "zh-Hant")
+        {
+            return bgm.SeriesTC;
+        }
+
+        if (lang == "zh-Hant-TW")
+        {
+            return bgm.SeriesTC2;
+        }
+
+        return bgm.SeriesJP;
+    }
+
     private bool Filter(Bgm? bgm)
     {
         if (bgm is null)
@@ -372,55 +277,5 @@
     {
         public uint Id { get; init; }
         public string ValueJP { get; init; } = string.Empty;
-    }
-    
-    private Func<Bgm, object> SortByBgmName()
-    {
-        if (Thread.CurrentThread.CurrentCulture.Name == "en-US")
-        {
-            return bgm => bgm.Value;
-        }
-
-        if (Thread.CurrentThread.CurrentCulture.Name == "zh-Hans")
-        {
-            return bgm => bgm.ValueCN;
-        }
-        
-        if (Thread.CurrentThread.CurrentCulture.Name == "zh-Hant")
-        {
-            return bgm => bgm.ValueTC;
-        }
-        
-        if (Thread.CurrentThread.CurrentCulture.Name == "zh-Hant-TW")
-        {
-            return bgm => bgm.ValueTC2;
-        }
-
-        return bgm => bgm.ValueJP;
-    }
-
-    private Func<Bgm, object> SortBySeries()
-    {
-        if (Thread.CurrentThread.CurrentCulture.Name == "en-US")
-        {
-            return bgm => bgm.Series;
-        }
-
-        if (Thread.CurrentThread.CurrentCulture.Name == "zh-Hans")
-        {
-            return bgm => bgm.SeriesCN;
-        }
-        
-        if (Thread.CurrentThread.CurrentCulture.Name == "zh-Hant")
-        {
-            return bgm => bgm.SeriesTC;
-        }
-        
-        if (Thread.CurrentThread.CurrentCulture.Name == "zh-Hant-TW")
-        {
-            return bgm => bgm.SeriesTC2;
-        }
-
-        return bgm => bgm.SeriesJP;
     }
 }

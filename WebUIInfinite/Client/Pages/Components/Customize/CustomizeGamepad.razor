@@ -1,127 +1,181 @@
 @using WebUIInfinite.Client.Services.Name
 @using WebUIInfinite.Client.Services.Selector
 @using WebUIInfinite.Client.Services.Gamepad
+@using WebUIInfinite.Shared.Dto.Common
 @inherits BasicCustomizeComponent
 
 @inject ILogger<CustomizeCard> Logger
 @inject IGamepadDataService GamepadDataService
 @inject INameService NameService
 
-<MudGrid xs="12">
-    <MudItem xs="12">
-        <MudCard Class="my-2" Elevation="5">
-            <MudCardHeader>
-                <CardHeaderContent>
-                    <MudText Typo="Typo.h6">@localizer["gamepadconfig"]</MudText>
-                </CardHeaderContent>
-                <CardHeaderActions>
-                    <MudStack Row>
-                        <MudProgressCircular @bind-Class="@ProgressContext.HideGamepadConfigProgress" Color="Color.Default" Indeterminate="true" />
-                        <MudIconButton Icon="@Icons.Material.Filled.Save" Variant="Variant.Filled" OnClick="@SaveTask"
-                                       Color="Color.Primary" Size="Size.Large" aria-label="save"></MudIconButton>
-                    </MudStack>
-                </CardHeaderActions>
-            </MudCardHeader>
-            <MudCardContent>
-                @* game_pad_style (PreLoadCard.MobileUserGroup tag 12); command_disp_config (CustomizeGroup tag 14). *@
-                <MudGrid>
-                    <MudItem xs="6">
-                        <MudSelect Label="@localizer["gamepad_style"]" @bind-Value="CustomizeCardContext.GamepadConfig.GamePadStyle" T="uint" Variant="Variant.Outlined">
-                            <MudSelectItem Value="@((uint)0)">No Gamepad</MudSelectItem>
-                            <MudSelectItem Value="@((uint)1)">Lite Type</MudSelectItem>
-                            <MudSelectItem Value="@((uint)2)">Normal Type (Default)</MudSelectItem>
-                            <MudSelectItem Value="@((uint)3)">Normal Type (Custom)</MudSelectItem>
-                        </MudSelect>
-                    </MudItem>
-                    <MudItem xs="6">
-                        <MudSelect Label="@localizer["gamepad_command_display"]" @bind-Value="CustomizeCardContext.GamepadConfig.CommandDispConfig" T="uint" Variant="Variant.Outlined">
-                            <MudSelectItem Value="@((uint)0)">None</MudSelectItem>
-                            <MudSelectItem Value="@((uint)1)">Arcade Button</MudSelectItem>
-                            <MudSelectItem Value="@((uint)2)">Operation Name</MudSelectItem>
-                        </MudSelect>
-                    </MudItem>
-                    <MudItem xs="6">
-                        <MudSelect Label="@localizer["gamepadsquare"]" @bind-Value="CustomizeCardContext.GamepadConfig.XKey" T="uint" Variant="Variant.Outlined">
-                            @foreach (var button in GamepadDataService.GetSortedGamepadOptionList())
-                            {
-                                <MudSelectItem Value="button.Id">@NameService.GetLocalizedName(button)</MudSelectItem>
-                            }
-                        </MudSelect>
-                    </MudItem>
-                    <MudItem xs="6">
-                        <MudSelect Label="@localizer["gamepadtriangle"]" @bind-Value="CustomizeCardContext.GamepadConfig.YKey" T="uint" Variant="Variant.Outlined">
-                            @foreach (var button in GamepadDataService.GetSortedGamepadOptionList())
-                            {
-                                <MudSelectItem Value="button.Id">@NameService.GetLocalizedName(button)</MudSelectItem>
-                            }
-                        </MudSelect>
-                    </MudItem>
-                    <MudItem xs="6">
-                        <MudSelect Label="@localizer["gamepadcross"]" @bind-Value="CustomizeCardContext.GamepadConfig.AKey" T="uint" Variant="Variant.Outlined">
-                            @foreach (var button in GamepadDataService.GetSortedGamepadOptionList())
-                            {
-                                <MudSelectItem Value="button.Id">@NameService.GetLocalizedName(button)</MudSelectItem>
-                            }
-                        </MudSelect>
-                    </MudItem>
-                    <MudItem xs="6">
-                        <MudSelect Label="@localizer["gamepadcircle"]" @bind-Value="CustomizeCardContext.GamepadConfig.BKey" T="uint" Variant="Variant.Outlined">
-                            @foreach (var button in GamepadDataService.GetSortedGamepadOptionList())
-                            {
-                                <MudSelectItem Value="button.Id">@NameService.GetLocalizedName(button)</MudSelectItem>
-                            }
-                        </MudSelect>
-                    </MudItem>
-                    <MudItem xs="6">
-                        <MudSelect Label="@localizer["gamepadl1"]" @bind-Value="CustomizeCardContext.GamepadConfig.LbKey" T="uint" Variant="Variant.Outlined">
-                            @foreach (var button in GamepadDataService.GetSortedGamepadOptionList())
-                            {
-                                <MudSelectItem Value="button.Id">@NameService.GetLocalizedName(button)</MudSelectItem>
-                            }
-                        </MudSelect>
-                    </MudItem>
-                    <MudItem xs="6">
-                        <MudSelect Label="@localizer["gamepadr1"]" @bind-Value="CustomizeCardContext.GamepadConfig.RbKey" T="uint" Variant="Variant.Outlined">
-                            @foreach (var button in GamepadDataService.GetSortedGamepadOptionList())
-                            {
-                                <MudSelectItem Value="button.Id">@NameService.GetLocalizedName(button)</MudSelectItem>
-                            }
-                        </MudSelect>
-                    </MudItem>
-                    <MudItem xs="6">
-                        <MudSelect Label="@localizer["gamepadl2"]" @bind-Value="CustomizeCardContext.GamepadConfig.LtKey" T="uint" Variant="Variant.Outlined">
-                            @foreach (var button in GamepadDataService.GetSortedGamepadOptionList())
-                            {
-                                <MudSelectItem Value="button.Id">@NameService.GetLocalizedName(button)</MudSelectItem>
-                            }
-                        </MudSelect>
-                    </MudItem>
-                    <MudItem xs="6">
-                        <MudSelect Label="@localizer["gamepadr2"]" @bind-Value="CustomizeCardContext.GamepadConfig.RtKey" T="uint" Variant="Variant.Outlined">
-                            @foreach (var button in GamepadDataService.GetSortedGamepadOptionList())
-                            {
-                                <MudSelectItem Value="button.Id">@NameService.GetLocalizedName(button)</MudSelectItem>
-                            }
-                        </MudSelect>
-                    </MudItem>
-                    <MudItem xs="6">
-                        <MudSelect Label="@localizer["gamepadl3"]" @bind-Value="CustomizeCardContext.GamepadConfig.LsbKey" T="uint" Variant="Variant.Outlined">
-                            @foreach (var button in GamepadDataService.GetSortedGamepadOptionList())
-                            {
-                                <MudSelectItem Value="button.Id">@NameService.GetLocalizedName(button)</MudSelectItem>
-                            }
-                        </MudSelect>
-                    </MudItem>
-                    <MudItem xs="6">
-                        <MudSelect Label="@localizer["gamepadr3"]" @bind-Value="CustomizeCardContext.GamepadConfig.RsbKey" T="uint" Variant="Variant.Outlined">
-                            @foreach (var button in GamepadDataService.GetSortedGamepadOptionList())
-                            {
-                                <MudSelectItem Value="button.Id">@NameService.GetLocalizedName(button)</MudSelectItem>
-                            }
-                        </MudSelect>
-                    </MudItem>
-                </MudGrid>
-            </MudCardContent>
-        </MudCard>
-    </MudItem>
-</MudGrid>
+<div class="box">
+    <h3><p class="col-stand fw-b">@localizer["gamepadconfig"]</p></h3>
+    <ul>
+        <li class="item pa-m">
+            <div class="select-box w100">
+                <select class="official-input" @bind="CustomizeCardContext.GamepadConfig.GamePadStyle">
+                    <option value="0">@localizer["s_gamepad_unused"]</option>
+                    <option value="1">@localizer["s_gamepad_light"]</option>
+                    <option value="2">@localizer["s_gamepad_normal"]</option>
+                    <option value="3">@localizer["s_gamepad_custom"]</option>
+                </select>
+            </div>
+            <div class="col-danger pa-s my-s fz-ss">
+                <p>@localizer["s_gamepad_hint"]</p>
+            </div>
+        </li>
+
+        <li class="item pa-m">
+            <span class="official-label">@localizer["gamepad_command_display"]</span>
+            <div class="select-box w100">
+                <select class="official-input" @bind="CustomizeCardContext.GamepadConfig.CommandDispConfig">
+                    <option value="0">None</option>
+                    <option value="1">Arcade Button</option>
+                    <option value="2">Operation Name</option>
+                </select>
+            </div>
+        </li>
+
+        <li class="item pa-m">
+            <button class="btn-base" @onclick="SaveTask">@localizer["s_save"]</button>
+        </li>
+    </ul>
+</div>
+
+@if (CustomizeCardContext.GamepadConfig.GamePadStyle == 3)
+{
+    <div class="box">
+        <h3><p class="col-stand fw-b">@localizer["s_keyconfig"]</p></h3>
+        <ul>
+            <li class="item pa-m">
+                <div class="keyconf-layout prompt-area">
+                    <img src="images/common/gamepad-top.png" class="controller-side-img" alt="" />
+                    <img src="images/common/gamepad-front.png" class="controller-front-img" alt="" />
+
+                    <div class="keyconf-mark lt"></div>
+                    <div class="keyconf-mark rt"></div>
+                    <div class="keyconf-mark lb"></div>
+                    <div class="keyconf-mark rb"></div>
+                    <div class="keyconf-mark cy"></div>
+                    <div class="keyconf-mark cx"></div>
+                    <div class="keyconf-mark cb"></div>
+                    <div class="keyconf-mark ca"></div>
+                    <div class="keyconf-mark lsb"></div>
+                    <div class="keyconf-mark rsb"></div>
+
+                    <div class="keyconf-text lt fz-l fw-b">LT</div>
+                    <div class="keyconf-text rt fz-l fw-b">RT</div>
+                    <div class="keyconf-text lb fz-l fw-b">LB</div>
+                    <div class="keyconf-text rb fz-l fw-b">RB</div>
+                    <div class="keyconf-text cy fz-l fw-b">Y</div>
+                    <div class="keyconf-text cx fz-l fw-b">X</div>
+                    <div class="keyconf-text cb fz-l fw-b">B</div>
+                    <div class="keyconf-text ca fz-l fw-b">A</div>
+                    <div class="keyconf-text lsb fz-l fw-b">LSB</div>
+                    <div class="keyconf-text rsb fz-l fw-b">RSB</div>
+
+                    <div class="keyconf lt">
+                        <div class="select-box sp">
+                            <select @bind="CustomizeCardContext.GamepadConfig.LtKey">
+                                @foreach (var button in GamepadDataService.GetSortedGamepadOptionList())
+                                {
+                                    <option value="@button.Id">@NameService.GetLocalizedName(button)</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                    <div class="keyconf rt">
+                        <div class="select-box sp">
+                            <select @bind="CustomizeCardContext.GamepadConfig.RtKey">
+                                @foreach (var button in GamepadDataService.GetSortedGamepadOptionList())
+                                {
+                                    <option value="@button.Id">@NameService.GetLocalizedName(button)</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                    <div class="keyconf lb">
+                        <div class="select-box sp">
+                            <select @bind="CustomizeCardContext.GamepadConfig.LbKey">
+                                @foreach (var button in GamepadDataService.GetSortedGamepadOptionList())
+                                {
+                                    <option value="@button.Id">@NameService.GetLocalizedName(button)</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                    <div class="keyconf rb">
+                        <div class="select-box sp">
+                            <select @bind="CustomizeCardContext.GamepadConfig.RbKey">
+                                @foreach (var button in GamepadDataService.GetSortedGamepadOptionList())
+                                {
+                                    <option value="@button.Id">@NameService.GetLocalizedName(button)</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                    <div class="keyconf cy">
+                        <div class="select-box sp">
+                            <select @bind="CustomizeCardContext.GamepadConfig.YKey">
+                                @foreach (var button in GamepadDataService.GetSortedGamepadOptionList())
+                                {
+                                    <option value="@button.Id">@NameService.GetLocalizedName(button)</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                    <div class="keyconf cx">
+                        <div class="select-box sp">
+                            <select @bind="CustomizeCardContext.GamepadConfig.XKey">
+                                @foreach (var button in GamepadDataService.GetSortedGamepadOptionList())
+                                {
+                                    <option value="@button.Id">@NameService.GetLocalizedName(button)</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                    <div class="keyconf cb">
+                        <div class="select-box sp">
+                            <select @bind="CustomizeCardContext.GamepadConfig.BKey">
+                                @foreach (var button in GamepadDataService.GetSortedGamepadOptionList())
+                                {
+                                    <option value="@button.Id">@NameService.GetLocalizedName(button)</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                    <div class="keyconf ca">
+                        <div class="select-box sp">
+                            <select @bind="CustomizeCardContext.GamepadConfig.AKey">
+                                @foreach (var button in GamepadDataService.GetSortedGamepadOptionList())
+                                {
+                                    <option value="@button.Id">@NameService.GetLocalizedName(button)</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                    <div class="keyconf lsb">
+                        <div class="select-box sp">
+                            <select @bind="CustomizeCardContext.GamepadConfig.LsbKey">
+                                @foreach (var button in GamepadDataService.GetSortedGamepadOptionList())
+                                {
+                                    <option value="@button.Id">@NameService.GetLocalizedName(button)</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                    <div class="keyconf rsb">
+                        <div class="select-box sp">
+                            <select @bind="CustomizeCardContext.GamepadConfig.RsbKey">
+                                @foreach (var button in GamepadDataService.GetSortedGamepadOptionList())
+                                {
+                                    <option value="@button.Id">@NameService.GetLocalizedName(button)</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </li>
+        </ul>
+    </div>
+}

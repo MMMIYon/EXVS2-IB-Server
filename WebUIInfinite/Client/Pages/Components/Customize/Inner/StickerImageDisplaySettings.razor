@@ -9,100 +9,58 @@
 @inject IStickerService StickerService
 @inject IDialogService DialogService
 
-<MudItem xs="12">
-    @if (UsePaperWrapper)
-    {
-        <MudPaper Class="pa-4 my-2" Elevation="2">
-            <MudGrid Class="align-center">
-                <MudItem xs="8" sm="9" Class="my-auto">
-                    <MudText Typo="Typo.subtitle1">@localizer["sticker_pilot_image_disp"]</MudText>
-                </MudItem>
-                <MudItem xs="4" sm="3" Class="my-auto d-flex justify-end">
-                    <MudSwitch @bind-Value="PilotImageDispFlag" Color="Color.Primary"
-                               Label="" LabelPlacement="Placement.Start"/>
-                </MudItem>
+@{
+    var subBackgroundImgPath = $"images/sticker/background/{StickerDto.SubBackgroundId}.webp";
+    var subBackgroundName = GetStickerBackgroundDisplayName(StickerDto.SubBackgroundId);
+}
 
-                @if (ShowCutinImageUse && PilotImageDispFlag)
-                {
-                    <MudItem xs="8" sm="9" Class="my-auto">
-                        <MudText Typo="Typo.subtitle1">@localizer[CutinImageUseLabelKey]</MudText>
-                    </MudItem>
-                    <MudItem xs="4" sm="3" Class="my-auto d-flex justify-end">
-                        <MudSwitch @bind-Value="CutinImageUseFlag" Color="Color.Primary"
-                                   Label="" LabelPlacement="Placement.Start"/>
-                    </MudItem>
-                }
-            </MudGrid>
+<div class="official-subpanel">
+    <div class="official-subpanel-body">
+        <div class="official-row">
+            <span>@localizer["sticker_pilot_image_disp"]</span>
+            <input type="checkbox" class="official-check" @bind="PilotImageDispFlag" />
+        </div>
 
-            @if (ShowCostumePool && StickerDto.PilotImageDispFlag)
+        @if (ShowCutinImageUse && PilotImageDispFlag)
+        {
+            <div class="official-row">
+                <span>@localizer[CutinImageUseLabelKey]</span>
+                <input type="checkbox" class="official-check" @bind="CutinImageUseFlag" />
+            </div>
+        }
+
+        @if (UsePaperWrapper && StickerDto.PilotImageDispFlag)
+        {
+            @if (ShowCostumePool)
             {
-                <MudDivider Class="my-3"/>
-                <MudText Typo="Typo.subtitle1" Class="mb-2">@localizer["sticker_costume_for_pilot"]</MudText>
-                <MudGrid Class="mt-2">
-                    <MudItem xs="12">
-                        <StickerPoolChipGrid
-                            Options="@CostumeOptions"
-                            SelectedIds="@(StickerDto.CostumeIds ?? new List<uint>())"
-                            SelectedIdsChanged="OnCostumeIdsChanged"
-                            ImageSrcFactory="@GetCostumePreviewSrc"
-                            CutinImageSrcFactory="@GetCostumeCutinPreviewSrc"
-                            UseCutin="@StickerDto.CutinImageUseFlag"/>
-                    </MudItem>
-                </MudGrid>
-
-                <MudDivider Class="my-3"/>
-                <MudGrid Justify="Justify.Center" Class="align-center">
-                    <MudItem xs="10" sm="5" Class="my-auto">
-                        <MudField Label="@localizer["sticker_sub_background"]" Variant="Variant.Outlined">
-                            @{
-                                var subBackgroundImgPath = $"images/sticker/background/{StickerDto.SubBackgroundId}.webp";
-                                var subBackgroundName = GetStickerBackgroundDisplayName(StickerDto.SubBackgroundId);
-                            }
-                            @if (StickerDto.SubBackgroundId > 0 && EnableImagePreview)
-                            {
-                                <div class="d-flex justify-center">
-                                    <MudImage ObjectPosition="ObjectPosition.Center" Src="@subBackgroundImgPath" Fluid="true"
-                                              ObjectFit="ObjectFit.Cover" Class="rounded-lg"/>
-                                </div>
-                            }
-                            <div class="d-flex justify-center">
-                                <MudText Align="Align.Center">@((MarkupString)subBackgroundName)</MudText>
-                            </div>
-                        </MudField>
-                    </MudItem>
-                    <MudItem xs="2" sm="1" Class="my-auto">
-                        <MudIconButton Variant="Variant.Filled" Size="Size.Small" Icon="@Icons.Material.Filled.Edit"
-                                       aria-label="edit sub background"
-                                       OnClick="OpenChangeSubBackgroundDialog"/>
-                    </MudItem>
-                </MudGrid>
+                <div class="official-sub">@localizer["sticker_costume_for_pilot"]</div>
+                <StickerPoolChipGrid
+                    Options="@CostumeOptions"
+                    SelectedIds="@(StickerDto.CostumeIds ?? new List<uint>())"
+                    SelectedIdsChanged="OnCostumeIdsChanged"
+                    ImageSrcFactory="@GetCostumePreviewSrc"
+                    CutinImageSrcFactory="@GetCostumeCutinPreviewSrc"
+                    UseCutin="@StickerDto.CutinImageUseFlag" />
             }
-        </MudPaper>
-    }
-    else
-    {
-        <MudGrid Class="align-center">
-            <MudItem xs="6" Class="my-auto mud-typography mud-typography-body1">
-                @localizer["sticker_pilot_image_disp"]
-            </MudItem>
-            <MudItem xs="6" Class="my-auto d-flex justify-end">
-                <MudSwitch @bind-Value="PilotImageDispFlag" Color="Color.Primary"
-                           Label="" LabelPlacement="Placement.Start"/>
-            </MudItem>
 
-            @if (ShowCutinImageUse && PilotImageDispFlag)
-            {
-                <MudItem xs="6" Class="my-auto mud-typography mud-typography-body1">
-                    @localizer[CutinImageUseLabelKey]
-                </MudItem>
-                <MudItem xs="6" Class="my-auto d-flex justify-end">
-                    <MudSwitch @bind-Value="CutinImageUseFlag" Color="Color.Primary"
-                               Label="" LabelPlacement="Placement.Start"/>
-                </MudItem>
-            }
-        </MudGrid>
-    }
-</MudItem>
+            <div class="official-favms">
+                <div class="official-favms-ms">
+                    <span class="official-sub">@localizer["sticker_sub_background"]</span>
+                    @if (EnableImagePreview)
+                    {
+                        <img src="@subBackgroundImgPath" alt="" />
+                    }
+                    <span>@((MarkupString)subBackgroundName)</span>
+                </div>
+                <div class="official-favms-actions">
+                    <button class="btn-base thin" @onclick="OpenChangeSubBackgroundDialog">
+                        <i class="fa-solid fa-pen"></i>
+                    </button>
+                </div>
+            </div>
+        }
+    </div>
+</div>
 
 @code {
     [Parameter]
@@ -184,7 +142,6 @@
 
     private string GetCostumePreviewSrc(uint costumeId) => $"images/pilots/{MobileSuitId}_{costumeId}.webp";
 
-    // Cut-in variant lives under the same resource path, in a "cut_in" sub-folder with the same file name.
     private string GetCostumeCutinPreviewSrc(uint costumeId) => $"images/pilots/cut_in/{MobileSuitId}_{costumeId}.webp";
 
     private string GetStickerBackgroundDisplayName(uint id)

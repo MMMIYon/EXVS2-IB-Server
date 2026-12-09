@@ -1,0 +1,58 @@
+@page "/Go/{Target}"
+@using WebUIInfinite.Shared.Dto.Response
+@inject HttpClient Http
+@inject NavigationManager Nav
+@inject IJSRuntime JS
+
+<PageTitle>ガンダムVS.モバイル</PageTitle>
+
+<div class="box">
+    <h3><p>Loading...</p></h3>
+    <ul><li class="pa-m">...</li></ul>
+</div>
+
+@code {
+    [Parameter]
+    public string Target { get; set; } = string.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var code = await JS.InvokeAsync<string>("accessCode.get");
+
+        BareboneCardProfile? card = null;
+
+        if (!string.IsNullOrEmpty(code))
+        {
+            try
+            {
+                card = await Http.GetFromJsonAsync<BareboneCardProfile>($"ui/card/getBy/{code}");
+            }
+            catch
+            {
+                // ignore, fall through to login redirect
+            }
+        }
+
+        if (card is null || card.CardId == 0)
+        {
+            Nav.NavigateTo("SingularCardLogin");
+            return;
+        }
+
+        var chip = card.ChipId;
+
+        var target = Target switch
+        {
+            "results" => $"Cards/ViewDetail/{chip}",
+            "battle-records" => $"Cards/BattleRecords/{chip}",
+            "basic" => $"Cards/Customize/{chip}/basic",
+            "customize" => $"Cards/Customize/{chip}/customize",
+            "gamepad" => $"Cards/Customize/{chip}/gamepad",
+            "profile" => $"Cards/Profile/{chip}",
+            "menu" => "/",
+            _ => "/",
+        };
+
+        Nav.NavigateTo(target);
+    }
+}

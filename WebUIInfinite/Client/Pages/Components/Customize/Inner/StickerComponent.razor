@@ -9,104 +9,85 @@
 @inject IDialogService DialogService
 @inject IMobileSuitDataService MobileSuitDataService
 
-<MudItem xs="12">
-    <MudGrid>
-        <MudItem xs="10" sm="5" Class="my-auto">
-            <MudField Label="@localizer["sticker_background"]" Variant="Variant.Outlined">
-                @{
-                    var stickerBackgroundImgPath = $"images/sticker/background/{StickerDto.StickerBackgroundId}.webp";
-                    var stickerBackgroundName = GetStickerBackgroundDisplayName(StickerDto.StickerBackgroundId);
-                }
-                @if (StickerDto.StickerBackgroundId > 0 && EnableImagePreview)
+<div class="official-subpanel">
+    <div class="official-subpanel-body">
+        @{
+            var stickerBackgroundImgPath = $"images/sticker/background/{StickerDto.StickerBackgroundId}.webp";
+            var stickerBackgroundName = GetStickerBackgroundDisplayName(StickerDto.StickerBackgroundId);
+        }
+        <div class="official-favms">
+            <div class="official-favms-ms">
+                <span class="official-sub">@localizer["sticker_background"]</span>
+                @if (EnableImagePreview)
                 {
-                    <div class="d-flex justify-center">
-                        <MudImage ObjectPosition="ObjectPosition.Center" Src="@stickerBackgroundImgPath" Fluid="true" ObjectFit="ObjectFit.Cover" Class="rounded-lg"/>
-                    </div>
+                    <ImageZoomButton Src="@stickerBackgroundImgPath" />
                 }
-                <div class="d-flex justify-center">
-                    <MudText Align="Align.Center">@((MarkupString)stickerBackgroundName)</MudText>
-                </div>
-            </MudField>
-        </MudItem>
-        <MudItem xs="2" sm="1" Class="my-auto">
-            <MudIconButton Variant="Variant.Filled" Size="Size.Small" Icon="@Icons.Material.Filled.Edit" aria-label="edit"
-                           OnClick="() => OpenChangeStickerBackgroundDialog(StickerDto)"/>
-        </MudItem>
-        <MudItem xs="10" sm="5" Class="my-auto">
-            <MudField Label="@localizer["sticker_effect"]" Variant="Variant.Outlined">
-                @{
-                    var stickerEffectImgPath = $"images/sticker/effect/{StickerDto.StickerEffectId}.webp";
-                    var stickerEffectName = GetStickerEffectDisplayName(StickerDto.StickerEffectId);
-                }
-                @if (StickerDto.StickerEffectId > 0 && EnableImagePreview)
-                {
-                    <div class="d-flex justify-center">
-                        <MudImage ObjectPosition="ObjectPosition.Center" Src="@stickerEffectImgPath" Fluid="true" ObjectFit="ObjectFit.Cover" Class="rounded-lg"/>
-                    </div>
-                }
-                <div class="d-flex justify-center">
-                    <MudText Align="Align.Center">@((MarkupString)stickerEffectName)</MudText>
-                </div>
-            </MudField>
-        </MudItem>
-        <MudItem xs="2" sm="1" Class="my-auto">
-            <MudIconButton Variant="Variant.Filled" Size="Size.Small" Icon="@Icons.Material.Filled.Edit" aria-label="edit"
-                           OnClick="() => OpenChangeStickerEffectDialog(StickerDto)"/>
-        </MudItem>
-    </MudGrid>
-</MudItem>
-@* ---- Tracker selectors: user picks text_id only; tracker type is resolved server-side from Category ---- *@
-<MudItem xs="12">
-    <MudSelect @bind-Value="StickerDto.Tracker1" Margin="Margin.Normal" T="uint"
-               Label="@localizer["tracker_1"]" Variant="Variant.Outlined">
-        @foreach (var item in GetTrackerTypeList())
-        {
-            <MudSelectItem Value="item.Id">@NameService.GetLocalizedName(item)</MudSelectItem>
-        }
-    </MudSelect>
-</MudItem>
-<MudItem xs="12">
-    <MudSelect @bind-Value="StickerDto.Tracker2" Margin="Margin.Normal" T="uint"
-               Label="@localizer["tracker_2"]" Variant="Variant.Outlined">
-        @foreach (var item in GetTrackerTypeList())
-        {
-            <MudSelectItem Value="item.Id">@NameService.GetLocalizedName(item)</MudSelectItem>
-        }
-    </MudSelect>
-</MudItem>
-<MudItem xs="12">
-    <MudSelect @bind-Value="StickerDto.Tracker3" Margin="Margin.Normal" T="uint"
-               Label="@localizer["tracker_3"]" Variant="Variant.Outlined">
-        @foreach (var item in GetTrackerTypeList())
-        {
-            <MudSelectItem Value="item.Id">@NameService.GetLocalizedName(item)</MudSelectItem>
-        }
-    </MudSelect>
-</MudItem>
+                <span>@((MarkupString)stickerBackgroundName)</span>
+            </div>
+            <div class="official-favms-actions">
+                <button class="btn-base thin" @onclick="() => OpenChangeStickerBackgroundDialog(StickerDto)">
+                    <i class="fa-solid fa-pen"></i>
+                </button>
+            </div>
+        </div>
 
-@* ---- Open-custom tracker inputs (kept for future use: user directly sets type / text_id) ----
-<MudItem xs="12">
-    <MudText Typo="Typo.subtitle2" Class="mt-2">@localizer["tracker_1"]</MudText>
-    <MudGrid>
-        <MudItem xs="12" sm="6">
-            <MudNumericField @bind-Value="StickerDto.Tracker1Type" Min="0" T="uint" Margin="Margin.Normal"
-                             Label="@localizer["tracker_type"]" Variant="Variant.Outlined"/>
-        </MudItem>
-        <MudItem xs="12" sm="6">
-            <MudNumericField @bind-Value="StickerDto.Tracker1" Min="0" T="uint" Margin="Margin.Normal"
-                             Label="@localizer["tracker_text_id"]" Variant="Variant.Outlined"/>
-        </MudItem>
-    </MudGrid>
-</MudItem>
----- *@
+        @{
+            var stickerEffectImgPath = $"images/sticker/effect/{StickerDto.StickerEffectId}.webp";
+            var stickerEffectName = GetStickerEffectDisplayName(StickerDto.StickerEffectId);
+        }
+        <div class="official-favms">
+            <div class="official-favms-ms">
+                <span class="official-sub">@localizer["sticker_effect"]</span>
+                @if (EnableImagePreview)
+                {
+                    <ImageZoomButton Src="@stickerEffectImgPath" />
+                }
+                <span>@((MarkupString)stickerEffectName)</span>
+            </div>
+            <div class="official-favms-actions">
+                <button class="btn-base thin" @onclick="() => OpenChangeStickerEffectDialog(StickerDto)">
+                    <i class="fa-solid fa-pen"></i>
+                </button>
+            </div>
+        </div>
+
+        <div class="official-row">
+            <span class="official-label">@localizer["tracker_1"]</span>
+            <select class="official-input" @bind="StickerDto.Tracker1">
+                @foreach (var item in GetTrackerTypeList())
+                {
+                    <option value="@item.Id">@NameService.GetLocalizedName(item)</option>
+                }
+            </select>
+        </div>
+        <div class="official-row">
+            <span class="official-label">@localizer["tracker_2"]</span>
+            <select class="official-input" @bind="StickerDto.Tracker2">
+                @foreach (var item in GetTrackerTypeList())
+                {
+                    <option value="@item.Id">@NameService.GetLocalizedName(item)</option>
+                }
+            </select>
+        </div>
+        <div class="official-row">
+            <span class="official-label">@localizer["tracker_3"]</span>
+            <select class="official-input" @bind="StickerDto.Tracker3">
+                @foreach (var item in GetTrackerTypeList())
+                {
+                    <option value="@item.Id">@NameService.GetLocalizedName(item)</option>
+                }
+            </select>
+        </div>
+    </div>
+</div>
 
 @code{
     [Parameter]
     public bool EnableImagePreview { get; set; } = false;
 
     [Parameter]
-    public StickerDto StickerDto { get; set; } = new ();
-    
+    public StickerDto StickerDto { get; set; } = new();
+
     [Parameter]
     public string Scope { get; set; } = "DefaultSticker";
 
@@ -132,17 +113,16 @@
 
     private IReadOnlyList<TrackerType> GetTrackerTypeList()
     {
-        // Default sticker is not tied to a specific MS, so hide MS-category trackers there.
         if (Scope == "DefaultSticker")
         {
             return StickerService.GetTrackerTypesSortedById()
-                .Where(tracker => tracker.Category != "MS")
+                .Where(tracker => tracker.Type is not (2 or 3))
                 .ToList();
         }
 
         return StickerService.GetTrackerTypesSortedById();
     }
-    
+
     private async Task OpenChangeStickerBackgroundDialog(StickerDto stickerDto)
     {
         var parameters = new DialogParameters
@@ -162,7 +142,7 @@
             StateHasChanged();
         }
     }
-    
+
     private async Task OpenChangeStickerEffectDialog(StickerDto stickerDto)
     {
         var parameters = new DialogParameters
@@ -182,7 +162,7 @@
             StateHasChanged();
         }
     }
-    
+
     private static readonly DialogOptions DialogOptions = new()
     {
         CloseOnEscapeKey = false,

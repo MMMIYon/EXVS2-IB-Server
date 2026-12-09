@@ -1,3 +1,4 @@
+
 namespace ServerInfinite.Models.Config;
 
 /// <summary>

@@ -5,16 +5,16 @@
 @inject INameService NameService
 @inject IMobileSuitDataService MobileSuitDataService
 
-<MudItem xs="12">
-    <MudPaper Class="pa-4 my-2" Elevation="2">
-        <MudText Typo="Typo.subtitle1" Class="mb-2">@localizer["sticker_pose_pool"]</MudText>
+<div class="official-subpanel">
+    <div class="official-subpanel-title">@localizer["sticker_pose_pool"]</div>
+    <div class="official-subpanel-body">
         <StickerPoolChipGrid
             Options="@PoseOptions"
             SelectedIds="@(StickerDto.PoseIds ?? new List<uint>())"
             SelectedIdsChanged="OnPoseIdsChanged"
-            ImageSrcFactory="@GetPosePreviewSrc"/>
-    </MudPaper>
-</MudItem>
+            ImageSrcFactory="@GetPosePreviewSrc" />
+    </div>
+</div>
 
 @code {
     [Parameter]

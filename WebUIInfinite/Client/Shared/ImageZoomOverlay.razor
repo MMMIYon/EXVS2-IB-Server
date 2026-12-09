@@ -1,0 +1,27 @@
+@using WebUIInfinite.Client.Services
+@inject ImageZoomService ImageZoomService
+@implements IDisposable
+
+@if (!string.IsNullOrEmpty(ImageZoomService.CurrentSrc))
+{
+    <div class="official-zoom-overlay" @onclick="ImageZoomService.Close">
+        <img class="official-zoom-img" src="@ImageZoomService.CurrentSrc" alt="" />
+    </div>
+}
+
+@code {
+    protected override void OnInitialized()
+    {
+        ImageZoomService.OnChange += HandleChange;
+    }
+
+    private void HandleChange()
+    {
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose()
+    {
+        ImageZoomService.OnChange -= HandleChange;
+    }
+}

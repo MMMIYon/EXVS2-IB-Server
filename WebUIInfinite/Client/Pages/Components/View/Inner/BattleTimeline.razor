@@ -1,80 +1,61 @@
-@using Blazorise.Icons.FontAwesome
 @using WebUIInfinite.Shared.Dto.History
-<MudGrid>
-    <MudItem xs="12">
-        @{
-            var identificationMap = new Dictionary<string, string>();
-            identificationMap.Add(BattleHistorySummary.SelfPlayer.PlayerName, _selfQualifier);
 
-            if (BattleHistorySummary.Teammate is not null)
-            {
-                identificationMap.Add(BattleHistorySummary.Teammate.PlayerName, _teammateQualifier);
-            }
+@{
+    var identificationMap = new Dictionary<string, string>();
 
-            BattleHistorySummary.Opponents.ForEach(x => { identificationMap.Add(x.PlayerName, _opponentQualifier); });
+    if (BattleHistorySummary.SelfPlayer is not null)
+    {
+        identificationMap[BattleHistorySummary.SelfPlayer.PlayerName] = _selfQualifier;
+    }
+
+    if (BattleHistorySummary.Teammate is not null)
+    {
+        identificationMap[BattleHistorySummary.Teammate.PlayerName] = _teammateQualifier;
+    }
+
+    if (BattleHistorySummary.Opponents is not null)
+    {
+        foreach (var opponent in BattleHistorySummary.Opponents)
+        {
+            identificationMap[opponent.PlayerName] = _opponentQualifier;
         }
+    }
+}
 
-        <MudTimeline>
-            @foreach (var actionItem in BattleHistorySummary.ActionItems)
-            {
-                var color = Color.Info;
-                var severity = Severity.Info;
-                var qualifier = identificationMap.GetValueOrDefault(actionItem.PlayerName);
+<div class="official-timeline">
+    <div class="official-timeline-summary">
+        @foreach (var group in BattleHistorySummary.ActionItems.GroupBy(x => x.ActionType).OrderBy(x => x.Key))
+        {
+            <span class="official-timeline-stat">[@group.Key] × @group.Count()</span>
+        }
+    </div>
 
-                if (qualifier == _teammateQualifier)
-                {
-                    color = Color.Success;
-                    severity = Severity.Success;
-                }
-                else if (qualifier == _opponentQualifier)
-                {
-                    color = Color.Error;
-                    severity = Severity.Error;
-                }
+    @foreach (var actionItem in BattleHistorySummary.ActionItems)
+    {
+        var qualifier = identificationMap.GetValueOrDefault(actionItem.PlayerName);
 
-                var time = (double)actionItem.FrameTime / 60;
-                var timeString = String.Format("{0:0.00}", time);
+        var cls = qualifier == _teammateQualifier
+            ? "teammate"
+            : qualifier == _opponentQualifier
+                ? "opponent"
+                : "self";
 
-                <MudTimelineItem Color="@color" Variant="Variant.Filled">
-                    <ItemOpposite>
-                        <MudText Color="@color">@timeString</MudText >
-                    </ItemOpposite>
-                    <ItemContent>
-                        @{
-                            var messageIcon = FontAwesomeIcons.Explosion;
-                            var message = localizer["battle_history_action_log_" + actionItem.ActionType];
+        var time = (double)actionItem.FrameTime / 60;
+        var timeString = String.Format("{0:0.00}", time);
+        var message = localizer["battle_history_action_log_" + actionItem.ActionType];
 
-                            if (actionItem.ActionType == 2)
-                            {
-                                messageIcon = FontAwesomeIcons.BatteryFull;
-                            }
-
-                            if (actionItem.ActionType == 3)
-                            {
-                                messageIcon = FontAwesomeIcons.PersonBurst;
-                            }
-
-                            if (actionItem.ActionType == 4)
-                            {
-                                messageIcon = FontAwesomeIcons.BatteryEmpty;
-                            }
-                        }
-                        <MudAlert Severity="@severity" NoIcon="true" Class="mb-2 mt-3">
-                            @actionItem.PlayerName
-                            <br/>
-                            <Icon Name="@messageIcon"/> @message
-                        </MudAlert>
-                    </ItemContent>
-                </MudTimelineItem>
-            }
-        </MudTimeline>
-    </MudItem>
-</MudGrid>
+        <div class="official-timeline-item @cls">
+            <span class="official-timeline-time" title="frame @actionItem.FrameTime">@timeString</span>
+            <span class="official-timeline-name">@actionItem.PlayerName</span>
+            <span class="official-timeline-msg">[@actionItem.ActionType] @message</span>
+        </div>
+    }
+</div>
 
 @code {
-    [Parameter] 
+    [Parameter]
     public required BattleHistorySummary BattleHistorySummary { get; set; }
-    
+
     private readonly string _selfQualifier = "Self";
     private readonly string _teammateQualifier = "Teammate";
     private readonly string _opponentQualifier = "Opponent";

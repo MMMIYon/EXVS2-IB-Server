@@ -1,0 +1,34 @@
+@page "/Cards/Profile/{ChipId}"
+
+@inject IJSRuntime JSRuntime
+
+<PageTitle>アカウント情報</PageTitle>
+
+<h2><p class="header-title"><span class="category-icon2 profile"></span>@localizer["s_account"]</p></h2>
+
+<div class="box">
+    <h3><p class="col-stand fw-b">@localizer["s_player_id"]</p></h3>
+    <ul>
+        <li class="item pa-m">
+            <p class="player-id pb-ss fz-xs text-outline fw-b">@ChipId</p>
+        </li>
+        <li class="item pa-m">
+            <button class="btn-base" @onclick="CopyChipId">@localizer["s_copy_id"]</button>
+        </li>
+        <li class="item">
+            <a href="/" class="right-arrow">
+                <p class="fz-l fw-b col-stand pa-s">@localizer["s_back"]</p>
+            </a>
+        </li>
+    </ul>
+</div>
+
+@code {
+    [Parameter]
+    public string ChipId { get; set; } = string.Empty;
+
+    private async Task CopyChipId()
+    {
+        await JSRuntime.InvokeVoidAsync("navigator.clipboard.writeText", ChipId);
+    }
+}

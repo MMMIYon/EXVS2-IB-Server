@@ -1,0 +1,87 @@
+@* 纯 CSS 环形图：不依赖客户端图表库，样式与官方圆环图保持一致。 *@
+<div class="official-donut" style="@RingStyle">
+    <span class="official-donut-hole"></span>
+    @if (!string.IsNullOrEmpty(CenterText))
+    {
+        <span class="official-donut-center">@CenterText</span>
+    }
+    else if (Values.Sum() <= 0)
+    {
+        <span class="official-donut-center official-donut-empty">—</span>
+    }
+</div>
+
+@code {
+    private static readonly string[] DefaultPalette =
+    [
+        "#00c8e6", "#35c07a", "#f5a623", "#ff5b5b", "#9b7bff"
+    ];
+
+    [Parameter]
+    public IReadOnlyList<double> Values { get; set; } = Array.Empty<double>();
+
+    [Parameter]
+    public IReadOnlyList<string>? Colors { get; set; }
+
+    /// <summary>圆环中心的文字，留空则不显示。</summary>
+    [Parameter]
+    public string? CenterText { get; set; }
+
+    [Parameter]
+    public double Size { get; set; } = 132;
+
+    private string RingStyle
+    {
+        get
+        {
+            var style = new System.Text.StringBuilder();
+            style.Append("width:").Append(Size.ToString("0.#")).Append("px;");
+            style.Append("height:").Append(Size.ToString("0.#")).Append("px;");
+            style.Append("background:").Append(Gradient()).Append(';');
+            return style.ToString();
+        }
+    }
+
+    private string Gradient()
+    {
+        var total = Values.Sum();
+
+        if (total <= 0)
+        {
+            return "conic-gradient(rgba(0, 200, 230, 0.12) 0% 100%)";
+        }
+
+        var stops = new List<string>(Values.Count);
+        var accumulated = 0d;
+
+        for (var i = 0; i < Values.Count; i++)
+        {
+            var value = Values[i];
+            if (value <= 0)
+            {
+                continue;
+            }
+
+            var from = accumulated / total * 100d;
+            accumulated += value;
+            var to = accumulated / total * 100d;
+            var color = ResolveColor(i);
+
+            stops.Add($"{color} {from.ToString("0.##")}% {to.ToString("0.##")}%");
+        }
+
+        return stops.Count == 0
+            ? "conic-gradient(rgba(0, 200, 230, 0.12) 0% 100%)"
+            : $"conic-gradient({string.Join(", ", stops)})";
+    }
+
+    private string ResolveColor(int index)
+    {
+        if (Colors is not null && index < Colors.Count && !string.IsNullOrWhiteSpace(Colors[index]))
+        {
+            return Colors[index];
+        }
+
+        return DefaultPalette[index % DefaultPalette.Length];
+    }
+}

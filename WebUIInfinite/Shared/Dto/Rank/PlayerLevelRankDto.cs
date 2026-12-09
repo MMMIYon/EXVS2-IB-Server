@@ -6,6 +6,7 @@ public class PlayerLevelRankDto
     public string UserName { get; set; } = string.Empty;
     public uint PrestigeId { get; set; } = 0;
     public uint PlayerLevelId { get; set; } = 0;
+    public uint BadgeId { get; set; } = 0;
     public uint PlayerExp { get; set; } = 0;
     public uint TotalWin { get; set; } = 0;
     public uint TotalLose { get; set; } = 0;

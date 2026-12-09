@@ -1,0 +1,7095 @@
+@charset "UTF-8";
+@import url('https://fonts.googleapis.com/css?family=M+PLUS+1p:400,700');
+
+/*==========================================*/
+/* 基本レイアウト                           */
+/*==========================================*/
+html {
+    height: 100%;
+    -webkit-text-size-adjust: 100%; }
+
+body {
+    height: 100%;
+    color: #fff;
+    background: #000; }
+
+body, input, button, textarea, select {
+    font-size: 4vw;
+    font-family: 'M PLUS 1p', sans-serif;
+    font-weight: 400;
+    line-height: 1.4; }
+
+a {
+    color: #fff;
+    /* slick outline bug */
+    outline: none;
+    text-decoration: none; }
+
+img {
+    vertical-align:bottom; }
+
+*:focus { /* 青い枠 */
+    outline: none; }
+
+.header {
+    display: none; }
+
+body > .wrap {
+    height: auto; }
+
+.wrap {
+    position: relative;
+    width: 100%;
+    min-height: 100%;
+    box-shadow: inset 0px 0px 4px 0px rgba(0, 200, 230, .8), 0px 0px 1px 1px #fff;
+    /* background-image: repeating-linear-gradient(0deg, rgba(0, 255, 255, 0.2) 0px, rgba(0, 255, 255, 0.2) 1px, transparent 1px, transparent 2px); */
+    background-image: url(../images/common/bg_pattan.png);
+    background-size: auto;
+ }
+.top .wrap::before {
+    transform: scaleY(-1); }
+
+.content {
+    position: relative;
+    width: 100%;
+    min-height: 100%;
+    overflow: hidden; }
+
+.content.top,
+.content.mypage {
+    padding-bottom: 0 }
+
+/* 三角枠ウィンドウ下部のマージン */
+.content:not(.mypage):not(.top) {
+    padding-bottom: 5vw; }
+
+.footer {
+    position: absolute;
+    bottom: -40vw;
+    width: 100%;
+    height: 40vw;
+    text-align: center;
+    color: #fff;
+    background: linear-gradient(90deg, #333333 0%, #222222 50%, #333333 100%); }
+
+/* フッター上の三角枠 */
+.wrap::before,
+.footer::before {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 0;
+    padding-bottom: 11.19%;
+    background: url(../images/common/footer_upper.png) no-repeat;
+    background-size: 100% 100%;
+    content: "";
+    pointer-events: none; }
+
+.footer::before {
+    margin-top: -11.19%; }
+
+.content > p {
+    text-shadow: 0 1px 1px rgba(0,0,0,.5); }
+
+/*==========================================*/
+/* グローバルメニュー                       */
+/*==========================================*/
+.sidebar-area,
+.sidebar {
+    display: none; }
+
+.underbar {
+    position: fixed;
+    left: 0;
+    /* bottom: -20vw; */
+    bottom: 0;
+    display: block;
+    width: 100%;
+    height: 0;
+    padding-bottom: 20vw;
+    text-align: center;
+    background: linear-gradient(90deg, #333333 0%, #222222 50%, #333333 100%);
+    z-index: 50; }
+
+/* POPUP表示時スクロールバー処理が入りガタつく対応 */
+.mfp-bg ~ .underbar {
+    padding-right: 17px; }
+
+.underbar::before {
+    position: absolute;
+    top: -1vw;
+    left: 0;
+    width: 100%;
+    height: 0;
+    padding-bottom: 2.08%;
+    background: url(../images/common/ui_parts.png);
+    background-position: 0.78125% 82.46445497630332%;
+    background-size: 116.66666666666667% 1418.75%;
+    content: ""; }
+/*
+.slide-up {
+    animation-name: slideUp;
+    animation-timing-function: ease-in;
+    animation-iteration-count: 1;
+    animation-delay: 0s;
+    transform-origin: 50% 50% 0;
+    animation-duration: 0s;
+    bottom: 0; }
+
+@keyframes slideUp {
+    0% {
+        bottom: -20vw; }
+    100% {
+        bottom: 0; } }
+
+.slide-down {
+    animation-name: slideDown;
+    animation-timing-function: ease-in;
+    animation-iteration-count: 1;
+    animation-delay: 0s;
+    transform-origin: 50% 50% 0;
+    animation-duration: .1s;
+    bottom: -20vw; }
+
+@keyframes slideDown {
+    0% {
+        bottom: 0; }
+    100% {
+        bottom: -20vw; } }
+*/
+.underbar ul {
+    position: relative; }
+
+.underbar li {
+    position: absolute;
+    /* 138.24*/
+    width: 18%;
+    height: 0;
+    padding-bottom: 16%;
+    margin: 2% 1%;
+    background: rgba(34, 34, 34, 0.2);
+    border-radius: .8vw;
+    box-shadow: 2px 2px 1px 0px rgba(255, 255, 255, 0.5) inset, -2px -2px 1px 0px rgba(0, 0, 0, 0.5) inset;
+    font-size: 2.6vw; }
+
+.underbar .gmenu1 {
+    left: 0; }
+
+.underbar .gmenu2 {
+    left: 20%; }
+
+.underbar .gmenu3 {
+    left: 40%;
+    letter-spacing: -1.5px; }
+
+.underbar .gmenu4 {
+    left: 60%; }
+
+.underbar .gmenu5,.underbar .gmenu5-position {
+    left: 80%; }
+
+/* サイト下のグローバルメニューアイコン */
+.category-icon {
+/*
+    background: url(../images/common/g_menu.png);
+    background-size: calc(320 / 64 * 100%) calc(64 / 64 * 100%);*/ /* 320x64 */
+    display: inline-block;
+    width: 5.4vw;
+    height: 0;
+    padding-bottom: 5.4vw;
+    background: url(../images/common/g_menu.png);
+    background-size: calc(320 / 64 * 100%) calc(64 / 64 * 100%);
+    vertical-align: bottom; }
+
+.underbar .gmenu5::before,
+.underbar .gmenu4::before,
+.underbar .gmenu3::before,
+.underbar .gmenu2::before,
+.underbar .gmenu1::before {
+/*
+    background: url(../images/common/g_menu.png);
+    background-size: calc(320 / 64 * 100%) calc(64 / 64 * 100%);
+*/
+    position: absolute;
+    top: 40%;
+    left: 50%;
+    width: 50%;
+    height: 0;
+    padding-bottom: 50%;
+    background: url(../images/common/g_menu.png);
+    background-size: calc(320 / 64 * 100%) calc(64 / 64 * 100%);
+    content: "";
+    transform: translate(-50%, -50%);
+    pointer-events: none; }
+
+.category-icon.home,
+.underbar .gmenu1::before {
+    background-position: 0 0; }
+
+.category-icon.custom,
+.underbar .gmenu2::before {
+    background-position: 25% 0; }
+
+.category-icon.setting,
+.underbar .gmenu3::before {
+    background-position: 50% 0; }
+
+.category-icon.result,
+.underbar .gmenu4::before {
+    background-position: 75% 0; }
+
+.category-icon.hamburger,
+.underbar .gmenu5::before {
+    background-position: 100% 0; }
+
+/* メニューからのポップアップメニューアイコン */
+.category-icon2 {
+    display: inline-block;
+    width: 5.4vw;
+    height: 0;
+    padding-bottom: 5.4vw;
+    background: url(../images/common/p_menu_6.png);
+    background-size: calc(448 / 64 * 100%) calc(448 / 64 * 100%);
+    vertical-align: bottom; }
+
+/* ランキング */
+.category-icon2.ranking {
+    background-position: 0 0; }
+/* ショップ */
+.category-icon2.shop {
+    background-position: 16.66% 0; }
+/* プレイヤープロフィール */
+.category-icon2.profile {
+    background-position: 33.33% 0; }
+/* 交換所*/
+.category-icon2.token_shop {
+    background-position: 50% 0; }
+/* トライアドバトル
+.category-icon2.triad {
+    background-position: 50% 0; } */
+/* タッグメニュー
+.category-icon2.tagmenu {
+    background-position: 66.66% 0; } */
+/* ブーストチケット */
+.category-icon2.ticket {
+    background-position: 83.33% 0; }
+/* 特別階級昇格試験
+.category-icon2.classup {
+    background-position: 100% 0; } */
+/* チャレンジミッション */
+.category-icon2.mission {
+    background-position: 0% 16.66%; }
+/* ガシャ*/
+.category-icon2.gasha {
+    background-position: 16.66% 16.66%; }
+/* アワード */
+.category-icon2.awards {
+    background-position: 33.33% 16.66%; }
+/* プライベートマッチ */
+.category-icon2.pmatch {
+    background-position: 50% 16.66%; }
+/* ヘルプ */
+.category-icon2.help {
+    background-position: 66.66% 16.66%; }
+/* 店舗情報 */
+.category-icon2.shop-info {
+    background-position: 83.33% 16.66%; }
+/* Gスクラッチ
+.category-icon2.g-scratch {
+    background-position: 100% 16.66%; } */
+/* ご意見・ご感想 */
+.category-icon2.comment {
+    background-position: 0% 33.33%; }
+/* 推奨環境 */
+.category-icon2.recommend {
+    background-position: 16.66% 33.33%; }
+/* チュートリアル */
+.category-icon2.tutorial {
+    background-position: 33.33% 33.33%; }
+/* 購入履歴 */
+.category-icon2.buy-history {
+    background-position: 50% 33.33%; }
+/* お知らせ */
+.category-icon2.info {
+    background-position: 66.66% 33.33%; }
+/* キャンペーン */
+.category-icon2.campaign {
+    background-position: 83.33% 33.33%; }
+/* 通知 */
+.category-icon2.alert {
+    background-position: 100% 33.33%; }
+/* BNID */
+.category-icon2.bnid {
+    background-position: 0% 50.00%; }
+/* タッグアワード
+.category-icon2.tagaward {
+    background-position: 16.66% 50.00%; } */
+/* 有料コース登録 */
+.category-icon2.regist-paid {
+    background-position: 33.33% 50.00%; }
+/* フレンド/グループ */
+.category-icon2.friend {
+    background-position: 50% 50.00%; }
+/* リザルトキャプチャー */
+.category-icon2.result-cap {
+    background-position: 66.66% 50.00%; }
+/* リプレイお預かり */
+.category-icon2.replay {
+    background-position: 83.33% 50.00%; }
+/* ランクマッチパス
+.category-icon2.rank-match-pass {
+    background-position: 100% 50.00%; } */
+/* 入門指南書
+.category-icon2.beginner {
+    background-position: 0% 66.66%; } */
+/* エクバフェス */
+.category-icon2.xb-fes {
+    background-position: 16.66% 66.66%; }
+/* スペシャルショップ
+.category-icon2.sp-shop {
+    background-position: 33.33% 66.66%; } */
+/* 交流会 */
+.category-icon2.xb-mtg {
+    background-position: 50.00% 66.66%; }
+/* オンライン大会 */
+.category-icon2.onltk {
+    background-position: 66.66% 66.66%; }
+/* 利用継続特典
+.category-icon2.cont-use {
+    background-position: 83.33% 66.66%; } */
+/* IBトパス */
+.category-icon2.ib-pass {
+    background-position: 100% 66.66%; }
+/* クラスマッチミッション
+.category-icon2.class-mm {
+    background-position: 0% 83.33%; } */
+/* Aceクラスミッション (Ace(Over)ランキングトライアル)
+.category-icon2.a-class-m {
+    background-position: 16.66% 83.33%; } */
+/* プレイヤーレベル */
+.category-icon2.p-lv {
+    background-position: 33.33% 83.33%; }
+/* 戦績*/
+.category-icon2.result {
+    background-position: 50% 83.33%; }
+/* プレイヤー設定*/
+.category-icon2.setting {
+    background-position: 66.66% 83.33% ; }
+/* カスタマイズ*/
+.category-icon2.custom {
+    background-position: 83.33% 83.33%; }
+/* パックショップ*/
+.category-icon2.p-shop {
+    background-position: 100% 83.33%; }
+/* アイテムコード*/
+.category-icon2.item-code {
+    background-position: 0% 100.00%; }
+/* ルートバトル*/
+.category-icon2.rootbattle {
+    background-position: 16.66% 100.00%; }
+/* カスタムマッチ*/
+.category-icon2.cmatch {
+    background-position: 33.33% 100.00%; }
+/* シーズンミッション*/
+.category-icon2.season-mission {
+    background-position: 50.00% 100.00%; }
+/* 参戦機体*/
+.category-icon2.ms-type {
+    background-position: 66.66% 100.00%; }
+/* トップページ*/
+.category-icon2.to-top {
+    background-position: 100.00% 100.00%; }
+
+
+
+.underbar .disabled {
+    pointer-events: none;
+    background: black;
+    opacity: .2; }
+
+.underbar li a {
+    display: block;
+    width: 100%;
+    height: 0;
+    padding-bottom: 100%;
+    color: #fff; }
+
+.underbar li a p {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    width: 100%;
+    font-weight: 700;
+    transform: translate(-50%, -50%); }
+
+/*==========================================*/
+/* ポップアップメニュー */
+/*==========================================*/
+.popup-menu {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    padding: 1.6vw; }
+
+.popup-menu li a {
+    position: relative;
+    display: block;
+    width: 18.5vw;
+    height: 17vw;
+    margin: 1.6vw 0.8vw;
+    background: rgba(32, 32, 32, 1);
+    border-radius: .8vw;
+    box-shadow: 2px 2px 1px 0px rgba(255, 255, 255, 0.5) inset, -2px -2px 1px 0px rgba(0, 0, 0, 0.5) inset;
+    font-size: 2.4vw; }
+
+/* Tips アイコン 未読 (黄色枠＋点滅) */
+.popup-menu li .unread, .sidebar-area li.unread{
+    border: 2px solid rgba(255, 255, 0, 0.6);
+    box-shadow: 0 0 6px rgb(255 255 0 / 60%) inset; }
+
+.underbar li.unread {
+    box-shadow: 0 0 0 2px rgb(255, 255, 0, 0.6) inset, 0 0 8px rgb(255 255 0 / 60%) inset; }
+
+.popup-menu li p {
+    position: absolute;
+    top: 11.5vw;
+    left: 50%;
+    width: 100%;
+    text-align: center;
+    font-weight: 700;
+    line-height: 1.1;
+    transform: translateX(-50%); }
+
+.popup-menu li .category-icon2 {
+    position: absolute;
+    top: 38%;
+    left: 50%;
+    width: 10vw;
+    height: 10vw;
+    transform: translate(-50%, -50%); }
+
+.popup-menu li img {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 100%;
+    transform: translate(-50%, -50%); }
+
+.invisible {
+    visibility: hidden; }
+
+/*==========================================*/
+/* 画像読み込み終えたら表示 */
+/*==========================================*/
+
+/* JavaScriptが有効な場合、対象を隠す */
+html.enable-javascript .slider-wrap {
+  visibility: hidden; }
+/* 画像すべてを読み終えたら、対象を表示する */
+html.enable-javascript.window-load .slider-wrap {
+  visibility: visible; }
+
+
+/*==========================================*/
+/* 背景グラデアニメ・著作権・サポートボタン */
+/*==========================================*/
+.gradation-ani {
+    background: linear-gradient(0deg, rgba(0, 203, 254, 1) 40%, rgba(0, 0, 0, 1) 75%) fixed;
+    position: absolute;
+    width: 100%;
+    min-height: 100%;
+    background-size: 100% 200%;
+/*    background-size: 200% 200%;*/
+/*    animation: bg-gradient 10s ease infinite;*/
+    z-index: -1; }
+/*
+@keyframes bg-gradient {
+    0% {
+        background-position: 50% 0; }
+    50% {
+        background-position: 0% 100%; }
+    100% {
+        background-position: 50% 0; } }
+*/
+/* ieはアニメさせない */
+_:-ms-lang(x), .gradation-ani {
+    animation: none; }
+
+.copyright {
+    padding-top: 1vw;
+    font-size: 3vw; }
+
+.support {
+    position: relative;
+    width: 100%;
+    padding: 2vw 3vw 8vw; }
+
+.support a {
+    display: block;
+    width: 42vw;
+    /*  min-width: 146px;*/
+    padding: 3vw 1vw;
+    text-align: center;
+    color: #fff;
+    background: #2B2B2B;
+    box-shadow: 1px 1px 1px 0px rgba(255, 255, 255, 0.2) inset, -1px -1px 1px 0px rgba(0, 0, 0, 0.2) inset, 0 2px 0 0 rgba(0, 0, 0, 0.5);
+    border-radius: 1vw; }
+
+.support a:nth-child(odd) {
+    margin: 0 0 3vw .5vw; }
+
+.support a:nth-child(even) {
+    margin: 0 .5vw 3vw 0; }
+
+/*==========================================*/
+/* ページＴＯＰ・ページＢＡＣＫ             */
+/*==========================================*/
+.page-back,
+.page-top {
+    position: absolute;
+    width: 12vw;
+    height: 12vw;
+    cursor: pointer;
+    z-index: 30;}
+
+.page-top {
+    bottom: 4vw;
+    right: 1vw;
+    background: url(../images/common/menu.png) no-repeat;
+    background-size: 100% 100%; }
+
+.page-back {
+    top: 1vw;
+    left: 1vw;
+    background: url(../images/common/pageback.png) no-repeat;
+    background-size: 100% 100%; }
+
+.page-back.scroll,
+.page-top.scroll {
+    position: fixed;
+    cursor: pointer;
+    opacity: 1;
+    z-index: 101 }
+
+/*==========================================*/
+/* 見出し                                   */
+/*==========================================*/
+/* ページ最上部の三角枠 */
+h2 {
+/*
+    background: url(../images/common/page_top_h2.png) 0 0 / 100% 100%;
+    padding-bottom: 9.2%;
+*/
+    position: relative;
+    width: 100%;
+    /* 768x88 */
+    height: 0;
+    padding-bottom: 8.2%;
+    padding-top: 2.25%;
+    /* bottom+top=11.45% */
+    margin-bottom: 4vw;
+    background: url(../images/common/page_top_h2.png) 0 0 / 100% 100%;
+    text-align: center;
+    font-weight: 700; }
+
+
+/*==========================================*/
+/* BOX ITEMクラス基本 　　　　　　　　　　　  */
+/*==========================================*/
+h3 {
+    position: relative;
+    width: 100%;
+    margin: 0 auto;
+    border-radius: 1.2vw;
+    /*background: linear-gradient(180deg, black 0%, black 15%, rgba(0, 0, 0, 0.75) 50%, rgba(0, 0, 0, .6) 100%);*/
+    background: linear-gradient(180deg, black 0%, black 10%, rgba(0, 0, 0, 0.85) 80%, rgba(0, 0, 0, 0.85) 100%);
+    text-align: center;
+    /*padding: 4vw 1vw;*/ /* 対戦戦績日付と店舗名 */
+    padding: 4vw 3vw 3vw;
+    /* お知らせのバッジ表示のMagicboxのため左右なくす */
+    /*  line-height: 1.2;*/
+    margin-bottom: 5vw; }
+
+.content > h3 {
+    width: 94%;
+}
+/* ラインのみ */
+hr,
+.item::after,
+h3::after,
+    /* CONTENT付ライン */
+.box > ul::before,
+    /* HEADING付ライン */
+h3::before {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 97%;
+    height: 0;
+    content: "";
+    opacity: 0.6; }
+
+.box > ul::before,
+h3::before {
+    top: 1vw;
+    padding-bottom: 1.426%; } /* 12/680x0.97  */
+
+hr,
+.item::after,
+h3::after {
+    padding-bottom: 0.8558%; }  /* 6/680x0.97  */
+
+hr, .item::after {
+    bottom: -0.5vw;}
+
+h3::after {
+    bottom: .5vw; }
+
+h3::before {
+    background: url(../images/common/line_heading.png) 0 0 / 100% 100%; }
+
+.box ul::before {
+    background: url(../images/common/line_content.png)  0 0 / 100% 100%; }
+
+hr, .item::after, h3::after {
+    background: url(../images/common/line_only.png)  0 0 / 100% 100%; }
+
+hr {
+    position: relative;
+    margin: 2vw 0;
+    border: none;
+    outline: none; }
+
+.box {
+    overflow: hidden;
+    width: 94%;
+    margin: 0 auto;
+    filter: drop-shadow(0px 0px 2px rgba(0, 226, 255, 1));
+    }
+
+.box > h3 {
+    width: 100%;
+    border-radius: 1.2vw 1.2vw 0 0;
+    margin-bottom: 0;
+    /*  padding-bottom: 3vw;*/ }
+
+/* box内h3は下線消し */
+.box > h3::after {
+    background: none; }
+
+/* box内h3時のbox全体黒半透明部分 */
+.box > h3 + ul {
+    border-radius: 0 0 1.2vw 1.2vw; }
+
+/* ie隙間詰め */
+_:-ms-lang(x), .box > h3 + ul {
+    margin-top: -.2px;}
+
+/*ポップアップ時：ドロップシャドウを非表示*/
+.popup-content .box {
+    overflow: hidden;
+    width: 100%;
+    margin: 0 auto;
+    filter: none; }
+
+.box > ul {
+    position: relative;
+    border-radius: 1.2vw;
+    /* 最後のラインを1vw上げるため */
+    padding-bottom: 1vw;
+    /* boxとboxのマージン */
+    margin-bottom: 5vw;
+    background: rgba(0, 0, 0, 0.85);
+}
+
+.item {
+    position: relative;
+    width: 100%; }
+
+.box .right-popup,
+.box .down-arrow,
+.box .left-arrow,
+.box .none-arrow,
+.box .right-arrow {
+    position: relative;
+    display: block;
+    width: 100%; }
+
+.box .right-popup::before,
+.box .down-arrow::before,
+.box .left-arrow::before,
+.box .none-arrow::before,
+.box .right-arrow::before {
+    position: absolute;
+    top: 50%;
+    height: 0;
+    content: "";
+    z-index: 2;
+    cursor: pointer; }
+
+.box .down-arrow::before,
+.box .left-arrow::before,
+.box .right-arrow::before {
+    width: 4.42%; /* 34/768x0.98=752.64 */
+    padding-bottom: 6.51%;
+    margin-top: -3.25%;
+    background: url(../images/common/link_arrow.png) 0 0 / 100% 100%; }
+.box .none-arrow::before {
+    width: 4.42%; /* 34/768x0.98=752.64 */
+    padding-bottom: 6.51%;
+    margin-top: -3.25%;
+    }
+
+.box .right-popup::before {
+    width: 4.8%;
+    padding-bottom: 4.8%;
+    margin-top: -2.4%;
+    opacity: 0.6;
+    background: url(../images/common/popup_icon.png) 0 0 / 100% 100%; }
+
+.box .down-arrow::before {
+    transform: rotate(90deg); }
+
+.box .down-arrow.active::before {
+    transform: rotate(-90deg); }
+
+.box .right-popup::after,
+.box .down-arrow::after,
+.box .left-arrow::after,
+.box .right-arrow::after {
+    position: absolute;
+    top: 0;
+    width: 6%;
+    height: 100%;
+    background: linear-gradient(0deg, rgba(0, 0, 0, 0) 2%, rgba(0, 0, 0, .3) 10%, rgba(0, 0, 0, .6) 51%, rgba(0, 0, 0, .3) 92%, rgba(0, 0, 0, 0) 100%);
+    content: "";
+    z-index: 1; }
+.box .none-arrow::after {
+    position: absolute;
+    top: 0;
+    width: 6%;
+    height: 100%;
+    content: "";
+    z-index: 1; }
+
+.box .right-popup::after,
+.box .down-arrow::after,
+.box .none-arrow::after,
+.box .right-arrow::after {
+    right: 0; }
+
+.box .left-arrow::after {
+    left: 0; }
+
+.box .right-popup,
+.box .down-arrow,
+.box .none-arrow,
+.box .right-arrow {
+    padding: 3vw 7vw 3vw 3vw; }
+
+.box .left-arrow {
+    padding: 3vw 3vw 3vw 7vw; }
+
+/* CONTENTバーの直下 */
+.box .item.pt-m:first-of-type,
+.box .item.pa-m:first-of-type,
+.box .item:first-of-type .right-popup:first-of-type,
+.box .item:first-of-type .down-arrow:first-of-type,
+.box .item:first-of-type .right-arrow:first-of-type,
+.box .item:first-of-type .none-arrow:first-of-type,
+.box .item:first-of-type .left-arrow:first-of-type  {
+    padding-top: 4.5vw; }
+
+.box .right-popup::before,
+.box .down-arrow::before,
+.box .none-arrow::before,
+.box .right-arrow::before {
+    right: .8vw; }
+
+.box .left-arrow::before {
+    left: .8vw;
+    transform: scale(-1, 1); }
+
+.box .down-arrow> div:last-of-type {
+    width: 100%;
+    margin-top: 1vw;
+    padding: 2vw;
+    background: rgba(0,0,0,.4);
+    border-radius: 1vw;
+    display: none; }
+
+/* BOX ITEMクラス注意喚起 　　　　　　　　　　　 */
+.box-heads-up {
+    filter: drop-shadow(0px 0px 4px rgba(255, 0, 50, 1)); }
+.h3-heads-up {
+    border-top: 1px solid rgba(255, 0, 0, .5);
+    border-right: 1px solid rgba(255, 0, 0, .5);
+    border-left: 1px solid rgba(255, 0, 0, .5); }
+.h3-heads-up + ul {
+    border-right: 1px solid rgba(255, 0, 0, .5);
+    border-left: 1px solid rgba(255, 0, 0, .5);
+    border-bottom: 1px solid rgba(255, 0, 0, .5); }
+
+/*==========================================*/
+/* BUTTON 基本                              */
+/*==========================================*/
+.btn-link {
+    position: relative;
+    display: block;
+    width: 100%;
+    padding: 3vw 0;
+    text-align: center;
+    background: rgba(0,0,0,0.3);
+    border-radius: 1vw;
+    box-shadow: 1px 1px 1px 0px rgba(255, 255, 255, 0.5) inset, -1px -1px 1px 0px rgba(0, 0, 0, 0.5) inset, 0 1px 0 0 rgba(0, 0, 0, 0.5);
+    font-weight: 400;
+    text-indent: -0.5em;
+    cursor: pointer; }
+
+.btn-link::before {
+    position: absolute;
+    top: 50%;
+    right: 0;
+    width: 6.63vw; /* 34/768x0.98=752.64 */
+    height: 0;
+    padding-bottom: 9.75vw;
+    margin-top: -4.8vw;
+    background: url(../images/common/link_arrow.png) 0 0 / 100% 100%;
+    content: "";
+    z-index: 2;
+    cursor: pointer; }
+
+.btn-base {
+/*
+    background: #478ea9;
+*/
+    display: block;
+    width: 100%;
+    /*  margin: auto;*/
+    padding: 3vw 0;
+    text-align: center;
+    background: #007399;
+    border-radius: 1vw;
+    box-shadow: 2px 2px 1px 0px rgba(255, 255, 255, 0.5) inset, -2px -2px 1px 0px rgba(0, 0, 0, 0.5) inset, 0 2px 0 0 rgba(0, 0, 0, 0.5);
+    font-weight: 700; }
+
+.btn-base.disabled {
+    background: #000;
+}
+
+/* リスト選択 */
+.choose-btn,
+.select-btn {
+    display: block;
+    width: 100%;
+    padding: 3vw 2vw;
+    color: #fff;
+    background: rgba(0,0,0,0.3);
+    box-shadow: 2px 2px 2px 0px rgba(255, 255, 255, 0.5) inset, -2px -2px 2px 0px rgba(0, 0, 0, 0.5) inset, 0 2px 0 0 rgba(0, 0, 0, 0.5);
+    border-radius: 1vw;
+    cursor: pointer; }
+
+.select-btn.active {
+    opacity: 0.4;
+}
+.select-btn.disabled {
+    pointer-events: none;
+    cursor: default;
+    background: rgba(0,0,0,0.3);
+    box-shadow: none;
+    border-radius: 0; }
+
+.choose-btn {
+    border: 1vw solid rgba(0,0,0,1); }
+
+.choose-btn.selected {
+    background: rgba(255,255,0,0.1);
+    border: 1vw solid rgba(255,255,0,1);
+}
+
+.choose-btn.btn-slot-bgm.disabled {
+    pointer-events: none;
+    color: #5f6f75;
+    background: #224450;
+    box-shadow: 1px 1px 1px 0px rgba(255, 255, 255, 0.2) inset, -1px -1px 1px 0px rgba(0, 0, 0, 0.2) inset, 0 2px 0 0 rgba(0, 0, 0, 0.5);
+}
+
+button.btn-base,
+input.btn-base {
+    color: #fff;
+    font-weight: 700;
+    outline: none;
+    border-style: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    padding: 3vw 0;
+    cursor: pointer; }
+
+.btn-link.thin,
+.btn-base.thin {
+    padding: 1.8vw; }
+
+.btn-base.disabled {
+    pointer-events: none;
+    color: #808080 ;
+    background: #00394d ;
+    box-shadow: 1px 1px 1px 0px rgba(255, 255, 255, 0.2) inset, -1px -1px 1px 0px rgba(0, 0, 0, 0.2) inset, 0 2px 0 0 rgba(0, 0, 0, 0.5); }
+
+/*否定形ボタン　非活性*/
+.btn-base.denial.disabled {
+    pointer-events: none;
+    color: #808080 ;
+    background: #404040 ;
+}
+
+.btn-base.strong {
+    color: #000;
+    background: #ffd400; }
+
+/*協調ボタン　非活性*/
+.btn-base.strong.disabled {
+    pointer-events: none;
+    color: #808080;
+    background: #5c5212;
+    box-shadow: 1px 1px 1px 0px rgba(255, 255, 255, 0.2) inset, -1px -1px 1px 0px rgba(0, 0, 0, 0.2) inset, 0 2px 0 0 rgba(0, 0, 0, 0.5); }
+
+.btn-base.denial {
+    background: #787878; }
+
+.btn-base.team-play {
+    background: #ffff00;
+    color: #000; }
+
+.playback {
+    position: relative;
+    text-indent: -1.5em;
+    cursor: pointer;}
+
+.playback::before {
+    position: absolute;
+    top: 50%;
+    right: 50%;
+    width: 7.5%; /*90x66*/
+    height: 0;
+    padding-bottom: 5.5%;
+    margin-top: -3%;
+    margin-right: -4em;
+    background: url(../images/common/playback.png);
+    background-position: 100% 0;
+    background-size: calc(180 / 90 * 100%) calc(66 / 66 * 100%);
+    content: ""; }
+
+.playback.checked::before {
+    background-position: 0 0; }
+
+
+.popup-icon {
+    display: inline-block;
+    width: 4vw; /*66x66*/
+    height: 4vw;
+    margin: 0 .5% 1%;
+    vertical-align: middle;
+    background: url(../images/common/popup_icon.png);
+    background-position: 0 0;
+    background-size: 100% auto;}
+
+.img-popup {
+    position: relative;
+    display: block;
+    border: 2px solid #fff;
+}
+.img-popup::before {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 4vw;/*66x66*/
+    height: 4vw;
+    background: url(../images/common/popup_icon.png);
+    background-position: 0 0;
+    background-size: 100% auto;
+    content: "";
+}
+
+
+
+/*==========================================*/
+/* SELECTBOX 基本                           */
+/*==========================================*/
+.select-box {
+    position: relative;
+    display: block;
+    width: 100%;
+    margin: auto; }
+
+.select-box::before {
+/*
+    background: #478ea9;
+*/
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 10vw;
+    height: 11.6vw;
+    background: #0099cc /*#0087ff*/;
+    border-radius: 0 1vw 1vw 0;
+    box-shadow: 2px 2px 1px 0px rgba(255, 255, 255, 0.5) inset, -2px -2px 1px 0px rgba(0, 0, 0, 0.5) inset, 0 2px 0 0 rgba(0, 0, 0, 0.5);
+    content: "";
+    pointer-events: none; }
+
+.select-box::after {
+    position: absolute;
+    top: 4vw;
+    right: 1.6vw;
+    width: 6.42vw;
+    height: 3.67vw;
+    background: url(../images/common/ui_parts.png);
+    background-position: 93.4040047114252% 45.22613065326633%;
+    background-size: 1906.3829787234042% 810.7142857142857%;
+    content: "";
+    pointer-events: none; }
+
+.select-box select {
+/*
+    background: #3c7990 #297fcc;
+*/
+    display: inline-block;
+    width: 100%;
+    height: 11.6vw;
+    background: #2a748c;
+    color: #fff;
+    border-radius: 1vw;
+    box-shadow: 1px 1px 1px 0px rgba(255, 255, 255, 0.5) inset, -1px -1px 1px 0px rgba(0, 0, 0, 0.5) inset, 0 2px 0 0 rgba(0, 0, 0, 0.5);
+    vertical-align: top;
+    margin: 0 auto;
+    padding: 0 10vw 0 1vw;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    cursor: pointer;
+    border: none;
+    outline: none;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis; }
+
+.select-box.disabled select {
+    pointer-events: none;
+    color: #a6a6a6 /* #5f6f75 */;
+    background: #595959 /* #224450 */;
+    box-shadow: 1px 1px 1px 0px rgba(255, 255, 255, 0.2) inset, -1px -1px 1px 0px rgba(0, 0, 0, 0.2) inset, 0 2px 0 0 rgba(0, 0, 0, 0.5); }
+
+.select-box.disabled::before {
+    background: #404040; }
+
+.select-box.disabled::after {
+    opacity: .4;
+}
+
+.select-option {
+    background: #91daf2 /*#bee6f0*/;
+    color: #000;
+}
+
+/* ie元下矢印UI削除 */
+.select-box select::-ms-expand {
+    display: none; }
+
+/*==========================================*/
+/* TEXTAREA 基本                           */
+/*==========================================*/
+.text-area,
+.input-txt {
+    display: block;
+    width: 100%;
+    height: 11vw;
+    color: #fff;
+    background: rgba(0, 0, 0, 0.5);
+    margin: auto;
+    padding: 1vw;
+    border-radius: 1.5vw;
+    border: 0.5vw solid rgba(77, 155, 184, 0.5);
+    box-shadow: -2px -2px 0 0 rgba(255, 255, 255, 0.3) inset, 2px 2px 0 0 rgba(0, 0, 0, 0.5) inset;
+    outline: none;
+    cursor: text; }
+
+.input-txt.disabled {
+    pointer-events: none;
+    opacity: 0.4; }
+
+.text-area {
+    height: 6em; }
+
+::-webkit-input-placeholder {
+    color: #387885; }
+
+:-moz-placeholder {
+    color: #387885;
+    opacity: 1; }
+
+::-moz-placeholder {
+    color: #387885;
+    opacity: 1; }
+
+:-ms-input-placeholder {
+    color: #387885; }
+
+/* ieスクロールバー消し */
+_:-ms-lang(x), .text-area {
+    overflow: auto; }
+
+/*==========================================*/
+/* セグメント化コントロール（タブ） 基本    */
+/*==========================================*/
+.segment-box {
+/*    background: #224450;
+    background: #223b4f;*/
+    display: flex;
+    /*  align-items: stretch;
+      align-content: stretch;*/
+    align-self: center;
+    background: #124759 /* #175473 #1f3d4d*/; 
+    box-shadow: 0 2px 0 0 rgba(0, 0, 0, 0.5);
+    border-radius: 1vw; }
+
+.segment-box .label {
+    display: block;
+    width: 100%;
+    height: auto;
+    padding: 3vw 0;
+/*    color: #bee6f0;
+    color: #00e9ff;*/
+    box-shadow: 1px 1px 1px 0px rgba(255, 255, 255, 0.5) inset, -1px -1px 1px 0px rgba(0, 0, 0, 0.5) inset;
+    text-align: center;
+    cursor: pointer;
+    /*  font-size: 3.6vw;*/ }
+
+
+/* タブ非選択 */
+.segment-box .disabled {
+    pointer-events: none;
+    color: #a6a6a6;
+    background: #404040 /*#1f444d*/;
+    box-shadow: 1px 1px 1px 0px rgba(255, 255, 255, 0.2) inset, -1px -1px 1px 0px rgba(0, 0, 0, 0.2) inset, 0 2px 0 0 rgba(0, 0, 0, 0.5);
+}
+
+@media screen and (min-width: 320px) {
+    .segment-box .label {
+        /* font-size: 3vw;*/
+    }
+}
+
+.segment-box input:checked + .label {
+    color: #fff;
+    background: #007399;
+    box-shadow: 2px 2px 1px 0px rgba(255, 255, 255, 0.5) inset, -2px -2px 1px 0px rgba(0, 0, 0, 0.5) inset; }
+
+.segment-box label {
+    display: block;
+    width: 100%; }
+
+.segment-box input {
+    display: none;
+    width: 100%;
+    height: 0; }
+
+.segment-box :first-child .label {
+    border-radius: 1vw 0 0 1vw; }
+.segment-box label:first-child {
+    border-radius: 1vw 0 0 1vw; }
+
+.segment-box :last-child .label {
+    border-radius: 0 1vw 1vw 0; }
+.segment-box label:last-child {
+    border-radius: 0 1vw 1vw 0; }
+
+.segment-box input + .label.disabled {
+    color: #5f6f75;
+    background: #224450;
+    pointer-events: none;
+    cursor: default;
+}
+
+/*==========================================*/
+/* スイッチ・ラジオ 基本  　　　　   */
+/*==========================================*/
+.check-switch label {
+    display: flex;
+    justify-content: flex-start;
+    width: 90%;
+    height: 10vw;
+    margin: 3vw auto; }
+
+.check-switch input + .label {
+    position: relative;
+    display: block;
+    width: 8vw;
+    height: 9.5vw;
+    border-radius: 1vw;
+    background: #2b5565;
+    box-shadow: -2px -2px 1px 0px rgba(255, 255, 255, 0.5) inset, 2px 2px 1px 0px rgba(0, 0, 0, 0.5) inset;
+    cursor: pointer; }
+
+.check-switch input:checked + .label {
+    background: #eed430; }
+
+.check-switch input + .label::before,
+.check-switch input:checked + .label::before {
+    position: absolute;
+    left: 0;
+    display: block;
+    width: 100%;
+    height: 3.5vw;
+    background: #478ea9;
+    border-radius: .5vw;
+    box-shadow: 2px 2px 1px 0px rgba(255, 255, 255, 0.5) inset, -2px -2px 1px 0px rgba(0, 0, 0, 0.5) inset, 0 2px 0 0 rgba(0, 0, 0, 0.5);
+    content: ""; }
+
+.check-switch input:checked + .label::before {
+    bottom: 0; }
+
+.check-switch input + .label::after,
+.check-switch input:checked + .label::after {
+    position: absolute;
+    height: 0;
+    background: url(../images/common/ui_parts.png);
+    content: "";
+    pointer-events: none; }
+
+.check-switch input + .label::after {
+    /* OFF */
+    bottom: 1vw;
+    left: .5vw;
+    width: 92.77%;
+    /* calc((57/(768*0.08))*100%)*/
+    padding-bottom: 35.8%;
+    /* calc((22/768*0.08)*100%) */
+    background-position: 91.77592371871275% 19.51219512195122%;
+    background-size: 1571.9298245614036% 1031.8181818181818%; }
+
+.check-switch input:checked + .label::after {
+    /* ON */
+    top: 1vw;
+    left: 1.3vw;
+    width: 68.58%;
+    /* calc((42/(768*0.08))*100%)*/
+    padding-bottom: 35.8%;
+    /* calc((22/768*0.08)*100%) */
+    background-position: 98.47775175644028% 43.90243902439025%;
+    background-size: 2133.3333333333335% 1031.8181818181818%; }
+
+.check-switch input + .label + .label-txt {
+    width: 100%;
+    padding: .8vw;
+    cursor: pointer; }
+
+.check-switch input:disabled + .label,
+.check-switch input:disabled + .label::before {
+    background: #224450; }
+
+.check-switch input:disabled + .label::before {
+    box-shadow: 1px 1px 1px 0px rgba(255, 255, 255, 0.5) inset, -1px -1px 1px 0px rgba(0, 0, 0, 0.5) inset; }
+
+.radio-btn input:disabled + .label + .label-txt,
+.check-switch input:disabled + .label + .label-txt {
+    color: #111; }
+
+.check-switch input:disabled + .label,
+.check-switch input:disabled + .label + .label-txt {
+    cursor: default; }
+
+.radio-btn {
+    display: inline-block; }
+
+.radio-btn label {
+    display: inline-flex; }
+
+.radio-btn input + .label {
+    position: relative;
+    display: block;
+    width: 8vw;
+    height: 8vw;
+    background: #478ea9;
+    border-radius: 1vw;
+    box-shadow: 2px 2px 1px 0px rgba(255, 255, 255, 0.5) inset, -2px -2px 1px 0px rgba(0, 0, 0, 0.5) inset, 0 2px 0 0 rgba(0, 0, 0, 0.5);
+    cursor: pointer; }
+
+.radio-btn input + .label::before,
+.radio-btn input:checked + .label::before {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    display: block;
+    width: 4.5vw;
+    height: 4.5vw;
+    background: #2b5565;
+    border-radius: .5vw;
+    box-shadow: -1px -1px 1px 0px rgba(255, 255, 255, 0.5) inset, 1px 1px 1px 0px rgba(0, 0, 0, 0.5) inset;
+    content: ""; }
+
+.radio-btn input:checked + .label::before {
+    background: #eed430; }
+
+.radio-btn input + .label + .label-txt {
+    padding: .8vw;
+    cursor: pointer; }
+
+.radio-btn input:disabled + .label {
+    background: #224450;
+    box-shadow: 1px 1px 1px 0px rgba(255, 255, 255, 0.5) inset, -1px -1px 1px 0px rgba(0, 0, 0, 0.5) inset, 0 1px 0 0 rgba(0, 0, 0, 0.5); }
+
+.radio-btn input:disabled + .label::before {
+    background: #224450; }
+
+
+/*==========================================*/
+/* セット切替 ON/OFFラジオボタン 　  　　　 */
+/*==========================================*/
+.check-onoff label,
+.radio-onoff label {
+    display: flex;
+    justify-content: flex-start;
+    width: 100%;
+    /*  height: 8vw; */ /* タッグメニュー内onoffのため消し */
+    height: auto;}
+
+.check-onoff input + .label,
+.radio-onoff input + .label {
+    position: relative;
+    display: block;
+    width: 16vw;
+    height: 8vw;
+    border-radius: 1vw;
+    background: #2b5565;
+    box-shadow: -2px -2px 1px 0px rgba(255, 255, 255, 0.5) inset, 2px 2px 1px 0px rgba(0, 0, 0, 0.5) inset;
+    cursor: pointer; }
+
+
+.check-onoff input:checked + .label,
+.radio-onoff input:checked + .label {
+    background: #eed430; }
+
+/* 横並びの幅対応(バトルナビ) */
+.ds-fx>.check-onoff input + .label,
+.ds-fx>.radio-onoff input + .label {
+    width: 20vw;
+    height: 8vw;
+}
+.ds-fx>.check-onoff input:checked + .label::before,
+.ds-fx>.check-onoff input + .label::before,
+.ds-fx>.radio-onoff input:checked + .label::before,
+.ds-fx>.radio-onoff input + .label::before {
+    width: 6.5vw;
+}
+
+/* 切り替えスイッチ部分 */
+/* off時 */
+.check-onoff input:checked + .label::before,
+.check-onoff input + .label::before,
+.radio-onoff input:checked + .label::before,
+.radio-onoff input + .label::before {
+    position: absolute;
+    display: block;
+    width: 6.5vw;
+    height: 100%;
+    background: #007399 /*#478ea9*/;
+    border-radius: .5vw;
+    box-shadow: 2px 2px 1px 0px rgba(255, 255, 255, 0.5) inset, -2px -2px 1px 0px rgba(0, 0, 0, 0.5) inset, 0 2px 0 0 rgba(0, 0, 0, 0.5);
+    content: ""; }
+/* on時 */
+.check-onoff input:checked + .label::before,
+.radio-onoff input:checked + .label::before {
+    right: 0; }
+
+/* ON/OFF画像 */
+.check-onoff input + .label::after,
+.radio-onoff input + .label::after {
+    position: absolute;
+    height: 0;
+    content: "";
+    pointer-events: none; }
+
+/* OFF */
+.check-onoff input + .label::after,
+.radio-onoff input + .label::after {
+    top: 3vw;
+    right: .5vw;
+    width: 45.6%; /* 57x22 x0.8 */
+    padding-bottom: 17.6%;
+    /* calc((22/768*0.08)*100%) */
+    background: url(../images/common/switch_off.png) 0 0 / 100% 100%; }
+/* ON */
+.check-onoff input:checked + .label::after,
+.radio-onoff input:checked + .label::after {
+    top: 3vw;
+    left: 1vw;
+    width: 33.6%; /* 42x22 x0.8 */
+    padding-bottom: 17.6%;
+    background: url(../images/common/switch_on.png) 0 0 / 100% 100%; }
+
+.check-onoff input + .label + .label-txt,
+.radio-onoff input + .label + .label-txt {
+    width: 100%;
+    /*  line-height: 8vw;*/
+    cursor: pointer; }
+
+.check-onoff input:disabled + .label,
+.check-onoff input:disabled + .label::before,
+.radio-onoff input:disabled + .label,
+.radio-onoff input:disabled + .label::before {
+    background: #224450; }
+
+.check-onoff input:disabled + .label::before,
+.radio-onoff input:disabled + .label::before {
+    box-shadow: 1px 1px 1px 0px rgba(255, 255, 255, 0.5) inset, -1px -1px 1px 0px rgba(0, 0, 0, 0.5) inset; }
+
+.check-onoff input:disabled + .label + .label-txt,
+.radio-onoff input:disabled + .label + .label-txt {
+    /*  color: #111;*/
+    opacity: 0.2;}  /* タッグメニューonoff */
+
+.check-onoff input:disabled + .label,
+.check-onoff input:disabled + .label + .label-txt,
+.radio-onoff input:disabled + .label,
+.radio-onoff input:disabled + .label + .label-txt {
+    cursor: default; }
+
+/* ショップ（ノーマル） */
+.check {
+    padding: 2vw;
+}
+.check input + .label {
+    position: relative;
+    display: block;
+    width: 10vw;
+    height: 10vw;
+    background: rgba(0,0,0,0.5);
+    border-radius: 1vw;
+    box-shadow: 1px 1px 1px 0px rgba(0, 0, 0, 0.5) inset, -1px -1px 1px 0px rgba(255, 255, 255, 0.5) inset; }
+
+.check input:checked + .label::before {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 10vw;
+    height: 10vw;
+    background: url(../images/common/check.png) 0 0 / 100% 100%;
+    content: "";
+    transform: translate(-50%, -50%); }
+
+.check input:disabled + .label {
+    background: rgba(0,0,0,0.2); }
+
+.check input:disabled + .label::before {
+    opacity: .1; }
+
+.check.block-list-check input + .label {
+    width: 6vw;
+    height: 6vw; }
+
+.check.block-list-check input:checked + .label::before {
+    width: 6vw;
+    height: 6vw; }
+
+.partner-locked {
+    opacity: 1.0; }
+
+.partner-none-locked {
+    opacity: 0.35; }
+
+/* デフォルトUI消し */
+.check-scratch input,
+.check input,
+.playback input,
+.check-connct input,
+.check-box input,
+.radio-box input,
+.check-onoff input,
+.radio-onoff input,
+.radio-img input,
+.check-img input,
+.radio-btn input,
+.check-switch input {
+    display: none;
+    width: 100%;
+    height: 100;
+    cursor: pointer;
+    opacity: 0; }
+
+
+
+
+
+/*==========================================*/
+/* ヘルプボタン                     　　　   */
+/*==========================================*/
+.help-btn {
+    display: block;
+    position: absolute;
+    top: 6vw;
+    right: 6vw;
+    /* 42px */
+    width: 5.5vw;
+    height: 0;
+    padding-bottom: 5.5vw;
+    margin: 0 auto;
+    background: #bee6f0;
+    border-radius: 1vw;
+    box-shadow: 2px 2px 1px 0px rgba(255, 255, 255, 0.5) inset, -2px -2px 1px 0px rgba(0, 0, 0, 0.5) inset, 0 2px 0 0 rgba(0, 0, 0, 0.5); }
+
+h3 .help-btn {
+    top: 4vw;
+    right: 3vw; }
+
+.help-btn::before {
+    position: absolute;
+    top: 18%;
+    left: 26%;
+    width: 42.857%;  /* 18/42 */
+    height: 0;
+    padding-bottom: 61.9%; /* 26/42 */
+    background: url(../images/common/qm.png) 0 0 / 100% 100%;
+    content: ""; }
+
+/*==========================================*/
+/* ページネーション※無限スクロールで使わない? */
+/*==========================================*/
+.page-send {
+    position: relative;
+    font-size: 4.2vw; }
+
+.page-send ul {
+    display: flex;
+    justify-content: center;
+    width: 90%;
+    margin: 0 auto 5vw;
+    border-radius: 2vw;
+    box-shadow: 0 1px 0 0 rgba(0, 0, 0, 0.5); }
+
+.page-send li {
+    display: block;
+    width: 100%;
+    text-align: center;
+    background: #124759 /*#224450*/;
+    border-right: 1px solid rgba(0, 0, 0, 0.5);
+    border-left: 1px solid rgba(255, 255, 255, 0.5);
+    box-shadow: 1px 1px 1px 0px rgba(255, 255, 255, 0.2) inset, -1px -1px 1px 0px rgba(0, 0, 0, 0.2) inset, 0 2px 0 0 rgba(0, 0, 0, 0.5); }
+
+.page-send li:first-of-type {
+    border-left: none;
+    border-radius: 2vw 0 0 2vw; }
+
+.page-send li:last-of-type {
+    border-right: none;
+    border-radius: 0 2vw 2vw 0; }
+
+.page-send li a {
+    display: block;
+    color: #fff /*#bee6f0*/ ;
+    padding: 2vw; }
+
+.page-send .active {
+    color: #fff;
+    background: #007399; }
+
+
+.page-send::before {
+    position: absolute;
+    bottom: -2.5vw;
+    left: 50%;
+    width: 70.31%;
+    height: 0;
+    padding-bottom: 1.43%;
+    background: url(../images/common/ui_parts.png);
+    background-position: 0.2808988764044944% 99.53703703703704%;
+    background-size: 165.92592592592592% 2063.6363636363635%;
+    transform: translateX(-50%);
+    content: "";
+    opacity: 0.6 ;}
+
+/*==========================================*/
+/* コスト・シリーズタイトル画像      　　　   */
+/*==========================================*/
+
+.check-img.cost {
+    position: relative;
+    display: inline-block;
+    width: 44.5%;
+    /* 308px/691.2 */
+    height: 0;
+    padding-bottom: 13%;
+    /* 90/691.2 */
+    margin: 1vw; }
+
+.check-img.series {
+    position: relative;
+    display: inline-block;
+    width: 28.93%;
+    /* 200px/691. */
+    height: 0;
+    padding-bottom: 20.25%;
+    /* 140/691. */
+    margin: 1vw; }
+
+.check-img.other {
+    position: relative;
+    display: inline-block;
+    width: 94%;
+    height: 0;
+    padding-bottom: 12%;
+    margin: 1vw 3%; }
+
+.check-img.ms {
+    position: relative;
+    display: inline-block;
+    width: 28.93%;
+    /* 200px/691. */
+    height: 28.93%;
+    padding-bottom: 22.25%;
+    /* 140/691. */
+    margin: 1vw; }
+
+
+/* MS 極小アイコン */
+.check-img.ms-ss {
+    position: relative;
+    display: inline-block;
+    width: 9.0%;
+    /* 200px/691. */
+    height: 9.0%;
+    padding-bottom: 3%;
+    /* 140/691. */
+    margin: 0.4vw; }
+
+
+.radio-box.stamp {
+    position: relative;
+    width: 100%;
+    height: 0;
+    padding-top: 20.3%; /*119px*/
+    padding-bottom: 3vw; } /* 囲み線用 */
+
+.check-connct {
+    position: relative;
+}
+.check-box.list {
+    position: relative;
+    padding: 2vw; } /* 囲み線用 */
+
+.check-box.stage {
+    position: relative;
+    margin-right: 1vw;
+    padding: 2vw; } /* 囲み線用 */
+
+.check-connct label,
+.check-box label,
+.radio-box label {
+    width: 100%;
+    height: 100%; }
+
+.check-connct input + .label {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: inline-block;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+}
+.check-box input + .label,
+.radio-box input + .label {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: inline-block;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+    padding: 1vw;
+    border-radius: 1vw;
+    border: 1vw solid rgba(255,255,0,.1);}
+
+.check-img label {
+    display: inline-block;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    margin: 0; }
+
+.check-img input + .label {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: inline-block;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+    background: #000;
+    border-radius: 2vw;
+    border: 1vw solid #220; }
+
+.check-img.other input + .label {
+    padding-top: 1vw;
+}
+
+.check-img.cost input + .label > .img-wrap {
+    display: inline-block;
+    margin-top: 2vw;
+    width: 62.33%;
+    /* 192 */
+    height: 48.88%;
+    /* 44 */
+    background-image: url(../images/common/cost.png);
+    background-size: calc(194 / 192 * 100%) calc(226 / 44 * 100%);
+    margin-left: 15%;
+    margin-right: 15%; }
+
+.cost30,
+.cost25,
+.cost20,
+.cost15 {
+    background-image: url(../images/common/cost.png);
+    background-size: calc(194 / 192 * 100%) calc(226 / 44 * 100%);
+    width: 16vw;
+    height: 0;
+    padding-bottom: 3.66vw; }
+.cost15 {
+    background-position: 50% 0.73%; }
+.cost20 {
+    background-position: 50% 25.57%; }
+.cost25 {
+    background-position: 50% 74.42%; }
+.cost30 {
+    background-position: 50% 49.27%; }
+
+.check-img.series input + .label > .img-wrap {
+    display: inline-block;
+    width: 100%;
+    height: 100%;
+    background-image: url(../images/common/series.jpg);
+    background-size: calc(1000 / 200 * 100%) calc(2100 / 140 * 100%);
+    border-radius: 2vw; }
+
+/*.check-connct input:checked + .label,*/
+.check-scratch input:checked + .label,
+.check-box input:checked + .label,
+.radio-box input:checked + .label,
+.check-img input:checked + .label {
+    border: 1vw solid #ff0; }
+
+.check-box.disabled,
+.check-box input:not(:checked)  + .label {
+    opacity: .5; }
+
+.check-img.disabled,
+.label-txt.disabled {
+    opacity: 0.5; }
+
+
+.check-scratch {
+    position: relative;
+    display: block;
+    width: 14.7vw;
+    height: 14.7vw;
+    margin: 1vw;
+}
+
+.check-scratch input + .label {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+}
+.check-scratch input:disabled + .label {
+    pointer-events: none;
+    cursor: default;
+}
+.scratchpad {
+    position: relative;
+    display: block;
+    width: 14vw;
+    height: 14vw;
+    margin: .8vw;
+}
+.selected-scratch {
+    position: relative;
+    display: block;
+    width: 14vw;
+    height: 14vw;
+    background: #b0b0b0;
+    margin: .8vw;
+}
+
+
+.scratch-tips {
+    position: fixed;
+    width: 60%;
+    bottom: 26vw;
+    left: 50%;
+    transform: translateX(-50%);
+    /*    margin: 0 20%;*/
+    text-align: center;
+    background: #000;
+    padding: 2vw;
+    border-radius: 1vw;
+    z-index: 100;
+}
+.scratch-tips.buruout {
+    animation: buruout 0.1s ease 0s 4 forwards;
+}
+
+@keyframes buruout {
+    0% { left: 50% }
+    10% { left: 53% }
+    20% { left: 50% }
+    30% { left: 48% }
+    40% { left: 50% }
+    50% { left: 58% }
+    60% { left: 50% }
+    70% { left: 46% }
+    80% { left: 50% }
+    80% { left: 52% }
+    100% { left: 50% }
+}
+
+
+
+/*.scratchpad {
+    position: relative;
+    width: 100%;
+    height: 0;
+    padding-bottom: 100%;
+    border: 1px solid #fff;
+}
+*/
+/*==========================================*/
+/* テキスト系                                */
+/*==========================================*/
+
+.col-base {
+    color: #fff;}
+
+/* 青緑：戦績（戦勝％）注力アイテムfocus-itemラベルなど */
+/* 別の目立たせたいもの（戦績数字やfocus-itemなど）があるので控え目 */
+.col-sub {
+    color: #0099cc; }
+
+/* 水色：補助テキスト */
+/* 意味合い的に少し離れた扱いをしたい場合 */
+.col-stand {
+    color: #2eb8e5; }
+
+/* 黄色：残り回数表示等 */
+.col-light {
+    color: #ff0; }
+
+/* 桃色：注意 */
+.col-danger {
+    color: #ff7896; }
+
+/* 目立たない */
+.col-muted {
+    color: #808289; }
+
+/* 青緑枠線 */
+.focus-item {
+    background: rgba(77,164,184,0.2);
+    border: 0.6vw solid #2eb8e5 /* #35ccff #0086b3 #00ace5 #4da7b8*/;
+    border-radius: 2vw;
+    /*  margin: 1vw 0;*/ }
+
+.item.focus-item {
+    padding-bottom: 3vw; }
+
+.item.focus-item::after {
+    background: none; }
+
+.prompt-area {
+    background: rgba(0, 0, 0, 0.8); }
+
+.alert-area {
+    border: .4vw solid #ff7896;
+    background: rgba(95, 15, 35, 0.8); }
+
+.alert-area hr {
+    background-image: none;
+    background-color: rgb(250, 40, 80);
+    height: 1px;
+    box-shadow: 0 1px 0 #000;
+    padding-bottom: 0;
+}
+
+.alert-area,
+.prompt-area {
+    border-radius: 1vw;
+    /*  margin: 0 auto 3vw; /* margin-topは機体リストの機体名の上のコスト画像に影響 */
+    padding: 0 1vw;}
+
+.prompt-area-col-w {
+    background: rgba(255, 255, 255, 0.2); }
+
+
+.alert-area,
+.prompt-area-col-w {
+    border-radius: 1vw;
+    padding: 0 1vw;}
+.w-fit {
+    width: fit-content; }
+
+/* custom-textに影響があるので消し
+.alert-area p,
+.prompt-area p {
+  padding: .5vw; }
+*/
+
+h3 > .col-sub {    /* 見出し下 */
+    margin-top: 2vw;
+    margin-bottom: -2vw; }
+
+/*==========================================*/
+/* 機体リスト・メッセージリスト・対戦リスト    */
+/*==========================================*/
+.vs-detail {
+    width: 100%; }
+
+.vs-detail .ds-fx {
+    width: 100%; }
+
+.vs-detail .ds-fx:last-child {
+    margin-top: 1vw;
+}
+.vs-detail .ds-fx .name {
+    font-size: 3vw; }
+
+.vs-view {
+    position: relative;
+    width: 100%;
+    height: 16vw;
+    /*  text-align: center;
+      margin-top: 2vw;*/ }
+
+/*==========================================*/
+/* タッグ        */
+/*==========================================*/
+
+/* 機体アイコン */
+.right-arrow .tag-detail.ds-fx > :nth-of-type(1) {
+    flex-basis: 20vw; }
+/* 機体アイコン */
+:not(.right-arrow) .tag-detail.ds-fx > :nth-of-type(1) {
+    width: 26vw; }
+/* タッグ申請 */
+.tag-detail.ds-fx > :nth-of-type(2) {
+    width: 75vw; }
+/* 選択ボタン※取り消し */
+.tag-detail.ds-fx > :nth-of-type(3) {
+    flex-basis: 30vw; }
+
+/* タッグ情報 */
+.tag-layout > div:nth-of-type(1) {
+    width: 14vw; }
+.tag-layout > div:nth-of-type(2) {
+    width: 44vw }
+.tag-layout > div:nth-of-type(3) {
+    width: 54vw;  }
+
+
+.img-base.disabled .status-badge,
+.item.disabled {
+    opacity: .3; }
+
+.item.disabled .right-arrow {
+    pointer-events: none;
+    cursor: default; }
+
+.ranking-layout.ds-fx > div:nth-of-type(1) {
+    width: 16vw; }
+
+.ranking-layout.ds-fx > div:nth-of-type(2) {
+    width: 100%; }
+
+.img-text-layout .d1 {
+    width: 64px; }
+
+.img-text-layout .d2 {
+    width: 100%; }
+
+.achieve {
+    width: 100%;
+    height: 0;
+    padding-bottom: 100%;
+    background: red;
+    border-radius: 50% 50%;
+
+}
+
+/*==========================================*/
+/* グループタッグ        */
+/*==========================================*/
+.group-tag-area {
+    /*border: 1px solid #0ff;*/
+    position: relative;
+    height: auto;
+    }
+
+
+/* グループタッグ プレート */
+.group-tag-area .group-tag-bg-wrap {
+/*border: 1px solid #0c0;*/
+    position: relative;
+    width: 100%;
+    height: 0;
+    padding-top: 22.7%;
+    background-size: contain;
+    z-index: 0;
+}
+
+/* グループタッグ プレート (画像) */
+.group-tag-area .group-tag-bg-wrap .group-tag-bg {
+    position: absolute;
+    top: 0.0%;
+    left: 0.0%;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    }
+
+
+.group-tag-area .group-tag-wrap {
+    top: auto;
+    position: absolute;
+    top: 0.0%;
+    left: 0.0%;
+    width: 100%;
+    height: 100%;
+    }
+
+/* グループタッグ レベル */
+.group-tag-area .group-tag-wrap .group-tag-lv {
+    position: absolute;
+    top: 0%;
+    left: 70.75%;
+    width: 25.5%;
+    height: auto;
+    z-index: 1;
+    }
+
+/* グループタッグ エンブレム */
+.group-tag-area .group-tag-wrap .group-tag-emb-wrap {
+    position: absolute;
+    width: 14%;
+    top: 21.5%;
+    z-index: 1;
+    left: 6.25%;
+ }
+
+/* グループタッグ エンブレム (エフェクト) */
+.group-tag-area .group-tag-wrap .group-tag-emb-wrap .tag-emb-ef {
+    position: absolute;
+    top: 0%;
+    left: 0%;
+    width: 100%;
+    height: 100%
+    }
+
+/* グループタッグ エンブレム (エンブレム) */
+.group-tag-area .group-tag-wrap .group-tag-emb-wrap .tag-emb-img {
+    position: absolute;
+    top: 0%;
+    left: 0%;
+    width: 100%;
+    height: 100%;
+    }
+
+/* グループタッグ エンブレム (背景) */
+.group-tag-area .group-tag-wrap .group-tag-emb-wrap .tag-emb-bg {
+    position: absolute;
+    top: 0%;
+    left: 0%;
+    width: 100%;
+    height: 100%;
+}
+
+/* グループタッグ ネーム */
+.group-tag-area .group-tag-wrap .group-tag-name-wrap {
+    position: absolute;
+    width: 69.5%;
+    height: 67%;
+    top: 20%;
+    z-index: 1;
+    left: 24%;
+    }
+
+/* グループタッグ グループネーム */
+.group-tag-area .group-tag-wrap .group-tag-name-wrap .group-name {
+    position: relative;
+    top: 0.25vw;
+    left: 0;
+    width: 70%;
+    text-align: center;
+    font-size: 3.1vw;
+    font-weight: 600;
+    text-shadow: 1px 0 1px #000, 0 1px 1px #000, -1px 0 1px #000, 0 -1px 1px #000, 2px 0 2px #000, 0 2px 2px #000;
+    }
+
+/*グループタッグ ネーム*/
+.group-tag-area .group-tag-wrap .group-tag-name-wrap .group-tag-nm {
+    position: relative;
+    width: 100%;
+    top: 2.6vw;
+    text-align:center
+    ;font-weight: 600;
+    text-shadow: 1px 0 1px #000, 0 1px 1px #000, -1px 0 1px #000, 0 -1px 1px #000, 2px 0 2px #000, 0 2px 2px #000;
+    }
+
+/*==========================================*/
+/* メッセージ選択キー・順位変動　矢印 */
+/*==========================================*/
+
+.drc-arrow {
+    position: relative;
+    display: inline-block;
+    padding: 0 0 0 4vw;
+    vertical-align: middle;}
+
+.drc-arrow::before,
+.drc-arrow::after {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    margin: auto;
+    content: "";
+    vertical-align: middle; }
+
+/* ▲ */
+.drc-arrow::before {
+    left: 2vw;
+    box-sizing: border-box;
+    width: 3vw;
+    height: 3vw;
+    border: 3vw solid transparent;
+    border-left: 3vw solid  #0099cc; }
+
+/* ■ */
+.drc-arrow::after {
+    left: 0;  /* 四角位置 */
+    width: 4vw;
+    height: 3vw;
+    border-left: 2.4vw solid #0099cc; }
+
+.drc-arrow.left {
+    transform: rotate(180deg); }
+.drc-arrow.up {
+    transform: rotate(-90deg); }
+.drc-arrow.down {
+/*    margin-top: -2vw;*/
+    transform: rotate(90deg); }
+
+
+
+@-moz-document url-prefix() {
+    .drc-arrow::before {
+        margin-top: -3vw; } }
+
+/*==========================================*/
+/* 戦闘結果（WIN LOSE）表示                  */
+/*==========================================*/
+.result-img.lose,
+.result-img.win,
+.vs-img {
+    display: inline-block;
+    height: 0;
+    background: url(../images/common/win_lose_vs.png);}
+
+/* WIN LOSE の下の赤青グラデ帯高さ */
+.result-wrap {
+    position: relative;
+    height: 5vw; }
+
+.win .result-wrap {
+/*
+    background: linear-gradient(-90deg, rgba(200, 0, 0, .6) 0%, rgba(200, 0, 0, .6) 25%, rgba(200, 0, 0, 0) 49% , rgba(0, 100, 200, 0) 51%, rgba(0, 100, 200, .5) 75%, rgba(0, 100, 200, .5) 100% );
+*/ }
+
+.lose .result-wrap {
+/*
+    background: linear-gradient(90deg, rgba(200, 0, 0, .6) 0%, rgba(200, 0, 0, .6) 25%, rgba(200, 0, 0, 0) 49% , rgba(0, 100, 200, 0) 51%, rgba(0, 100, 200, .5) 75%, rgba(0, 100, 200, .5) 100% );
+*/ }
+
+.draw .result-wrap {
+/*
+    background: linear-gradient(90deg, rgba(200, 0, 0, .6) 0%, rgba(200, 0, 0, .6) 25%, rgba(200, 0, 0, 0) 100% ); 
+*/}
+
+/* 連勝（wins）表示 */
+.draw .result-wrap .col-danger,
+.win .result-wrap .col-danger,
+.lose .result-wrap .col-danger,
+.result-wrap .col-light {
+    position: absolute;
+    top: 0.2vw; }
+
+.win .result-wrap .col-light {
+    right: 58%; }
+.lose .result-wrap .col-light {
+    left: 58%; }
+.draw .result-wrap .col-danger,
+.win .result-wrap .col-danger,
+.lose .result-wrap .col-danger {
+    left: 42%; }
+
+.result-img.lose,
+.result-img.win {
+    position: absolute;
+    top: -2vw;
+    z-index: 4; }
+
+.result-img.win {
+    width: 24.4%; /*176/720*/
+    padding-bottom: 7.5%;/* 176x54 */
+    background-position: 0.36363636363636365% 66.66666666666667%;
+    background-size: 256.25% 255.55555555555554%; }
+
+.result-img.lose {
+    width: 35.555%;
+    padding-bottom: 7.5%;/* 258x54 */
+    background-position: 0.5181347150259067% 1.1904761904761905%;
+    background-size: 174.80620155038758% 255.55555555555554%; }
+
+.lose .result-img.lose,
+.win .result-img.win {
+    left: 0vw; }
+
+.win .result-img.lose,
+.lose .result-img.win {
+    right: 0vw; }
+
+.draw .result-img.lose {
+    left: 0vw; }
+
+.draw .result-img.lose {
+    right: 0vw; }
+
+.draw .result-img.lose.double {
+    left: auto;
+    right: 0vw; }
+
+.vs-img {
+    /*  width: 26.3388%;*/
+    /*  padding-bottom: 18.8888%;/* ;190x136 */
+    background-position: 99.61685823754789% 50%;
+    background-size: 237.3684210526316% 101.47058823529412%; }
+
+.vs-view .vs-img {
+    position: absolute;
+    top: -1vw;
+    left: 50%;
+    width: 20vw;
+    padding-bottom: 14.3vw; /* ;190x136 */
+    margin-left: -10vw;
+    z-index: 2; }
+
+/* Return Match テキスト装飾 */
+.rm-text {
+/*    text-shadow: 1px 0 1px #0c0, 0 1px 1px #0c0, -1px 0 1px #0c0, 0 -1px 1px #0c0, 2px 0 2px #0c0, 0 2px 2px #0c0, -2px 0 2px #0c0, 0 -2px 2px #0c0;*/
+    position: absolute;
+    bottom: 0;
+    z-index: 2;
+    text-shadow: 1px 0 1px #e0639c, 0 1px 1px #e0639c, -1px 0 1px #e0639c, 0 -1px 1px #e0639c, 2px 0 2px #e0639c, 0 2px 2px #e0639c, -2px 0 2px #e0639c, 0 -2px 2px #e0639c; }
+/*
+.return-match {
+  display: inline-block;
+  font-size: 2.4vw;
+  color: #fff;
+  text-align: center;
+  line-height: 1;
+  font-weight: 700;
+  text-shadow: 1px 0 1px #0c0, 0 1px 1px #0c0, -1px 0 1px #0c0, 0 -1px 1px #0c0, 2px 0 2px #0c0, 0 2px 2px #0c0, -2px 0 2px #0c0, 0 -2px 2px #0c0; }
+.vs-img >.return-match {
+  margin-top: 12vw; }
+*/
+.item.lose::before,
+.item.win::before {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    content: ""; }
+
+.gp-icon {
+    width: 7%;
+    height: 0;
+    padding-bottom: 7%;
+    background: url(../images/common/gp_icon.png) 0 0 no-repeat;
+    background-size: 100% auto;
+}
+
+/*==========================================*/
+/* お気に入り機体・並び替え                 */
+/*==========================================*/
+
+/* 有料コース限定disabledの際に見た目画像消し */
+.ms-favorite-list .disabled  .item-icon-img {
+    background: #000;
+    height: 0;
+    padding-bottom: 88%; }
+
+.ms-favorite-list .status-badge,
+.ms-favorite-list .item-icon-img {
+    width: 90%;
+    height: auto; }
+
+.ms-favorite-list .item-icon-img {
+    margin-bottom: 1vw;
+}
+
+/*.ms-favorite-list .item-icon-img.disabled {
+  opacity: .5; }*/
+
+.ms-favorite-list .item {
+    width: 33.33%;
+    text-align: center; }
+
+/* 各機体item下線 */  /* ｘ3.3  */
+.ms-favorite-list .item::after {
+    width: 90%;
+    padding-bottom: 2.824%; }
+/* 元に戻す */
+.ms-favorite-list .item:last-of-type::after {
+    width: 97%;
+    padding-bottom: 0.8558%; }
+
+/* 機体並び替え */
+.box > ul.sortable {
+    font-size: 0;
+    height: 144vw; }
+
+/* サイズ0を戻す */
+.box > ul.sortable>.item:last-of-type {
+    font-size: initial;
+    font-size: 4vw;
+    height: 32vw; }
+
+/* 並び替えのバッジの位置補正 */
+.sortable .img-base .status-badge {
+    margin-top: -6vw;
+    width: 100%; }
+
+.sortable .item-icon-img {
+    width: 100%; }
+
+/* 有料コース限定disabledの際に見た目画像消し */
+.sortable .disabled .item-icon-img {
+    background: none;
+    height: 0;
+    padding-bottom: 80%;}
+
+.sortable > .item {
+    position: relative;
+    display: inline-block;
+    text-align: center;
+    width: 33.3%;
+    height: 35vw;
+    z-index: 10;
+    cursor: move; }
+
+/* 機体アイコン位置 */
+.sortable .item-icon-img {
+    position: absolute;
+    top: 9vw;
+    left: 50%;
+    width: 80%;
+    height: auto;
+    transform: translateX(-50%); }
+
+/* item下線けし */
+.sortable > .item:not(:last-of-type)::after {
+    background: none; }
+
+.sortable .item.disabled {
+    pointer-events: none; }
+
+/* アイコン移動中は半透明 */
+.ui-sortable-helper img {
+    opacity: .6; }
+
+.box > ul.sortable > .active img {
+    border-radius: 1vw;
+    border: 0.8vw solid #ff0; }
+
+/* アイコン下 */
+.img-base {
+    position: absolute;
+    width: 24vw;
+    height: 0;
+    padding-bottom: 24vw;
+    background: rgba(0, 0, 0, 0.5);
+    border-radius: 1.2vw;
+    text-align: center;}
+
+.img-base:nth-of-type(3),
+.img-base:nth-of-type(2),
+.img-base:nth-of-type(1) {
+    top: 9vw }
+
+.img-base:nth-of-type(6),
+.img-base:nth-of-type(5),
+.img-base:nth-of-type(4) {
+    top: 44vw; }
+
+/* 3機体追加 */
+.img-base:nth-of-type(9),
+.img-base:nth-of-type(8),
+.img-base:nth-of-type(7) {
+    top: 79vw; }
+
+.img-base:nth-of-type(7),
+.img-base:nth-of-type(4),
+.img-base:nth-of-type(1) {
+    left: 3.3vw; }
+
+.img-base:nth-of-type(8),
+.img-base:nth-of-type(5),
+.img-base:nth-of-type(2) {
+    left: 50%;
+    margin-left: -12vw;}
+
+.img-base:nth-of-type(9),
+.img-base:nth-of-type(6),
+.img-base:nth-of-type(3) {
+    right: 3.2vw; }
+
+/* 並び替えボタンエリア */
+.sortable .item:last-of-type,
+.ms-favorite-list .item:last-of-type {
+    width: 100%; }
+
+/* -------------------------------------- */
+/* 曲順並び替え */
+
+.box > ul.sortable.bgm {
+    position: relative;
+    font-size: initial;
+    height: 118vw;
+    padding-top: 3vw;}
+
+.sortable.bgm>.item {
+    display: block;
+    width: initial;
+    height: 15vw;
+    margin: 0 3vw 1vw 15vw;
+    text-align: initial;
+    z-index: 10;
+    cursor: move; }
+
+/* 戻す */
+.box > ul.sortable.bgm>.item:last-of-type {
+    font-size: initial;
+    height: initial;
+    padding: 0 3vw;}
+
+
+.sortable.bgm .item.disabled {
+    pointer-events: none; }
+
+/* アイコン移動中は半透明 */
+.sortable.bgm>.item.ui-sortable-helper {
+    opacity: .6; }
+
+.box > ul.sortable.bgm > .active {
+    border-radius: 1vw;
+    border: 0.8vw solid #ff0; }
+
+
+/* アイコン下 */
+.sortable.bgm .order-base {
+    position: absolute;
+    top: 2.5vw;
+    left: 3vw;
+}
+.sortable.bgm .order-base>.item {
+    height: 16vw;
+    padding: 1vw 0;
+    line-height: 14vw;
+}
+
+.sortable.bgm .order-base .status-badge {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+/* 並び替えボタンエリア */
+.sortable.bgm .item:last-of-type {
+    width: 100%;
+    margin-left: 0;}
+
+
+
+
+
+/*==========================================*/
+/* 熟練度                                   */
+/*==========================================*/
+.mastery {
+/*
+    background: url(./images/mastery/mastery_seet.png);*/
+    display: block;
+    width: 100%;  /* 130x24 */
+    height: 0;
+    padding-bottom: 18.46%;
+    background: url(./images/mastery/mastery_seet.png);
+    background-size: 100% 2608%;
+    background-position-x: 0;
+}
+
+.blue0   { background-position-y: -0.1%; }
+.blue1   { background-position-y: 3.9%; }
+.blue2   { background-position-y: 7.9%; }
+.blue3   { background-position-y: 11.9%; }
+.blue4   { background-position-y: 15.9%; }
+.blue5   { background-position-y: 19.9%; }
+.bronze0 { background-position-y: 23.85%; }
+.bronze1 { background-position-y: 27.8%; }
+.bronze2 { background-position-y: 31.8%; }
+.bronze3 { background-position-y: 35.8%; }
+.bronze4 { background-position-y: 39.8%; }
+.bronze5 { background-position-y: 43.8%; }
+.silver0 { background-position-y: 47.85%; }
+.silver1 { background-position-y: 51.85%; }
+.silver2 { background-position-y: 55.84%; }
+.silver3 { background-position-y: 59.80%; }
+.silver4 { background-position-y: 63.75%; }
+.silver5 { background-position-y: 67.75%; }
+.gold0   { background-position-y: 71.7%; }
+.gold1   { background-position-y: 75.7%; }
+.gold2   { background-position-y: 79.7%; }
+.gold3   { background-position-y: 83.7%; }
+.gold4   { background-position-y: 87.7%; }
+.gold5   { background-position-y: 91.68%; }
+.master   { background-position-y: 95.84%; }
+.legend   { background-position-y: 100%; }
+
+.tag-lv {
+/*
+    background: url(./images/mastery/tag_lv.png);*/
+    position: relative;
+    display: block;
+    width: 100%;  /* 130x120 */
+    height: 0;
+    padding-bottom: 18.46%;
+    background: url(./images/mastery/tag_lv.png);
+    background-size: 100% 518.58%; /* 120/23.14x100 */
+    background-position-x: 0; }
+
+.tag-lv.blue { background-position-y: 0% }
+.tag-lv.bronze { background-position-y: 24.96%; }
+.tag-lv.silver { background-position-y: 49.92%; }
+.tag-lv.gold { background-position-y: 74.88%; }
+.tag-lv.master { background-position-y: 99.84%; }
+
+
+.lv01,.lv02,.lv03,.lv04,.lv05,.lv06,.lv07,.lv08,.lv09,.lv10,.lv11,.lv12,.lv13,.lv14,.lv15,.lv16,.lv17,.lv18,.lv19,.lv20,
+.lv21,.lv22,.lv23,.lv24,.lv25,.lv26,.lv27,.lv28,.lv29,.lv30,.lv31,.lv32,.lv33,.lv34,.lv35,.lv36,.lv37,.lv38,.lv39,.lv40,
+.lv41,.lv42,.lv43,.lv44,.lv45,.lv46,.lv47,.lv48,.lv49,.lv50,.lv51,.lv52,.lv53,.lv54,.lv55,.lv56,.lv57,.lv58,.lv59,.lv60,
+.lv61,.lv62,.lv63,.lv64,.lv65,.lv66,.lv67,.lv68,.lv69,.lv70,.lv71,.lv72,.lv73,.lv74,.lv75,.lv76,.lv77,.lv78,.lv79,.lv80,
+.lv81,.lv82,.lv83,.lv84,.lv85,.lv86,.lv87,.lv88,.lv89,.lv90,.lv91,.lv92,.lv93,.lv94,.lv95,.lv96,.lv97,.lv98,.lv99,.lv100 {
+/*
+    background: url(./images/mastery/tag_lv_num.png);*/
+    position: absolute;
+    top: 20%;
+    left: 60%;
+    display: block;
+    width: 20%;  /* 30x14 */
+    height: 0;
+    padding-bottom: 9.333%;
+    background: url(./images/mastery/tag_lv_num.png);
+    background-size: 100% 9900%; /* 1386/14x100 */
+    background-position-x: 0; }
+
+.lv01 { background-position-y: 0%; }
+.lv02 { background-position-y: 1.02%; }
+.lv03 { background-position-y: 2.04%; }
+.lv04 { background-position-y: 3.06%; }
+.lv05 { background-position-y: 4.08%; }
+.lv06 { background-position-y: 5.1%; }
+.lv07 { background-position-y: 6.12%; }
+.lv08 { background-position-y: 7.14%; }
+.lv09 { background-position-y: 8.16%; }
+.lv10 { background-position-y: 9.18%; }
+.lv11 { background-position-y: 10.2%; }
+.lv12 { background-position-y: 11.22%; }
+.lv13 { background-position-y: 12.24%; }
+.lv14 { background-position-y: 13.26%; }
+.lv15 { background-position-y: 14.28%; }
+.lv16 { background-position-y: 15.3%; }
+.lv17 { background-position-y: 16.32%; }
+.lv18 { background-position-y: 17.34%; }
+.lv19 { background-position-y: 18.36%; }
+.lv20 { background-position-y: 19.38%; }
+.lv21 { background-position-y: 20.4%; }
+.lv22 { background-position-y: 21.42%; }
+.lv23 { background-position-y: 22.44%; }
+.lv24 { background-position-y: 23.46%; }
+.lv25 { background-position-y: 24.48%; }
+.lv26 { background-position-y: 25.5%; }
+.lv27 { background-position-y: 26.52%; }
+.lv28 { background-position-y: 27.54%; }
+.lv29 { background-position-y: 28.56%; }
+.lv30 { background-position-y: 29.58%; }
+.lv31 { background-position-y: 30.6%; }
+.lv32 { background-position-y: 31.62%; }
+.lv33 { background-position-y: 32.64%; }
+.lv34 { background-position-y: 33.66%; }
+.lv35 { background-position-y: 34.68%; }
+.lv36 { background-position-y: 35.7%; }
+.lv37 { background-position-y: 36.72%; }
+.lv38 { background-position-y: 37.74%; }
+.lv39 { background-position-y: 38.76%; }
+.lv40 { background-position-y: 39.78%; }
+.lv41 { background-position-y: 40.8%; }
+.lv42 { background-position-y: 41.82%; }
+.lv43 { background-position-y: 42.84%; }
+.lv44 { background-position-y: 43.86%; }
+.lv45 { background-position-y: 44.88%; }
+.lv46 { background-position-y: 45.9%; }
+.lv47 { background-position-y: 46.92%; }
+.lv48 { background-position-y: 47.94%; }
+.lv49 { background-position-y: 48.96%; }
+.lv50 { background-position-y: 49.98%; }
+.lv51 { background-position-y: 51%; }
+.lv52 { background-position-y: 52.02%; }
+.lv53 { background-position-y: 53.04%; }
+.lv54 { background-position-y: 54.06%; }
+.lv55 { background-position-y: 55.08%; }
+.lv56 { background-position-y: 56.1%; }
+.lv57 { background-position-y: 57.12%; }
+.lv58 { background-position-y: 58.14%; }
+.lv59 { background-position-y: 59.16%; }
+.lv60 { background-position-y: 60.18%; }
+.lv61 { background-position-y: 61.2%; }
+.lv62 { background-position-y: 62.22%; }
+.lv63 { background-position-y: 63.24%; }
+.lv64 { background-position-y: 64.26%; }
+.lv65 { background-position-y: 65.28%; }
+.lv66 { background-position-y: 66.3%; }
+.lv67 { background-position-y: 67.32%; }
+.lv68 { background-position-y: 68.34%; }
+.lv69 { background-position-y: 69.36%; }
+.lv70 { background-position-y: 70.38%; }
+.lv71 { background-position-y: 71.4%; }
+.lv72 { background-position-y: 72.42%; }
+.lv73 { background-position-y: 73.44%; }
+.lv74 { background-position-y: 74.46%; }
+.lv75 { background-position-y: 75.48%; }
+.lv76 { background-position-y: 76.5%; }
+.lv77 { background-position-y: 77.52%; }
+.lv78 { background-position-y: 78.54%; }
+.lv79 { background-position-y: 79.56%; }
+.lv80 { background-position-y: 80.58%; }
+.lv81 { background-position-y: 81.6%; }
+.lv82 { background-position-y: 82.62%; }
+.lv83 { background-position-y: 83.64%; }
+.lv84 { background-position-y: 84.66%; }
+.lv85 { background-position-y: 85.68%; }
+.lv86 { background-position-y: 86.7%; }
+.lv87 { background-position-y: 87.72%; }
+.lv88 { background-position-y: 88.74%; }
+.lv89 { background-position-y: 89.76%; }
+.lv90 { background-position-y: 90.78%; }
+.lv91 { background-position-y: 91.8%; }
+.lv92 { background-position-y: 92.82%; }
+.lv93 { background-position-y: 93.84%; }
+.lv94 { background-position-y: 94.86%; }
+.lv95 { background-position-y: 95.88%; }
+.lv96 { background-position-y: 96.9%; }
+.lv97 { background-position-y: 97.92%; }
+.lv98 { background-position-y: 98.94%; }
+.lv99 { background-position-y: 99.96%; }
+
+.mastery-navi {
+/*
+    background: url(./images/mastery/mastery_navi.png);*/
+    display: block;
+    width: 100%;  /* 130x168 144x0.8=115.2 */
+    height: 0;
+    padding-bottom: 18.46%;
+    background: url(./images/mastery/mastery_navi.png);
+    background-size: 100% 726%;
+    background-position-x: 0; }
+
+.mastery-navi.hart0 { background-position-y: 0% }
+.mastery-navi.hart1 { background-position-y: 16%; }
+.mastery-navi.hart2 { background-position-y: 33%; }
+.mastery-navi.hart3 { background-position-y: 49%; }
+.mastery-navi.hart4 { background-position-y: 66%; }
+.mastery-navi.hart5 { background-position-y: 82%; }
+.mastery-navi.master{ background-position-y: 99%; }
+
+.img-popup + .mastery-navi,
+.img-popup + .mastery,
+.item-icon-img + .mastery-navi,
+.item-icon-img + .mastery {
+    width: 125%;
+    padding-bottom: 23.07%;
+    margin: 2% -12.5% 0; }
+
+
+
+/*==========================================*/
+/* バッヂ系                                  */
+/*==========================================*/
+.line-badge-mix,
+.group-badge,
+.randam-badge,
+.sub-caption,
+.status-badge,
+.line-badge,
+.datetime,
+.event-badge >.round,
+.event-badge,
+.badge {
+    display: inline-block;
+    border-radius: .8vw;
+    text-align: center; }
+
+.badge {
+    min-width: 22vw;
+    padding: .1vw 1vw 0;
+    vertical-align: middle; }
+
+.upd {  /* アップデート */
+    color: #fff;
+    background: #e33; }
+.cp {   /* キャンペーン */
+    color: #fff;
+    background: #f60; }
+.ev {   /* イベント */
+    color: #000;
+    background: #fc0; }
+.maint {  /* メンテナンス */
+    color: #000;
+    background: #0c9; }
+.imp {  /* 重要 */
+    color: #000;
+    background: #e33; }
+.sorry {  /* お詫び */
+    color: #fff;
+    background: #555; }
+.limit {  /* 有料コース限定 */
+    color: #122028;
+    background: #536823; }
+.disabled .limit {
+    background: #cc0;}
+.ev2 {  /* タグ付きイベント */
+    color: #fff;
+    background: #ff0055; }
+
+
+
+.pri {
+    color: #000;
+    background: #ff0; }
+
+/* 対戦戦績  */
+.event-badge {
+/*
+    background: #90d405;
+    box-shadow: 1px 1px 0 #90d405 inset, -1px 1px 0 #90d405 inset, 1px -1px 0 #90d405 inset, -1px -1px 0 #90d405 inset;
+*/
+    background: #ff006e;
+    box-shadow: 1px 1px 0 #ff006e inset, -1px 1px 0 #ff006e inset, 1px -1px 0 #ff006e inset, -1px -1px 0 #ff006e inset; }
+
+.event-badge >.round {
+    width: 18vw;
+    color: #fff;
+ }
+
+.event-badge >.game {
+/*
+    color: #90d405;
+    background: #333;
+*/
+    width: 18vw;
+    border-radius: 0 .8vw .8vw 0;
+    color: #ff006e;
+    background: #fff; }
+
+/* 大会モード (ソロ / チーム) */
+.event-match {
+    background: linear-gradient(-75deg, #000 0%, #000 29%, #ff006e 30%, #ff006e 100%);
+    box-shadow: 1px 1px 0 #ff006e inset, -1px 1px 0 #ff006e inset, 1px -1px 0 #ff006e inset, -1px -1px 0 #ff006e inset;
+ }
+ 
+.datetime {
+    min-width: 18vw;
+    color: #fff;
+    background: #007399;
+    padding: .1vw 1vw 0;
+    vertical-align: middle; }
+
+/* チャレンジミッション */
+.cm-badge {
+    display: inline-block;
+    border-radius: .4vw;
+    text-align: center;
+    color: #000;
+    background: #cc9;
+    padding: .1vw .4vw;
+    vertical-align: middle;
+    line-height: 1;
+}
+
+.cm-dummy {
+    min-height: 120px;
+}
+
+/* タッグ設定状態 */
+.tag-badge {
+    position: relative;
+    display: inline-block;
+    width: 15vw;
+    padding: .1vw 1.5vw; }
+
+.tag-badge:nth-of-type(1) {
+    text-align: left;
+    border-radius: 2vw 0 0 2vw; }
+
+.tag-badge:nth-of-type(2) {
+    text-align: right;
+    border-radius: 0 2vw 2vw 0; }
+
+.tag-badge >.picon-wrap {
+    position: absolute;
+    bottom: 0;
+    right: .5vw;
+    width: 2vw;
+    text-align: center; }
+
+.tag-badge:nth-of-type(1) >.picon-wrap {
+    right: .5vw; }
+.tag-badge:nth-of-type(2) >.picon-wrap {
+    left: .5vw; }
+
+.tag-badge.disconnect,
+.tag-badge.connect {
+    cursor: pointer;
+}
+.tag-badge.disconnect {
+    background: #00f;}
+.tag-badge.connect {
+    background: #f00; }
+
+.tag-badge:nth-of-type(1).btn {
+    box-shadow: 2px 2px 1px rgba(255,255,255,.5) inset, -2px -2px 1px rgba(0,0,0,0.8) inset;
+}
+
+.check-connct.disabled input + .label,
+.check-connct.disabled .tag-badge {
+    cursor: default;
+}
+.check-connct.disabled {
+    opacity: .5;
+}
+
+.tag-badge.disconnect .picon,
+.tag-badge.disconnect .picon::after,
+.tag-badge.disconnect .picon::before {
+    background: #00a; }
+
+/* 店内／オンライン、シャッフル／チーム */
+.line-badge {
+    position: relative;
+    text-align: left;
+    width: 18vw;
+    padding: .1vw 1vw;  }
+
+.line-badge >.picon-wrap {
+    position: absolute;
+    bottom: 0;
+    right: .5vw;
+    width: 4.8vw;
+    text-align: center; }
+
+.line-badge.disabled {
+    opacity: 0.2;
+}
+
+.line-badge.store {
+    box-shadow: 1px 1px 0 #00f inset, -1px 1px 0 #00f inset, 1px -1px 0 #00f inset, -1px -1px 0 #00f inset;
+    background: linear-gradient(-75deg, #000 0%, #000 29%, #00f 30%, #00f 100% ); }
+
+.line-badge.online {
+    box-shadow: 1px 1px 0 #f00 inset, -1px 1px 0 #f00 inset, 1px -1px 0 #f00 inset, -1px -1px 0 #f00 inset;
+    background: linear-gradient(-75deg, #000 0%, #000 29%, #f00 30%, #f00 100% ); }
+
+/*---------- ランクマッチ バッジ ----------*/
+.line-badge.rank {
+    box-shadow: 1px 1px 0 #f60 inset, -1px 1px 0 #f60 inset, 1px -1px 0 #f60 inset, -1px -1px 0 #f60 inset;
+    background: linear-gradient(-75deg, #000 0%, #000 29%, #f60 30%, #f60 100% ); }
+
+/*---------- カジュアルマッチ バッジ ----------*/
+.line-badge.casual {
+    box-shadow: 1px 1px 0 #090 inset, -1px 1px 0 #090 inset, 1px -1px 0 #090 inset, -1px -1px 0 #090 inset;
+    background: linear-gradient(-75deg, #000 0%, #000 29%, #090 30%, #090 100% ); }
+
+
+.line-setting {
+    min-width: 18vw;
+    background: #00f; }
+
+.novice {
+    color: #ff0;
+    background: #090; }
+.senior {
+    color: #ff0;
+    background: #90c; }
+
+
+/* 人型アイコン */
+.picon {
+    position: relative;
+    display: inline-block;
+    width: 1.6vw;
+    height: .4vw;
+    margin: 0 .2vw .8vw .2vw;
+    vertical-align: bottom;
+    background-color: #fff; }
+.picon:before {
+    position: absolute;
+    top: -2.4vw;
+    left: 0;
+    content: "";
+    width: 1.6vw;
+    height: 1.6vw;
+    border-radius: .8vw;
+    background-color: #fff; }
+.picon:after {
+    position: absolute;
+    top: -0.8vw;
+    left: 0;
+    content: "";
+    width: 1.6vw;
+    height: .8vw;
+    border-radius: .8vw .8vw 0 0;
+    background-color: #fff; }
+
+.sub-caption,
+.status-badge {
+    min-width: 3em;
+    padding: .1vw .3vw 0;
+    vertical-align: middle; }
+
+/* タッグ設定 (幅指定なし) */
+.tag-badge-2 {
+    width: auto; }
+
+.status-badge {
+    color: #000;
+    background: #a1d4e5; }
+/* 未設定系 */
+.status-badge.unset {
+    background: #ff9; }
+
+.status-badge.event-entry {
+    background: #2eb8e5; }
+
+.status-badge.event-prepare {
+    background: #f79646; }
+
+.status-badge.event-start {
+    background: #f00; }
+
+.status-badge.event-end {
+    background: #090; }
+
+.sub-caption {
+    color: #122028;
+    background: #2eb8e5; }
+
+.alert-area .sub-caption {
+    color: #521427;
+    background: #ff7896;
+}
+
+.randam-badge {
+    width: 12vw;
+    font-size: 2.2vw;
+    padding: .1vw 0 0;
+    vertical-align: middle;
+    color: #000;
+    background: #fff;
+    transform: skewX(-12deg); }
+
+.tag-name {
+    min-width: 12.5em;
+    color: #fff;
+    background: #000;
+    padding: 0 1vw;
+    border-radius: .5vw;
+    text-align: center;
+}
+.name-silver {
+    color: #bbc2ca;
+}
+.name-gold {
+    color: #c9a746;
+}
+
+
+/* タッグプレート */
+.tag-wrap {
+    display: inline-block;
+    position: relative;
+    width: 64vw;
+    height: 10vw;}
+
+.tag-wrap .tag-bg,
+.tag-wrap .tag-ef,
+.tag-wrap .tag-nm { position:absolute; }
+.tag-wrap .tag-ef { z-index:3; }
+.tag-wrap .tag-nm { z-index:2; }
+.tag-wrap .tag-bg { z-index:1; }
+
+.tag-ef,
+.tag-bg {
+    width: 64vw;
+    height: 10vw; }
+
+.tag-nm {
+    width: 64vw;
+    top: 2vw;
+    text-align: center;
+    font-weight: 700;
+    text-shadow: 1px 0 1px #000, 0 1px 1px #000, -1px 0 1px #000, 0 -1px 1px #000, 2px 0 2px #000, 0 2px 2px #000; }
+
+.tag-emb {
+    width: 20vw;
+}
+
+.group-badge {
+    min-width: 18vw;
+    color: #2f727e;
+    background: #fff;
+    padding: .1vw 0 0;
+    vertical-align: middle; }
+.group-badge.shop {
+    color: #00f; }
+.group-badge.online {
+    color: #f00; }
+.group-badge.event {
+    color: #090;
+}
+
+.ticket-rank-e,
+.ticket-rank-s,
+.ticket-rank-n {
+    display: inline-block;
+    width: 4vw;
+    height: 4vw;
+    border-radius: 50% 50%;
+    text-align: center;
+    text-shadow: 1px 0 1px #000, 0 1px 1px #000, -1px 0 1px #000, 0 -1px 1px #000;}
+
+.ticket-rank-n {
+    background: #fff; }
+.ticket-rank-s {
+    background: linear-gradient(90deg, #FFFEF5 0%, #FBF663 25%, #CC9506 50%, #FFFD02 75%, #B28203 100%); }
+.ticket-rank-e {
+    background: linear-gradient(90deg, #3DC1B9 0%, #CAE409 40%, #13B8ED 60%, #C651BD 100%); }
+/*プライベートマッチ ミックス*/
+.line-badge-mix {
+    position: relative;
+    text-align: left;
+    width: 22vw;
+    padding: 0.1vw 1vw;
+ }
+
+.line-badge-mix >.mix-wrap {
+    position: absolute;
+    top: 0px;
+    width: 7vw;
+    height: 4vw;
+    right: 0.5vw;
+    display: flex;
+    justify-content: center; }
+
+/*---------- プライベートマッチ バッジ ----------*/
+.line-badge-mix.mix {
+    box-shadow: 1px 1px 0 #090 inset, -1px 1px 0 #090 inset, 1px -1px 0 #090 inset, -1px -1px 0 #090 inset;
+    background: linear-gradient(-75deg, #000 0%, #000 36%, #090 36%, #090 100%); }
+
+/*==========================================*/
+/* キーコンフォグ系                         */
+/*==========================================*/
+
+.keyconf-btn-layout {
+    position: relative;
+    width: 100%;
+    height: 78vw; }
+
+.keyconf-btn-layout .keyconf-btn {
+    position: absolute;
+    color: #233;
+    background: #fff;
+    text-align: center;
+    font-weight: 700;
+    line-height: 1;
+}
+/* LB,RB */
+.keyconf-btn-layout .keyconf-btn.rc1 {
+    width: 10vw;
+    height: 7vw;
+    border-radius: 1vw;
+    padding-top: 1.4vw; }
+/* LT,RT */
+.keyconf-btn-layout .keyconf-btn.rc2 {
+    width: 8vw;
+    height: 10vw;
+    border-radius: 1vw;
+    padding-top: 2.8vw; }
+/* XYABボタンの丸 */
+.keyconf-btn-layout .keyconf-btn.cs {
+    width: 7vw;
+    height: 7vw;
+    border-radius: 50% 50%;
+    padding-top: 1.4vw;}
+/* スティックの丸 */
+.keyconf-btn-layout .keyconf-btn.cb {
+    width: 12vw;
+    height: 12vw;
+    border-radius: 50% 50%;
+    padding-top: 3.7vw; }
+
+.keyconf-btn-layout .keyconf-wrap {
+    position: absolute; }
+
+/* LT,RT */
+.keyconf-btn-layout .keyconf-wrap:nth-of-type(2),
+.keyconf-btn-layout .keyconf-wrap:nth-of-type(1) {
+    top: 2vw;
+    width: 8vw;
+    height: 10vw; }
+/* LT */
+.keyconf-btn-layout .keyconf-wrap:nth-of-type(1) {
+    left: 2vw; }
+/* RT */
+.keyconf-btn-layout .keyconf-wrap:nth-of-type(2) {
+    right: 2vw; }
+
+/* LB,RB */
+.keyconf-btn-layout .keyconf-wrap:nth-of-type(4),
+.keyconf-btn-layout .keyconf-wrap:nth-of-type(3) {
+    top: 13.5vw;
+    width: 10vw;
+    height: 7vw; }
+/* LB */
+.keyconf-btn-layout .keyconf-wrap:nth-of-type(3) {
+    left: 1vw; }
+/* RB */
+.keyconf-btn-layout .keyconf-wrap:nth-of-type(4) {
+    right: 1vw; }
+
+/* X,Y,A,B */
+.keyconf-btn-layout .keyconf-wrap:nth-of-type(8),
+.keyconf-btn-layout .keyconf-wrap:nth-of-type(7),
+.keyconf-btn-layout .keyconf-wrap:nth-of-type(6),
+.keyconf-btn-layout .keyconf-wrap:nth-of-type(5) {
+    width: 7vw;
+    height: 7vw; }
+/* Y */
+.keyconf-btn-layout .keyconf-wrap:nth-of-type(5) {
+    top: 33vw;
+    left: 50%;
+    margin-left: -3.5vw;}
+/* X */
+.keyconf-btn-layout .keyconf-wrap:nth-of-type(6) {
+    top: 39vw;
+    left: 34vw; }
+/* B */
+.keyconf-btn-layout .keyconf-wrap:nth-of-type(7) {
+    top: 39vw;
+    right: 34vw; }
+/* A */
+.keyconf-btn-layout .keyconf-wrap:nth-of-type(8) {
+    top: 45vw;
+    left: 50%;
+    margin-left: -3.5vw; }
+
+/* LSB,RSB */
+.keyconf-btn-layout .keyconf-wrap:nth-of-type(10),
+.keyconf-btn-layout .keyconf-wrap:nth-of-type(9) {
+    width: 12vw;
+    height: 12vw; }
+/* LSB */
+.keyconf-btn-layout .keyconf-wrap:nth-of-type(9) {
+    bottom: 11vw;
+    left: 12vw; }
+/* RSB */
+.keyconf-btn-layout .keyconf-wrap:nth-of-type(10) {
+    bottom: 11vw;
+    right: 12vw; }
+
+/* キーコンフィグ */
+.select-box.sp {
+    width: 32vw;
+}
+.select-box.sp::before {
+    top: 0;
+    right: 0;
+    width: 6vw;
+    height: 7.6vw;
+    /*  background: #333;*/
+    z-index: 1;
+}
+.select-box.sp::after {
+    top: 3vw;
+    right: 1vw;
+    width: 3.9vw;
+    height: 2.2vw;
+    z-index: 1;
+}
+.select-box.sp select {
+    font-size: 3.2vw;
+    height: 8vw;
+    /*  background: #222;*/
+}
+
+.select-box.sp select:focus {
+    position: relative;
+    box-shadow:0 0 0 3px #ff0;
+}
+
+.keyconf {
+    position: absolute;}
+.key-lt {
+    top: 2vw;
+    left: 12vw; }
+.key-rt {
+    top: 2vw;
+    right: 12vw; }
+.key-lb {
+    top: 13vw;
+    left: 12vw; }
+.key-rb {
+    top: 13vw;
+    right: 12vw; }
+.key-y {
+    top: 24vw;
+    left: 27.5vw; }
+.key-x {
+    top: 39vw;
+    left: 2vw; }
+.key-b {
+    top: 39vw;
+    right: 2vw; }
+.key-a {
+    top: 53vw;
+    left: 27.5vw; }
+
+.key-lsb {
+    bottom: 2vw;
+    left: 2vw; }
+.key-rsb {
+    bottom: 2vw;
+    right: 2vw; }
+
+/* New */
+
+.keyconf-text,
+.keyconf-mark {
+    position: absolute;
+}
+
+.keyconf-text.active {
+    color: #ff0; }
+.keyconf-mark.active {
+    border: 3px solid #ff0; }
+
+.keyconf-mark.rt,
+.keyconf-mark.lt {
+    top: 5%;
+    width: 7vw;
+    height: 8vw;
+
+    border-radius: 1vw; }
+.keyconf-mark.lt {
+    left: 28.5%; }
+.keyconf-mark.rt {
+    right: 28.5%; }
+
+.keyconf-mark.rb,
+.keyconf-mark.lb {
+    top: 12.5%;
+    width: 8vw;
+    height: 5vw;
+    border-radius: 1vw; }
+.keyconf-mark.lb {
+    left: 27.5%; }
+.keyconf-mark.rb {
+    right: 27.5%; }
+
+.keyconf-mark.cb,
+.keyconf-mark.ca,
+.keyconf-mark.cx,
+.keyconf-mark.cy {
+    width: 6vw;
+    height: 6vw;
+    border-radius: 50% 50%;
+}
+.keyconf-mark.cy {
+    top: 36.5%;
+    right: 29.2%; }
+.keyconf-mark.cx {
+    top: 40.2%;
+    right: 33.6%; }
+.keyconf-mark.cb {
+    top: 40.2%;
+    right: 24.6%; }
+.keyconf-mark.ca {
+    top: 43.9%;
+    right: 29.2%; }
+
+.keyconf-mark.rsb,
+.keyconf-mark.lsb {
+    top: 45.5%;
+    width: 8.4vw;
+    height: 8.4vw;
+    border-radius: 50% 50%;
+}
+.keyconf-mark.lsb {
+    left: 36.7%; }
+.keyconf-mark.rsb {
+    right: 36.7%; }
+
+.keyconf-text.lt {
+    top: 12%;
+    left: 2%; }
+.keyconf-text.rt {
+    top: 12%;
+    right: 2%; }
+.keyconf-text.lb {
+    top: 36%;
+    left: 2%; }
+.keyconf-text.rb {
+    top: 36%;
+    right: 2%; }
+.keyconf-text.cy {
+    top: 55.5%;
+    left: 26%; }
+.keyconf-text.cx {
+    top: 65.5%;
+    left: 6%; }
+.keyconf-text.cb {
+    top: 65.5%;
+    right: 6%; }
+.keyconf-text.ca {
+    top: 75.5%;
+    left: 26%; }
+.keyconf-text.lsb {
+    top: 79.2%;
+    left: 2%; }
+.keyconf-text.rsb {
+    top: 79.2%;
+    right: 2%; }
+
+.keyconf-layout {
+    position: relative;
+    width: 100%;
+    height: 0;
+    padding-bottom: 120%; }
+
+.controller-front-img,
+.controller-side-img {
+    position: absolute;
+    left: 50%;
+    width: 60%;
+    transform: translateX(-50%); }
+.controller-side-img {
+    top: 1%; }
+.controller-front-img {
+    top: 28%; }
+
+.keyconf {
+    position: absolute; }
+.keyconf.lt {
+    top: 18%;
+    left: 1%; }
+
+.keyconf.rt {
+    top: 18%;
+    right: 1%; }
+
+.keyconf.lb {
+    top: 28%;
+    left: 1%; }
+
+.keyconf.rb {
+    top: 28%;
+    right: 1%; }
+
+.keyconf.cy {
+    top: 55%;
+    left: 50%;
+    transform: translateX(-50%); }
+.keyconf.cx {
+    top: 65%;
+    left: 11%; }
+.keyconf.cb {
+    top: 65%;
+    right: 11%; }
+.keyconf.ca {
+    top: 75%;
+    left: 50%;
+    transform: translateX(-50%); }
+
+.keyconf.lsb {
+    top: 85%;
+    left: 1%; }
+.keyconf.rsb {
+    top: 85%;
+    right: 1%; }
+
+
+
+
+
+/*==========================================*/
+/* サイトロゴフィルタ                       */
+/*==========================================*/
+.site-logo {
+    width: 100vw;  /* 768x311 */
+    height: 40.5vw;
+    margin-top: 4vw;
+    margin-bottom: 8vw;
+  }
+
+.entry {
+    position: relative;
+    display: block;
+    width: 90%;    /* 572x130 */
+    height: 0;
+    padding-bottom: 20.45%;
+    margin: 0 auto 10%;
+ }
+
+.entry img {
+    position: absolute;
+    left: 50%;
+    width: 100%;
+    transform: translate(-50%);
+}
+.entry .btn-anime {
+    animation: entry-anime 1s ease-in-out infinite alternate;
+    opacity: 0;
+}
+@keyframes entry-anime {
+	0% {
+		opacity: 0;
+	}
+	50% {
+		opacity: 1;
+	}
+	100% {
+		opacity: 0;
+	}
+}
+/* 参戦機体リンクボタン */
+.btn-ms-detail {
+    position: relative;
+    display: block;
+    width: 90%;
+    height: 0;
+    padding-bottom: 12%;
+    margin: 0 auto 10%;
+ }
+
+/*==========================================*/
+/* バナー画像                                */
+/*==========================================*/
+.banner {
+    display: block;
+    width: 84%;
+    margin: 0 auto 3%;
+    text-align: center;
+    line-height: 1.2; }
+
+.banner img {
+    box-shadow: 0 0.3vw 0.3vw 0.3vw rgba(0, 16, 32, 0.3);
+    box-shadow: 0 2px 2px 2px rgba(0, 16, 32, 0.3); }
+
+/*==========================================*/
+/* 汎用クラス                               */
+/*==========================================*/
+.ds-b {
+    display: block; }
+.ds-ib {
+    display: inline-block; }
+
+.ds-t {
+    display: table; }
+.ds-tc {
+    display: table-cell; }
+
+/* Flex */
+.ds-fx {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    margin: 0 auto; }
+
+.ds-ifx {
+    display: inline-flex; }
+
+/* 縦配置 */
+.fx-column {
+    flex-direction:column; }
+
+/* 均等配置 */
+.fx-evenly > *{
+    flex-basis: 100%; }
+
+/* 折り返し */
+.fx-wrap {
+    flex-wrap: wrap;}
+
+.fx-va-sb {
+    align-content: space-between;}
+
+/* 垂直左寄せ */
+.fx-va-s {
+    align-items: start; }
+/* 垂直中央寄せ */
+.fx-va-c {
+    align-items: center; }
+/* 垂直下寄せ */
+.fx-va-e {
+    align-items: flex-end; }
+/* ベースライン寄せ */
+.fx-va-b {
+    align-items: baseline; }
+
+/* 水平左寄せ */
+.fx-hz-s {
+    justify-content: flex-start; }
+/* 水平右寄せ */
+.fx-hz-e {
+    justify-content: flex-end; }
+/* 水平中央寄せ */
+.fx-hz-c {
+    justify-content: center; }
+/* 水平中央均一 */
+.fx-hz-u {
+    justify-content: space-around; }
+
+/* 子各々の上下位置指定 */
+.fx-item-s {
+    align-self: flex-start; }
+.fx-item-e {
+    align-self: flex-end; }
+.fx-item-c {
+    align-self: center; }
+
+
+/* フォントサイズ */
+.fz-xs {
+    font-size: 2.8vw;}
+.fz-ss {
+    font-size: 3vw;}
+.fz-s {
+    font-size: 3.6vw;}
+.fz-m {
+    font-size: 4vw;}
+.fz-l {
+    font-size: 4.6vw;}
+.fz-ll {
+    font-size: 5vw;}
+.fz-xl {
+    font-size: 6.4vw;}
+
+.w100 {
+    width: 100%; }
+.w95 {
+    width: 95%; }
+.w90 {
+    width: 90%; }
+.w85 {
+    width: 85%; }
+.w80 {
+    width: 80%; }
+.w75 {
+    width: 75%; }
+.w70 {
+    width: 70%; }
+.w65 {
+    width: 65%; }
+.w60 {
+    width: 60%; }
+.w55 {
+    width: 55%; }
+.w50 {
+    width: 50%; }
+.w45 {
+    width: 45%; }
+.w40 {
+    width: 40%; }
+.w35 {
+    width: 35%; }
+.w30 {
+    width: 30%; }
+.w25 {
+    width: 25%; }
+.w20 {
+    width: 20%; }
+.w15 {
+    width: 15%; }
+.w10 {
+    width: 10%; }
+.w5 {
+    width: 5%; }
+
+.h100 {
+    height: 100%; }
+
+/* 点滅 */
+.blinking {
+    animation: blink .4s ease-in-out infinite alternate;
+}
+@-webkit-keyframes blink{
+    0% {opacity:0;}
+    100% {opacity:1;}
+}
+@-moz-keyframes blink{
+    0% {opacity:0;}
+    100% {opacity:1;}
+}
+@keyframes blink{
+    0% {opacity:0;}
+    100% {opacity:1;}
+}
+
+.lh-1 {
+    line-height: 1; }
+
+/* フォント太さ */
+.fw-n {
+    font-weight: 400; }
+.fw-b {
+    font-weight: 700; }
+
+/* 斜体スタイル */
+.italic {
+    font-style: italic; }
+.underline {
+    text-decoration: underline; }
+
+.ellipsis {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis; }
+
+/* リスト※とか */
+.indent {
+    text-indent: -1em;
+    padding-left: 1em; }
+
+.ta-l {
+    text-align: left; }
+.ta-r {
+    text-align: right; }
+.ta-c {
+    text-align: center; }
+.va-t {
+    vertical-align: top; }
+.va-b {
+    vertical-align: bottom; }
+.va-m {
+    vertical-align: middle; }
+
+/* テキスト最終の折り返し行の寄せ方※右寄せテキストの文字数多いケースで最終折り返しを左にしたい場合 */
+.tl-c, .tl-r, .tl-l {
+    text-align: justify; }
+.tl-l {
+    text-align-last: left; }
+.tl-r {
+    text-align-last: right; }
+.tl-c {
+    text-align-last: center; }
+
+/* マ－ジン */
+.ma-0 {
+    margin: 0; }
+.mx-auto {
+    margin: 0 auto;}
+.ma-ss, .my-ss, .mt-ss {
+    margin-top: 1vw; }
+.ma-ss, .my-ss, .mb-ss {
+    margin-bottom: 1vw; }
+.ma-ss, .mx-ss, .ml-ss {
+    margin-left: 1vw; }
+.ma-ss, .mx-ss, .mr-ss {
+    margin-right: 1vw; }
+
+.ma-s, .my-s, .mt-s {
+    margin-top: 2vw; }
+.ma-s, .my-s, .mb-s {
+    margin-bottom: 2vw; }
+.ma-s, .mx-s, .ml-s {
+    margin-left: 2vw; }
+.ma-s, .mx-s, .mr-s {
+    margin-right: 2vw; }
+
+.ma-m, .my-m, .mt-m {
+    margin-top: 3vw; }
+.ma-m, .my-m, .mb-m {
+    margin-bottom: 3vw; }
+.ma-m, .mx-m, .ml-m {
+    margin-left: 3vw; }
+.ma-m, .mx-m, .mr-m {
+    margin-right: 3vw; }
+
+.ma-l, .my-l, .mt-l {
+    margin-top: 5vw; }
+.ma-l, .my-l, .mb-l {
+    margin-bottom: 5vw; }
+.ma-l, .mx-l, .ml-l {
+    margin-left: 5vw; }
+.ma-l, .mx-l, .mr-l {
+    margin-right: 5vw; }
+
+.ma-ll, .my-ll, .mt-ll {
+    margin-top: 8vw; }
+.ma-ll, .my-ll, .mb-ll {
+    margin-bottom: 8vw; }
+.ma-ll, .mx-ll, .ml-ll {
+    margin-left: 8vw; }
+.ma-ll, .mx-ll, .mr-ll {
+    margin-right: 8vw; }
+
+/* ネガティブマ－ジン */
+.ma-ss-ng, .my-ss-ng, .mt-ss-ng {
+    margin-top: -1vw; }
+.ma-ss-ng, .my-ss-ng, .mb-ss-ng {
+    margin-bottom: -1vw; }
+.ma-ss-ng, .mx-ss-ng, .ml-ss-ng {
+    margin-left: -1vw; }
+.ma-ss-ng, .mx-ss-ng, .mr-ss-ng {
+    margin-right: -1vw; }
+
+.ma-s-ng, .my-s-ng, .mt-s-ng {
+    margin-top: -2vw; }
+.ma-s-ng, .my-s-ng, .mb-s-ng {
+    margin-bottom: -2vw; }
+.ma-s-ng, .mx-s-ng, .ml-s-ng {
+    margin-left: -2vw; }
+.ma-s-ng, .mx-s-ng, .mr-s-ng {
+    margin-right: -2vw; }
+
+.ma-m-ng, .my-m-ng, .mt-m-ng {
+    margin-top: -3vw; }
+.ma-m-ng, .my-m-ng, .mb-m-ng {
+    margin-bottom: -3vw; }
+.ma-m-ng, .mx-m-ng, .ml-m-ng {
+    margin-left: -3vw; }
+.ma-m-ng, .mx-m-ng, .mr-m-ng {
+    margin-right: -3vw; }
+
+.ma-l-ng, .my-l-ng, .mt-l-ng {
+    margin-top: -5vw; }
+.ma-l-ng, .my-l-ng, .mb-l-ng {
+    margin-bottom: -5vw; }
+.ma-l-ng, .mx-l-ng, .ml-l-ng {
+    margin-left: -5vw; }
+.ma-l-ng, .mx-l-ng, .mr-l-ng {
+    margin-right: -5vw; }
+
+/* パディング */
+.pa-0 {
+    padding: 0 !important; }
+.pt-n {
+    padding-top: 0; }
+.pa-ss, .py-ss, .pt-ss {
+    padding-top: 1vw; }
+.pa-ss, .py-ss, .pb-ss {
+    padding-bottom: 1vw; }
+.pa-ss, .px-ss, .pl-ss {
+    padding-left: 1vw; }
+.pa-ss, .px-ss, .pr-ss {
+    padding-right: 1vw; }
+
+.pa-s, .py-s, .pt-s {
+    padding-top: 2vw; }
+.pa-s, .py-s, .pb-s {
+    padding-bottom: 2vw; }
+.pa-s, .px-s, .pl-s {
+    padding-left: 2vw; }
+.pa-s, .px-s, .pr-s {
+    padding-right: 2vw; }
+
+.pa-m, .py-m, .pt-m {
+    padding-top: 3vw; }
+.pa-m, .py-m, .pb-m {
+    padding-bottom: 3vw; }
+.pa-m, .px-m, .pl-m {
+    padding-left: 3vw; }
+.pa-m, .px-m, .pr-m {
+    padding-right: 3vw; }
+
+.pa-l, .py-l, .pt-l {
+    padding-top: 5vw; }
+.pa-l, .py-l, .pb-l {
+    padding-bottom: 5vw; }
+.pa-l, .px-l, .pl-l {
+    padding-left: 5vw; }
+.pa-l, .px-l, .pr-l {
+    padding-right: 5vw; }
+
+.pa-ll, .py-ll, .pt-ll {
+    padding-top: 7vw; }
+.pa-ll, .py-ll, .pb-ll {
+    padding-bottom: 7vw; }
+.pa-ll, .px-ll, .pl-ll {
+    padding-left: 7vw; }
+.pa-ll, .px-ll, .pr-ll {
+    padding-right: 7vw; }
+
+.pos-rel {
+    position: relative; }
+.pos-abs {
+    position: absolute;}
+
+.pos-sticky {
+    postion: -webkit-sticky;
+    position: sticky;
+
+}
+.tw-a {
+    text-wrap: auto;
+}
+/*==========================================*/
+/* ロケテストアンケート                      */
+/*==========================================*/
+/*.prompt-area label {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  font-size: 4vw;
+  padding: 2vw 1vw;
+  cursor: pointer; }
+.prompt-area label p {
+  width: 80vw;
+  padding: 0; }
+.prompt-area input[type="checkbox"],
+.prompt-area input[type="radio"] {
+  width: 5vw;
+  height: 5vw;
+  margin-right: 1vw;
+  vertical-align: middle;
+  cursor: pointer; }
+.research .col-stand {
+  font-size: 4vw;
+  margin-bottom: 3vw; }
+.research textarea {
+  font-size: 3.6vw; }
+*/
+/* JavaScriptが有効な場合、対象を隠す */
+/*html.enable-javascript .slider-wrap {
+  visibility: hidden; }
+*/
+/* 画像すべてを読み終えたら、対象を表示する */
+/*html.enable-javascript.window-load .slider-wrap {
+  visibility: visible; }
+*/
+
+.class-img {
+    width: 16vw;
+    vertical-align: middle;}
+
+.class-img1 {
+    width: 20vw;
+    vertical-align: middle;
+}
+
+/*　対戦戦績詳細 スコア */
+.battle-score > div:first-child,
+.battle-member > div:first-child {
+    position: relative; }
+
+/*　対戦戦績詳細 メンバー */
+.battle-member div:first-child {
+    width: 22vw; }
+
+.battle-member div:last-of-type {
+    width: 78vw; }
+
+/* item-icon-imgのサイズ*/
+.battle-score > div:first-child {
+    width: 24vw;}
+
+.battle-score .ranking-img {
+    position: absolute;
+    bottom: -1vw;
+    left: 0;
+}
+.battle-score >.ds-fx > div {
+    width: 33vw; }
+
+.battle-score >.ds-fx > div:first-of-type dt {
+    width: 12vw; }
+
+.battle-score >.ds-fx > div:last-of-type dt {
+    width: 18vw; }
+
+
+/* 対戦スコア順位 */
+icom-ranking-wrap {
+    position: relative; }
+
+.icom-ranking-wrap .ranking0 {
+    position: absolute;
+    top: 60%;
+    left: 5%;
+    width: 16vw;
+    text-shadow: 1px 0 1px #000, 0 1px 1px #000, -1px 0 1px #000, 0 -1px 1px #000, 2px 0 2px #000, 0 2px 2px #000, 4px 4px 4px #000; }
+
+.icom-ranking-wrap .ranking-img {
+    position: absolute;
+    top: 50%;
+    left: 9.5%;
+    width: 13vw;
+    background: radial-gradient(ellipse farthest-side, rgba(0,0,0,.8) 0%, rgba(0,0,0,0) 100%);}
+
+
+/*==========================================*/
+/* 画像ランキングとテキストランキング*/
+/*==========================================*/
+
+/* 戦績MSアイコンに付き順位画像とテキスト */
+.ranking0 {
+    display: inline-block;
+    /*  width: 15vw;*/
+    margin-left: -1vw;
+    margin-bottom: 1vw; /* 画像との差異 */
+    /*  flex-basis: 15vw;*/
+    /*  text-align: right;*/
+    text-shadow: 1px 0 1px #000, 0 1px 1px #000, -1px 0 1px #000, 0 -1px 1px #000, 2px 0 2px #000, 0 2px 2px #000; }
+
+/*==========================================*/
+/* タッグ対戦ポイント（ランキング） */
+/*==========================================*/
+
+/* TAGレベル */
+.ds-fx.fx-va-c.fx-hz-s + .tag-lv-right {
+    width: 30%;
+    margin-left: 70%; }
+
+/*==========================================*/
+/* itemリストの左付きのランキング帯 */
+/*==========================================*/
+.rank-band0::before,
+.rank-band3::before,
+.rank-band2::before,
+.rank-band1::before {
+    position: absolute;
+    top: 0;
+    /*  left: -10%;*/
+    /*  width: 35%;*/
+    width: 2%;
+    height: 100%;
+    /*  transform:skewX(-20deg);*/
+    content: ""; }
+
+.rank-band0::before {
+    background: rgba(0,0,0, .8); }
+.rank-band1::before {
+    background: linear-gradient(0deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 1) 1%,  rgba(247, 177, 0, 1) 50%, rgba(255, 213, 0, 1) 51%, rgba(255, 255, 255, 1) 99%, rgba(255, 255, 255, 0) 100%); }
+.rank-band2::before {
+    background: linear-gradient(0deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 1) 1%, rgba(109, 117, 128, 1) 50%, rgba(172, 181, 191, 1) 51%, rgba(255, 255, 255, 1) 99%, rgba(255, 255, 255, 0) 100%); }
+.rank-band3::before {
+    background: linear-gradient(0deg, rgba(255, 174, 82, 0) 0%, rgba(255, 174, 82, 1) 1%, rgba(145, 73, 23, 1) 50%, rgba(176, 105, 26, 1) 51%, rgba(255, 214, 153, 1) 99%, rgba(255, 214, 153, 0) 100%); }
+
+/*==========================================*/
+/* ランキング変動  */
+/*==========================================*/
+.ranking-flu {
+    width: 16vw;
+    height: 5vw;
+    padding: 0 0.5vw;
+    text-align: center;
+    background: rgba(0,0,0,.5);
+    border: 0.2vw solid #fff;
+    border-radius: 1vw; }
+
+/* メッセージのキー操作矢印と共有 */
+.ranking-flu .drc-arrow {
+    margin-left: 1vw;
+    padding: 0 0 0 2vw; /* 「―」の幅 */
+}
+/* ▲ */
+.ranking-flu .drc-arrow::before {
+    width: 2vw;
+    height: 2vw;
+    border: 2vw solid transparent;
+    border-left-width: 2vw; /* 三角の高さ */
+    border-left-style: solid; }
+/* ■ */
+.ranking-flu .drc-arrow::after {
+    left: 0.6vw;  /* 四角位置 */
+    height: 2vw;
+    border-left-width: 2vw; /* 三角を突き抜けない高さ */
+    border-left-style: solid;}
+
+.ranking-flu .drc-arrow.up {
+    margin-bottom: -2.5vw; }
+
+.ranking-flu .drc-arrow.down {
+    margin-top: -2.5vw; }
+/* 変動なし横棒 */
+.ranking-flu .drc-arrow.same::before {
+    display: none; }
+
+.ranking-flu .drc-arrow.same::after {
+    left: 5vw;  /* 四角位置 */
+    height: .4vw;
+    border-left-width: 2.4vw;
+    border-left-color: #fff; }
+
+.ranking-flu .drc-arrow.up::before,
+.ranking-flu .drc-arrow.up::after {
+    border-left-color: #f00; }
+
+.ranking-flu .drc-arrow.down::before,
+.ranking-flu .drc-arrow.down::after {
+    border-left-color: #06f; }
+
+@-moz-document url-prefix() {
+    .ranking-flu .drc-arrow::before {
+        margin-top: -1.8vw; }
+}
+
+
+.burst-img {
+/*
+    background: url(../images/common/burst_mark.png);
+*/
+    display: inline-block;
+    width: 10vw;
+    height: 0;
+    padding-bottom: 10vw;
+    background: url(../images/common/burst_mark.png);
+    background-size: 500% 100%;
+    filter: drop-shadow(0 0 .5vw #fff);
+    -webkit-filter: drop-shadow(0 0 .5vw #fff); }
+
+.burst-img.sho {
+    background-position: 0 0; }
+.burst-img.ext {
+    background-position: 25% 0; }
+.burst-img.fig {
+    background-position: 50% 0; }
+.burst-img.ver {
+    background-position: 75% 0; }
+
+.burst-img.sho + span {
+    text-shadow: 0 0 1vw #3ff; }
+.burst-img.ext + span {
+    text-shadow: 0 0 1vw #3f3; }
+.burst-img.fig + span {
+    text-shadow: 0 0 1vw #f63; }
+.burst-img.ver + span {
+    text-shadow: 0 0 1vw #ff3; }
+
+/* お気に入り機体専用カスタマイズ */
+.item-btn-layout > *:first-of-type {
+    width: 100%; }
+/* ボタン */
+.item-btn-layout .btn-base {
+    width: 12vw; }
+/* アイコン */
+.item-btn-layout .item-icon-img {
+    width: 18vw; }
+
+
+img.di sabled {
+    opacity: .2;
+}
+
+.custom-text {
+    line-height: 2;
+    padding-right: 1em; }
+
+.custom-text .text3,
+.custom-text .text2,
+.custom-text .text1 {
+    position: relative;
+    color: #bee6f0;
+    border-bottom: 1px solid #bee6f0;
+    margin-left: 1em;
+    margin-right: 0.2em; }
+
+.custom-text .text3::before,
+.custom-text .text2::before,
+.custom-text .text1::before {
+    position: absolute;
+    top: 0.5em;
+    left: -0.9em;
+}
+/* ミッション */
+.prompt-area.custom-text .text3,
+.prompt-area.custom-text .text2,
+.prompt-area.custom-text .text1 {
+  color: #fff;
+  border-bottom: 1px solid #fff;
+}
+
+.text1::before {
+    content: "①"; }
+
+.text2::before {
+    content: "②"; }
+
+.text3::before {
+    content: "③"; }
+
+.icon-shirt {
+    position: absolute;
+    top: 13vw;
+    right: 0;
+    width: 4vw;
+    height: 4vw;
+    background: rgba(0,0,0,0.5);
+    /*    border-radius: 1vw;
+        box-shadow: 1px 1px 0 #ccc inset, -1px 1px 0 #333 inset, 1px -1px 0 #333 inset, -1px -1px 0 #000 inset;*/
+}
+.icon-shirt::before {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 3vw;
+    height: 3vw;
+    transform: translate(-50%, -50%);
+    content: "";
+    background: url(../images/common/shirt_icon.png);
+    background-size: contain;
+}
+
+.item-icon-img {
+    width: 100%;
+    height: auto;
+}
+
+.award {
+    display: inline-block;
+    width: 100%;/* 230x208 */
+    height: 0;
+    padding-bottom: 90.4%;
+    background: url(../images/common/award.png);
+    background-size: calc(1150 / 230 * 100%) calc(416 / 208 * 100%);}
+.award.platinum.null {
+    background-position: 0 0;}
+.award.gold.null {
+    background-position: 25% 0;}
+.award.silver.null {
+    background-position: 50% 0;}
+.award.bronze.null {
+    background-position: 75% 0;}
+.award.normal.null {
+    background-position: 100% 0;}
+.award.platinum {
+    background-position: 0 100%;}
+.award.gold {
+    background-position: 25% 100%;}
+.award.silver {
+    background-position: 50% 100%;}
+.award.bronze {
+    background-position: 75% 100%;}
+.award.normal {
+    background-position: 100% 100%;}
+
+.award-layout {
+    position: relative;
+    height: 0;
+    padding-bottom: 7%;
+}
+.award-layout .award:nth-of-type(n) {
+    position: absolute;
+    bottom: 0;
+    width: 20%;
+    height: 0;
+    padding-bottom: 20%;
+}
+.award-layout .award:nth-of-type(1) {
+    right: -2%;
+}
+.award-layout .award:nth-of-type(2) {
+    right: 18%;
+}
+.award-layout .award:nth-of-type(3) {
+    right: 38%;
+}
+.award-layout .award:nth-of-type(4) {
+    right: 58%;
+}
+.award-layout .award:nth-of-type(5) {
+    right: 78%;
+}
+.tag-award {
+    display: inline-block;
+    width: 100%;/* 112x94 */
+    height: 0;
+    padding-bottom: 174%;
+    background: url(../images/common/tag_award.png);
+    background-size: calc(112 / 56 * 100%) calc(94 / 94 * 100%);
+    background-position: 0 0; }
+
+.tag-award.null {
+    background-position: 100% 0;}
+
+
+.stage-s-img {
+    width: 100%;
+    height: auto;
+}
+
+/* チームアワード (達成 / 未達) アイコン */
+/*.team_award_empty {
+    display: inline-block;
+    width: 100%;* 112x94 *
+    height: 0;
+    padding-bottom: 100%;
+    background: url(./images/xb_img/xb_common/team_award_empty.png);
+    background-size: calc(56 / 56 * 100%) calc(56 / 56 * 100%);
+    background-position: 0 0;
+ }
+*/
+.team-award {
+    display: inline-block;
+    width: 100%;/* 112x94 */
+    height: 0;
+    padding-bottom: 174%;
+    background: url(../images/common/team_award.png);
+    background-size: calc(112 / 56 * 100%) calc(94 / 94 * 100%);
+    background-position: 0 0;
+ }
+.team-award.null {
+    background-position: 100% 0;}
+
+
+
+
+/*==========================================*/
+/* プロフィール */
+/*==========================================*/
+
+.profile ul>.item>div {
+    position: relative;
+    width: 100%; /* 720x460 */
+    height: 0;
+    padding-top: 64%;
+    margin-bottom: 3%;
+    background: url(../images/common/profile_bg.png) 0 0 / 100% 100%; }
+
+/* comtent line hide */
+.profile ul::before {
+    display: none;
+}
+
+.profile ul>.item>div .name-class-wrap {
+    position: absolute;
+    top: 2%;
+    left: 0;
+    width: 100%;
+}
+.profile ul>.item>div .name-class-wrap .class-large-img {
+    width: 89%;
+}
+.profile ul>.item>div .name-class-wrap .name {
+    position: absolute;
+    top: 20%;
+    left: 4%;
+    width: 58%;
+    text-align: center;
+}
+
+
+/* プレイヤーネームテキストカラー：ブルー */
+.profile ul>.item>div .name-class-wrap .player-name-blue {
+    color: #99ccff;
+ }
+
+/* プレイヤーネームテキストカラー：ブロンズ */
+.profile ul>.item>div .name-class-wrap .player-name-bronze {
+    color: #ffbc8c;
+    background: -webkit-linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, #ffbc8c 1%, #f28e6d 50%, #ffbc8c 51%, #ffbc8c 99%, rgba(255, 255, 255, 0) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+ }
+
+/* プレイヤーネームテキストカラー：シルバー */
+.profile ul>.item>div .name-class-wrap .player-name-silver {
+    color: #eae5ff;
+    background: -webkit-linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, #eae5ff 1%, #bbb6f2 50%, #eae5ff 51%, #eae5ff 99%, rgba(255, 255, 255, 0) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+/* プレイヤーネームテキストカラー：ゴールド */
+.profile ul>.item>div .name-class-wrap .player-name-gold {
+    color: #ffffb2;
+    background: -webkit-linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, #ffffb2 1%, #ffcc66 50%, #ffffb2 51%, #ffffb2 99%, rgba(255, 255, 255, 0) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+ }
+
+
+
+/* プレイヤー ID */
+.profile ul>.item>div .player-id-wrap {
+    position: absolute;
+    top: 20.0%;
+    left: 7%;
+}
+.profile ul>.item>div .player-id-wrap .player-id {
+    text-align: center;
+}
+
+/* Twitter ID */
+.profile ul>.item>div .twitter-id-wrap {
+    position: absolute;
+    top: 43.5%;
+    left: 34%;
+/*background-color: #F0F;*/
+}
+
+/* ランクアイコン */
+.profile .rank-icon {
+    position: absolute;
+    top: 41.0%;
+    right: 2.5%;
+}
+
+/* プレイヤーレベルアイコン */
+.profile .player-lv-icon {
+    position: absolute;
+    top: 15.0%;
+    right: 10.5%;
+}
+
+.title-wrap .title-ef,
+.title-wrap .title-bg {
+    width: 100%;
+}
+.profile ul>.item>div .title-wrap {
+    position: absolute;
+    top: 19.5%;
+    right: 2.2%;
+    width: 36.6%; }
+
+/* 220x40 */
+.profile ul>.item>div .title-wrap .title-ornament,
+.profile ul>.item>div .title-wrap .title-moji {
+    top: 18%; }
+
+.title-bg,
+.title-ornament {
+    z-index: 1;
+}
+.title-ef,
+.title-moji {
+    z-index: 2;
+}
+.title-ef.pr-low {
+    z-index: 1;
+}
+
+/* 戦績 */
+.profile ul>.item>div>div:nth-of-type(3) {
+    position: absolute;
+    top: 34%;
+    right: 1.2%;
+    width: 76%;
+}
+.profile ul>.item>div>div:nth-of-type(3)>p:nth-of-type(1) {
+    position: absolute;
+    right: 66%;
+}
+.profile ul>.item>div>div:nth-of-type(3)>p:nth-of-type(2) {
+    position: absolute;
+    right: 33%;
+}
+.profile ul>.item>div>div:nth-of-type(3)>p:nth-of-type(3) {
+    position: absolute;
+    right: 6%;
+}
+.profile ul>.item>div>p:nth-of-type(1) {
+    position: absolute;
+    top: 48%;
+    right: 9%;
+}
+.profile ul>.item>div .ms-name-img {
+    position: absolute;
+    top: 61%;
+    left: 26%;
+    width: 65%;
+}
+/* メイン機体 */
+.profile ul>.item>div>div:nth-of-type(4) {
+    position: absolute;
+    top: 32%;
+    left: 1.4%;
+}
+/* サブ機体 */
+/*.profile ul>.item>div>div:last-of-type {
+    position: absolute;
+    bottom: -5.8%;
+    left: .6%;
+    width: 100%;}
+*/
+.profile ul>.item>div>div:last-of-type>.w20 {
+    position: absolute;
+    bottom: -5.8%;
+    width: 16%;
+}
+.profile ul>.item>div>div:last-of-type>.w20:nth-of-type(1) {
+    left: .6%;
+}
+.profile ul>.item>div>div:last-of-type>.w20:nth-of-type(2) {
+    left: 21%;
+}
+.profile ul>.item>div>div:last-of-type>.w20:nth-of-type(3) {
+    left: 41.5%;
+}
+.profile ul>.item>div>div:last-of-type>.w20:nth-of-type(4) {
+    left: 61.8%;
+}
+.profile ul>.item>div>div:last-of-type>.w20:nth-of-type(5) {
+    left: 82.4%;
+}
+
+img.disabled {
+    opacity: .3;
+}
+
+/* ==========================================================================
+ゲージ
+========================================================================== */
+.score-graph {
+    position: relative;
+    width: 100%;
+    height: 2.4vw;
+    padding: .4vw;
+    /*border-top: 2px solid #999;
+    border-bottom: 2px solid #999;
+    border-left: 3px solid #999;
+    border-right: 3px solid #999;*/
+    background: #ccc;
+    /*box-shadow: 0 2px 2px rgba(0,0,0,.5);*/
+    /*  transform: skewX(-45deg);*/
+}
+
+.score-graph:before{
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    content: " ";
+    border: 1px solid #000;
+    box-sizing: border-box;
+    background: #333;
+    background: linear-gradient(0deg,#333 20%,#000 100%);
+    background: -webkit-linear-gradient(90deg,#333 20%,#000 100%);
+}
+.score-graph .scale {
+    position: absolute;
+    bottom: 0;
+    width: .5%;
+    height: 100%;
+    background: rgba(0,0,0,.7);
+}
+/*
+.score-graph .scale:nth-of-type(1) { left: 10%;}
+.score-graph .scale:nth-of-type(2) { left: 20%;}
+.score-graph .scale:nth-of-type(3) { left: 30%;}
+.score-graph .scale:nth-of-type(4) { left: 40%;}
+.score-graph .scale:nth-of-type(5) { left: 50%; width: 1%;}
+.score-graph .scale:nth-of-type(6) { left: 60%;}
+.score-graph .scale:nth-of-type(7) { left: 70%;}
+.score-graph .scale:nth-of-type(8) { left: 80%;}
+.score-graph .scale:nth-of-type(9) { left: 90%;}
+*/
+.score-graph .graph-bar {
+    position: relative;
+    height: 100%;
+    overflow: visible;
+    word-break: keep-all;
+    box-shadow: 0 2px 2px rgba(0,0,0,.2) inset;
+    background: #09f;
+    font-size: 0;
+    text-indent: -9999px;
+    width: 0;
+}
+.score-graph .graph-bar.team-play {
+    background: #ffff00;
+}
+.graph-bar:last-child  { border-right: none;}
+.graph-bar:first-child { border-left: none;}
+
+.hud-wrap {
+    position: relative;
+    width: 100%;
+    height: 0;
+    padding-bottom: 56.22%; }
+
+
+
+
+/*
+トライアド戦績
+*/
+.slick-triad {
+    width: 90%;
+    margin: 0 5%;
+}
+
+.triad-bg {
+    position: relative;
+    width: 80%;  /* 440x602 */
+    height: 0;
+    padding-bottom: 109.45%;
+    margin: auto;
+    border-radius: 2.2vw;
+    box-shadow: 1px 1px 4px #000}
+
+.card00 {
+    background: radial-gradient(circle, rgba(0, 0, 0, .3) 0%, rgba(0, 0, 0, .6) 100%);
+    border: 0.5vw solid #2F3031;
+    border-radius: 2vw; }
+
+.card01 {
+    background: radial-gradient(circle, rgba(50, 60, 100, .3) 0%, rgba(50, 60, 100, .6) 100%);
+    border: 0.5vw solid #2F3031;
+    border-radius: 2vw; }
+
+.card02 {
+    background: url(./images/triad/card_02.png);
+    background-size: 100% 100%; }
+
+
+/* img cut */
+.ms-crs-mask {
+    position: absolute;
+    top: 0.8%;
+    left: 1%;
+    width: 98%;
+    height: 98.5%;
+    /*  background: rgba(255,0,0,1);*/
+    border-radius: 1vw;
+    overflow: hidden;
+    z-index: 2;
+}
+.ms-igh-r-mask,
+.ms-igh-c-mask,
+.ms-igh-l-mask {
+    position: absolute;
+    bottom: 9.2%;
+    width: 29.6%;  /* 135*45 */
+    height: 0;
+    padding-bottom: 9.8%;  /* 45*135xwidth */
+    /*  background: rgba(255,0,0,0);*/
+    border-radius: 0.5vw;
+    overflow: hidden;
+    z-index: 3;}
+
+.ms-igh-l-mask {
+    left: 5.14%;
+}
+.ms-igh-c-mask {
+    left: 34.8%;
+}
+.ms-igh-r-mask {
+    right: 5.6%;
+}
+/* 機体 */
+.slick-slide img.ms-igh,
+.slick-slide img.ms-crs {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 100%;
+    height: 100%;
+    transform: translateX(-50%);
+}
+
+.ms-crs.hide {
+    -webkit-filter: brightness(0%);
+    filter: brightness(0%);
+}
+/* ieはアニメさせない */
+_:-ms-lang(x), .ms-crs.hide {
+    opacity: 0.05 }
+
+.s-emb-0,
+.s-emb-1,
+.s-emb-2,
+.s-emb-3 {
+    position: absolute;
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: url(./images/triad/s_emb.png);
+    background-size: calc(48 / 48 * 100%) calc(144 / 36 * 100%);
+    background-repeat: no-repeat; }
+
+.s-emb-0 {
+    background-position: 0 0; }
+.s-emb-1 {
+    background-position: 0 33.3%; }
+.s-emb-2 {
+    background-position: 0 66.6%; }
+.s-emb-3 {
+    background-position: 0 100%; }
+
+.triad-s-emb-l,
+.triad-s-emb-c,
+.triad-s-emb-r {
+    position: absolute;
+    bottom: 25%;
+    width: 10.9%; /* 440---48x36(144) */
+    height: 0;
+    padding-bottom: 8.175%;
+    z-index: 3;
+}
+.triad-s-emb-l {
+    left: 34%;
+}
+.triad-s-emb-c {
+    left: 50%;
+    transform: translateX(-50%);
+}
+.triad-s-emb-r {
+    right: 34%;
+}
+
+
+.triad-info {
+    position: absolute;
+    bottom: 1.2%;
+    left: 2%;
+    width: 96%;  /* 440--434x145 */
+    height: 0;
+    padding-bottom: 32.9%;
+    z-index: 2; }
+
+.cardinfo01 {
+    background: url(./images/triad/cardinfo_01.png);
+    background-size: 100% 100%; }
+
+.cardinfo02 {
+    background: url(./images/triad/cardinfo_02.png);
+    background-size: 100% 100%;}
+
+/*---------- トライアド戦績 Eコース 2on2 ----------*/
+.cardinfo03 {
+    background: url(./images/triad/cardinfo_03.png);
+    background-size: 100% 100%;}
+
+.cardinfo04 {
+    background: url(./images/triad/cardinfo_04.png);
+    background-size: 100% 100%;}
+
+/*---------- トライアド戦績 Eコース 2on2 (背景 枠) ----------*/
+.cardinfo-bg03 {
+    background-color: rgba(40, 40, 40, .6);
+    border: solid 1px rgba(255, 255, 255, 0.25);
+    border-radius: 4px;
+}
+
+.cardinfo-bg04 {
+    background-color: rgba(40, 40, 40, .6);
+    border: solid 1px rgba(255, 240, 0, 1);
+    border-radius: 4px;
+}
+/*---------- トライアド戦績 Eコース 2on2 (コスト背景) ----------*/
+.cost-bg-all {
+    background-color: rgba(255, 255, 255, .1);
+}
+.cost-bg-1500 {
+    background-color: rgba(153, 255, 0, .2);
+}
+.cost-bg-2000 {
+    background-color: rgba(243, 247, 0, .2);
+}
+.cost-bg-2500 {
+    background-color: rgba(255, 137, 0, .2);
+}
+.cost-bg-3000 {
+    background-color: rgba(247, 0, 58, .2);
+}
+
+
+.course-num {
+    position: absolute;
+    bottom: 18.6%;
+    left: 50%;
+    transform: translateX(-50%);
+    text-shadow: 0 1px 2px #000;
+    z-index: 2;
+}
+.highscore {
+    position: absolute;
+    bottom: 1.5%;
+    left: 50%;
+    transform: translateX(-50%);
+    text-shadow: 0 1px 2px #000;
+    z-index: 2;
+}
+.difficulty {
+    position: absolute;
+    bottom: 17.4%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 46.36%; /* 440-->204x16(80)*/
+    height: 0;
+    padding-bottom: 3.63%;
+    background: url(./images/triad/difficulty.png);
+    background-size: calc(204 / 204 * 100%) calc(80 / 16 * 100%);
+    background-repeat: no-repeat;
+    z-index: 2; }
+
+.difficulty.level1 {
+    background-position: 0 0; }
+.difficulty.level2 {
+    background-position: 0 25%; }
+.difficulty.level3 {
+    background-position: 0 50%; }
+.difficulty.level4 {
+    background-position: 0 75%; }
+.difficulty.level5 {
+    background-position: 0 100%; }
+
+
+
+
+.tag-info-bg {
+/*
+    background: url(../images/common/tag_info_bg.png);*/
+    position: absolute;
+    top: 12%;
+    width: 95%;  /* 682x141 */
+    height: 0;
+    padding-bottom: 19.64%;
+    background: url(../images/common/tag_info_bg.png);
+    background-size: 100% auto;
+    background-repeat: no-repeat; }
+
+.tag-info-bg.custom {
+    padding-bottom: 13.92%;
+    background-size: 100% calc(141 / 100 * 100%); }
+
+body.fadeout {
+    animation: fadeIn 2s ease 0s 1 forwards;
+    -webkit-animation: fadeOut 2s ease 0s 1 forwards;
+}
+
+@keyframes fadeOut {
+    0% { opacity: 1;}
+    100% { opacity: 0; }
+}
+
+@-webkit-keyframes fadeOut {
+    0% { opacity: 1;}
+    100% { opacity: 0; }
+}
+
+
+.slick-tutorial .prev-arrow {
+    left: 2%;
+}
+.slick-tutorial .next-arrow {
+    right: 2%;
+}
+.slick-disabled:hover,
+.slick-disabled {
+    opacity: 0;
+}
+
+/* 有料無料の違いテーブル */
+.table-01 th {
+  padding-top: 6px;
+  padding-bottom: 6px;
+  font-weight: 700;
+  background: rgba(255,255,255,.2);
+}
+
+.scratch-ani-wrap {
+    position: relative;
+    width: 50%;
+    height: 0;
+    padding-bottom: 50%;
+    margin: 10% auto;
+}
+.scratch-ani {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: url(./images/scratch/scratch_ani.png) no-repeat;
+    background-size: 1000% 100%;
+    width: 120px;
+    height: 120px;
+    z-index: 1051;
+}
+.scratch-ani-wrap .scratch-ani {
+    animation: scrape .6s steps(10) 1s forwards;
+}
+
+@keyframes scrape {
+  to {
+    background-position: -1200px 0;
+  }
+}
+
+.scratch-ani-wrap .result-mark-ani img {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    width: 100%;
+    height: auto;
+    transform: scale( 0, 0);
+    z-index: 1050;
+}
+
+.scratch-ani-wrap .result-mark-ani img.scratch-ani1 {
+    animation: sc-ani1 1.4s ease-in-out 1.6s forwards;
+}
+
+@keyframes sc-ani1 {
+    40% {
+            transform: scale( 0, 0);}
+    86% {
+            transform: scale( 2, 2);}
+    90% {
+            transform: scale( 2, 2);}
+    92% {
+            transform: scale( 0.9, 0.9);}
+    96% {
+            transform: scale( 1, 1) rotateY(90deg);}
+    100% {
+            transform: scale( 1, 1);}
+}
+
+.scratch-ani-wrap .result-mark-ani img.scratch-ani2 {
+    animation: sc-ani2 1.4s ease-in-out 1.6s forwards;
+}
+@keyframes sc-ani2 {
+    44% {
+            transform: scale( 0, 0); }
+    86% {
+            transform: scale( 1.6, 1.6);}
+    90% {
+            transform: scale( 1.6, 1.6);}
+    92% {
+            transform: scale( 0.9, 0.9);}
+    96% {
+            transform: scale( 1, 1) rotateY(90deg); }
+    100% {
+            transform: scale( 1, 1); }
+}
+
+.scratch-ani-wrap .result-mark-ani img.scratch-ani3 {
+    animation: sc-ani3 1.4s ease-in-out 1.6s forwards;
+}
+@keyframes sc-ani3 {
+    48% {
+            transform: scale( 0, 0); }
+    86% {
+            transform: scale( 1.2, 1.2);}
+    90% {
+            transform: scale( 1.2, 1.2);}
+    92% {
+            transform: scale( 0.9, 0.9);}
+    96% {
+            transform: scale( 1, 1) rotateY(90deg); }
+    100% {
+            transform: scale( 1, 1); }
+}
+
+.scratch-ani-wrap .result-mark-ani img.scratch-ani4 {
+    animation: sc-ani4 1.4s ease-in-out 1.6s forwards;
+}
+@keyframes sc-ani4 {
+    52% {
+            transform: scale( 0, 0); }
+    86% {
+            transform: scale( 1, 1);}
+    90% {
+            transform: scale( 1, 1);}
+    92% {
+            transform: scale( 0.9, 0.9);}
+    96% {
+            transform: scale( 1, 1) rotateY(90deg); }
+    100% {
+            transform: scale( 1, 1); }
+}
+
+
+.scratch-ani-wrap .result-mark-ani img.scratch-ani5 {
+    animation: sc-ani5 1.4s ease-in 1.6s forwards;
+}
+@keyframes sc-ani5 {
+    52% {
+            transform: scale( 0, 0); }
+    60% {
+            transform: scale( 1.1, 1.1);}
+    64% {
+            transform: scale( 0.9, 0.9);}
+    65% {
+            transform: scale( 1, 1);}
+    100% {
+            transform: scale( 1, 1);}
+}
+
+.scratch-ani-wrap .result-mark-ani img.scratch-ani6 {
+    animation: sc-ani6 1.4s ease-in 1.6s forwards;
+}
+@keyframes sc-ani6 {
+    90% {
+            transform: scale( 0, 0);}
+    100% {
+            transform: scale( 1, 1);}
+}
+
+.scratch-ani-wrap .result-mark-ani img.scratch-ani7 {
+    animation: sc-ani7 1.2s ease-in-out 1.6s none;
+}
+@keyframes sc-ani7 {
+    80% {
+            transform: scale( 0, 0); opacity: 1; }
+    89% {
+            transform: scale( 2, 2); opacity: 1;}
+    90% {
+            transform: scale( 2, 2); opacity: 1;}
+    100% {
+        transform: scale( 1, 1); opacity: 0;}
+}
+
+
+/* ゲージカスタマイズ限定 */
+.hud .badge {
+    min-width: initial;
+    min-width: auto;
+    padding: 0;
+    margin-bottom: -3vw;
+}
+.hud .select-btn.disabled img {
+  opacity: 0.5;
+}
+.hud .select-btn {
+  height: 30vw;
+}
+.hud .select-btn:not(.disabled) img {
+  margin-top: -2.4vw;
+}
+
+
+
+
+/*==========================================*/
+/* フレンド                                 */
+/*==========================================*/
+/* フレンド メッセージ未読 アイコン */
+.icon-unread {
+    position: absolute;
+    top: 14vw;
+    right: 0;
+    width: 4vw;
+    height: 4vw;
+    background: rgba(0,0,0,0.5);
+}
+.icon-unread::before {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 3vw;
+    height: 3vw;
+    transform: translate(-50%, -50%);
+    content: "";
+    background: url(../images/common/unread_icon.png);
+    background-size: contain;
+}
+
+a .pos-rel .icon-unread {
+    position: absolute;
+    top: 13vw;
+    right: 0;
+    width: 4vw;
+    height: 4vw;
+    background: rgba(0,0,0,0.5);
+}
+a .pos-rel .icon-unread::before {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 3vw;
+    height: 3vw;
+    transform: translate(-50%, -50%);
+    content: "";
+    background: url(../images/common/unread_icon.png);
+    background-size: contain;
+}
+
+/* フレンド メッセージ未読 アイコン (ボタン内表示用：テキストで表示) */
+.text-icon {
+    position: absolute;
+    right: 4.5%;
+    top: 63.5%;
+    color: #fc0;
+}
+
+/* フレンド メッセージ未読 バッジ */
+.badge-unread {
+    position: absolute;
+    top: 82%;
+    left: 75%;
+    width: 32%;
+    height: 24%;
+    background-color: #e33;
+    border-radius: 0.4vw;
+    color: #000;
+    font-weight: 700;
+    z-index: 1;
+}
+
+.badge-unread .badge-unread-num {
+    position: absolute;
+    top: 0%;
+    left: 11%;
+    font-size: 2.8vw;
+    color: #FFF;
+    width: 75%;
+    text-shadow:
+        0px 1px 1px rgb(0 0 0),
+       -1px 1px 1px rgb(0 0 0),
+        1px -1px 1px rgb(0 0 0),
+       -1px -1px 1px rgb(0 0 0),
+        1px 0px 1px rgb(0 0 0),
+        0px 1px 1px rgb(0 0 0),
+       -1px 0px 1px rgb(0 0 0),
+        0px -1px 1px rgb(0 0 0);
+}
+
+/*==========================================*/
+/* リザルトキャプチャー（WIN LOSE）表示     */
+/*==========================================*/
+.result-cap-img.lose,
+.result-cap-img.win {
+    display: inline-block;
+    height: 0;
+    background: url(../images/common/win_lose_vs.png);}
+
+
+.result-cap-img.win {
+    width: 48.8%; /*176/720*/
+    padding-bottom: 15.0%;/* 176x54 */
+    background-position: 0.36363636363636365% 66.66666666666667%;
+    background-size: 256.25% 255.55555555555554%; }
+
+.result-cap-img.lose {
+    width: 71.0%;
+    padding-bottom: 15%;/* 258x54 */
+    background-position: 0.5181347150259067% 1.1904761904761905%;
+    background-size: 174.80620155038758% 255.55555555555554%; }
+
+.lose .result-cap-img.lose,
+.win .result-cap-img.win {
+    left: 0vw; }
+
+.win .result-cap-img.lose,
+.lose .result-cap-img.win {
+    right: 0vw; }
+
+.result-partner {
+    width: fit-content;
+    margin-left: auto; }
+
+/* Return Match テキスト装飾 */
+.cap-rm-text {
+    bottom: 0;
+    text-shadow: 1px 0 1px #e0639c, 0 1px 1px #e0639c, -1px 0 1px #e0639c, 0 -1px 1px #e0639c, 2px 0 2px #e0639c, 0 2px 2px #e0639c, -2px 0 2px #e0639c, 0 -2px 2px #e0639c; }
+
+/* ボタン枠線 */
+.frame-line-cream {
+/* border: 1px solid #ff9 ;*/
+ border-radius: 6px;
+ box-shadow: 0px 0px 160px 18px rgba(170, 170, 90,0.45) inset;
+/* box-shadow: 0px 0px 2px 2px rgba(255,255,153,0.6) inset;*/
+ }
+
+.frame-line-blue {
+ border: 10px solid #FFF ;
+ border-radius: 6px;
+ box-shadow: 0px 0px 160px 18px rgba(70, 165, 189, 0.45) inset;
+/* box-shadow: 0px 0px 12px 8px rgba(190,230,240,0.6) inset;*/
+ }
+
+.frame-line-gray {
+/* border: 1px solid #8c8c8c ;*/
+ border-radius: 6px;
+box-shadow: 0px 0px 2px 2px rgba(140,140,140,1.0) inset; }
+
+/* キャプチャーリスト 再生 選択枠 */
+.check-img.capture-img {
+    position: relative;
+    display: inline-block;
+/*    width: 28.93%;*/
+    /* 200px/691. */
+    width: 47.0%;
+    height: 36.1%;;
+    padding-bottom: 22.25%;
+    /* 140/691. */
+    margin: 1vw; 
+/*    margin: 0.5vw; */
+}
+
+
+/* キャプチャーリスト 一覧 選択枠 */
+.check-img.capture-img-list {
+    position: relative;
+    display: inline-block;
+/*    width: 28.93%;*/
+    /* 200px/691. */
+/*    height: 28.93%*/
+/*    width: 42.0%;*/
+    width: 47%;
+    height: 36.1%;;
+    padding-bottom: 27.25%;
+    /* 140/691. */
+/*    margin: 1vw; */
+    margin: 0.5vw; 
+}
+
+
+/* 鍵アイコン */
+.img-lock {
+    position: absolute;
+/*    top: 13vw;*/
+    right: 0;
+    right: 2%;
+    width: 4vw;
+    height: 4vw;
+    background: rgba(0,0,0,0.5);
+}
+.img-lock::before {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 3vw;
+    height: 3vw;
+    transform: translate(-50%, -50%);
+    content: "";
+    background: url(../images/common/lock_icon.png);
+    background-size: contain;
+}
+
+
+/* SNS アイコン 背景 */
+.icon-box-sns {
+    position: absolute;
+    bottom: 8.0%;
+    left: 2.9%;
+    width: 94.4%;
+    height: 13%;
+    background: rgba(0,0,0,0.5);
+}
+
+/* 閉じる アイコン 背景 */
+.icon-box-close {
+    position: absolute;
+/*    top: 10%;*/
+    right: 2.8%;
+/*    width: 8.75%;
+    height: 13%;*/
+    width: 6.34%;
+    height: 9.6%;
+    background: rgba(0,0,0,0.5);
+}
+
+
+
+/*==========================================*/
+/* プレイヤーカードのレイアウトスタイル */
+/*==========================================*/
+/*-------------------- 横表示 --------------------*/
+.player-card-002 {
+    height: auto;
+    position: relative;
+ }
+
+
+.player-card-area-right .text-outline {
+    text-shadow : 
+       1px  1px 3px rgba(0, 0, 0, 0.19),
+      -1px  1px 3px rgba(0, 0, 0, 0.19),
+       1px -1px 3px rgba(0, 0, 0, 0.19),
+      -1px -1px 3px rgba(0, 0, 0, 0.19),
+       1px  0px 3px rgba(0, 0, 0, 0.19),
+       0px  1px 3px rgba(0, 0, 0, 0.19),
+      -1px  0px 3px rgba(0, 0, 0, 0.19),
+       0px -1px 3px rgba(0, 0, 0, 0.19);
+}
+
+
+/*プレイヤーネーム*/
+.player-card-area-right .name-class-wrap {
+    position: absolute;
+    top: 2%;
+    left: 35.5%;
+    width: 72%;
+}
+.player-card-area-right .class-large-img {
+    width: 89%;
+}
+.player-card-area-right .name {
+    position: absolute;
+    top: 18%;
+    left: 3%;
+    width: 58%;
+    text-align: center;
+}
+
+/* プレイヤー ID */
+.player-card-area-right .player-id-wrap {
+    position: absolute;
+    top: 16.5%;
+    left: 40%;
+}
+.player-card-area-right .player-id-wrap .player-id {
+    text-align: center;
+}
+
+/* ソロランクアイコン */
+.player-card-area-right .rank-icon-solo {
+    position: absolute;
+    top: 15.5%;
+    right: 17.5%;
+}
+/* チームランクアイコン */
+.player-card-area-right .rank-icon-team {
+    position: absolute;
+    top: 15.5%;
+    right: 0%;
+}
+
+/* SNS ID */
+.player-card-area-right .sns-id-wrap {
+    position: absolute;
+    top: 26.5%;
+    left: 49%;
+/*background-color: #F0F;*/
+}
+.player-card-area-right .sns-id {
+    text-align: left;
+}
+
+/* 戦績 (テキスト) */
+.player-card-area-right .total-battle-rec {
+    position: absolute;
+    top: 41.0%;
+    left: 45%;
+    text-align: left;
+}
+
+/* ホームスポット */
+.player-card-area-right .home-spot {
+    position: absolute;
+    top: 47.0%;
+    right: -1%;
+    text-align: left;
+}
+
+/* カスタマイズコメント */
+.player-card-area-right .customize-comment {
+    position: absolute;
+    top: 58.0%;
+    left: 35%;
+    text-align: left;
+}
+
+/* 称号 */
+.player-card-area-right .title-wrap {
+    position: absolute;
+    top: 62.5%;
+    right: 2.2%;
+    width: 36.6%;
+ }
+
+.player-card-area-right .title-wrap .title-ef,
+.title-wrap .title-bg {
+    width: 100%;
+}
+
+
+/* 220x40 */
+.player-card-area-right .title-ornament,
+.player-card-area-right .title-moji {
+    top: 18%; }
+
+.title-bg,
+.title-ornament {
+    z-index: 1;
+}
+.title-ef,
+.title-moji {
+    z-index: 2;
+}
+.title-ef.pr-low {
+    z-index: 1;
+}
+
+/*---- カスタマイズ称号文字 ----
+
+.title-img .title-moji .title-moji-text {
+    top: 45%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 100%;
+}
+*/
+
+/*-------------- 横表示 (機体画像) --------------*/
+.player-card-002 .ms-playercard-img {
+/*border: 1px solid #0ff;*/
+    position: absolute;
+    top: -0%;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+}
+
+/*-------------- 横表示 (ナビ画像) --------------*/
+.player-card-002 .navi-playercard-img {
+/*border: 1px solid #0ff;*/
+    position: absolute;
+    top: -0%;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+}
+
+/*-------------- 横表示 (プレイヤー情報背景画像) --------------*/
+.player-card-002 .bg-playercard-img {
+/*border: 1px solid #0ff;*/
+    position: absolute;
+    top: -0%;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+}
+
+/*-------------- 横表示 (背景画像) --------------*/
+.player-card-002 .base-playercard-img {
+/*border: 1px solid #0ff;*/
+    position: absolute;
+    top: -0%;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+}
+
+/*-------------- 横表示 (機体：出し分け用) --------------*/
+.player-card-002 .base_playercard_001 {
+/*border: 1px solid #0ff;*/
+/*    position: absolute;*/
+    position: relative;
+    height: auto;
+    width: 100%;
+    height: 0;
+    padding-top: 55%;
+/*    margin-bottom: 3%;*/
+    background-size: contain;
+    z-index: 0;
+ }
+
+/*-------------- 横表示 (ナビ：出し分け用) --------------*/
+.player-card-002 .base_playercard_002 {
+/*border: 1px solid #0ff;*/
+    position: relative;
+    height: auto;
+    width: 100%;
+    height: 0;
+    padding-top: 55%;
+/*    margin-bottom: 3%;*/
+    background-size: contain;
+    z-index: 0;
+ }
+
+/*==========================================*/
+/*    トラッカー編集 */
+/*==========================================*/
+.tracker-text-area {
+    position: absolute;
+    top: 29.0%;
+    left: 0.0%;
+    width: 98%;
+    height: 100%;
+}
+
+.tracker-text-area .tracker-text {
+    position: absolute;
+    top: -26.0%;
+    left: -18.0%;
+    width: 135.0%;
+ }
+
+/*----  トラッカー編集 極小フォント (フォントサイズ fz を基準にスケール縮小される) ----*/
+.tracker-text-area .ss-font {
+font-size:10px;
+-webkit-transform:scale(0.7);
+-moz-transform:scale(0.7);
+-ms-transform:scale(0.7);
+-o-transform:scale(0.7);
+transform:scale(0.7);
+}
+
+
+/*---- トラッカー編集 文字装飾----*/
+.tracker-text-area .text-outline {
+    text-shadow : 
+       1px  1px 0px rgba(0, 0, 0, 1),
+      -1px  1px 0px rgba(0, 0, 0, 1),
+       1px -1px 0px rgba(0, 0, 0, 1),
+      -1px -1px 0px rgba(0, 0, 0, 1),
+       1px  0px 0px rgba(0, 0, 0, 1),
+       0px  1px 0px rgba(0, 0, 0, 1),
+      -1px  0px 0px rgba(0, 0, 0, 1),
+       0px -1px 0px rgba(0, 0, 0, 1);
+}
+
+/*---- トラッカー編集 文字装飾 (黄) ----*/
+.tracker-text-area .tracker-col-yellow {
+color: #ffff99;
+}
+/*---- トラッカー編集 文字装飾 (銅) ----*/
+.tracker-text-area .tracker-col-bronze {
+color: #ffcc99;
+}
+/*---- トラッカー編集 文字装飾 (灰) ----*/
+.tracker-text-area .tracker-col-silver {
+color: #cccccc;
+}
+
+
+
+/*==========================================*/
+/* プレイヤーステッカーのレイアウトスタイル */
+/*==========================================*/
+.player-sticker-002 {
+    height: auto;
+    position: relative;
+ }
+
+.player-sticker-area .text-outline {
+    text-shadow : 
+       1px  1px 3px rgba(0, 0, 0, 0.19),
+      -1px  1px 3px rgba(0, 0, 0, 0.19),
+       1px -1px 3px rgba(0, 0, 0, 0.19),
+      -1px -1px 3px rgba(0, 0, 0, 0.19),
+       1px  0px 3px rgba(0, 0, 0, 0.19),
+       0px  1px 3px rgba(0, 0, 0, 0.19),
+      -1px  0px 3px rgba(0, 0, 0, 0.19),
+       0px -1px 3px rgba(0, 0, 0, 0.19);
+
+}
+
+.player-sticker-area {
+    position: absolute;
+    top: 0.0%;
+    left: 0.0%;
+    width: 100%;
+    height: 100%;
+}
+
+
+
+/*----  極小フォント (フォントサイズ fz を基準にスケール縮小される) ----*/
+ .player-sticker-area .ss-font {
+font-size:10px
+-webkit-transform:scale(0.60);
+-moz-transform:scale(0.60);
+-ms-transform:scale(0.60);
+-o-transform:scale(0.60);
+transform:scale(0.60);
+}
+
+ .player-sticker-area .sss-font {
+font-size:10px
+-webkit-transform:scale(0.65);
+-moz-transform:scale(0.65);
+-ms-transform:scale(0.65);
+-o-transform:scale(0.65);
+transform:scale(0.3785);
+}
+
+/*==========================================*/
+/* プレイヤーステッカーのレイアウトスタイル */
+/*==========================================*/
+/*----  極小フォント (フォントサイズ fz を基準にスケール縮小される) ----*/
+/* 機体名 (トラッカー有) */
+ .player-sticker-area .ms-name .ss-font {
+font-size:10px
+-webkit-transform:scale(0.60);
+-moz-transform:scale(0.60);
+-ms-transform:scale(0.60);
+-o-transform:scale(0.60);
+transform:scale(0.8);
+}
+
+/* 機体名 (トラッカー無し)*/
+ .player-sticker-area .ms-name2 .ss-font {
+font-size:10px
+-webkit-transform:scale(0.60);
+-moz-transform:scale(0.60);
+-ms-transform:scale(0.60);
+-o-transform:scale(0.60);
+transform:scale(0.8);
+}
+
+
+/*--------------プレイヤーステッカー    プレイヤーネーム --------------*/
+.player-sticker-area .player-name-bg {
+    position: absolute;
+    top: 8.5%;
+    left: 58.0%;
+    width: 34.5%;
+ }
+
+.player-sticker-area .player-name {
+    position: absolute;
+    top: 11.5%;
+    left: 48%;
+    width: 55.0%;
+    text-align: center;
+}
+/*-- ポップアップ 用 --*/
+.player-sticker-area .player-name-2 {
+    position: absolute;
+    top: 9.5%;
+    left: 48%;
+/*    top: 11.5%;
+    left: 47.0%;*/
+    width: 55.0%;
+    text-align: center;
+}
+/*-------------- プレイヤーステッカー    機体名 熟練度アイコン --------------*/
+.player-sticker-area .name-mastery-bg {
+    position: absolute;
+    top: 56.75%;
+    left: 7.0%;
+    width: 51.5%;
+ }
+/*-------------- プレイヤーステッカー    機体名 熟練度アイコン (トラッカー無し) --------------*/
+.player-sticker-area .name-mastery-bg2 {
+    position: absolute;
+    top: 72.5%;
+    left: 8%;
+    width: 50.5%;
+ }
+
+/*-------------- プレイヤーステッカー    機体名 --------------*/
+.player-sticker-area .ms-name {
+    position: absolute;
+    top: 62%;
+    left: -17%;
+    width: 100%;
+    height: 8%;
+    line-height: 1;
+}
+/* 機体名 */
+.player-sticker-area .ms-name .ms-name-text {
+    text-align: center
+ }
+
+/*-------------- プレイヤーステッカー    機体名 (トラッカー無し) --------------*/
+.player-sticker-area .ms-name2 {
+    position: absolute;
+    top: 78%;
+    left: -32.5%;
+    width: 132%;
+    height: 9.0%;
+    line-height: 0.85;
+}
+/* 機体名 */
+.player-sticker-area .ms-name2 .ms-name2-text {
+    text-align: center
+ }
+/*-------------- プレイヤーステッカー    熟練度アイコン --------------*/
+.player-sticker-area .mastery-icon {
+    position: absolute;
+    top: 58.0%;
+    left: 8.1%;
+    width: 12.0%;
+}
+
+/*-------------- プレイヤーステッカー    熟練度アイコン (トラッカー 無し) --------------*/
+.player-sticker-area .mastery-icon2 {
+    position: absolute;
+    top: 74%;
+    left: 9.1%;
+    width: 12.0%;
+}
+
+/*-------------- プレイヤーステッカー    エンブレム --------------*/
+.player-sticker-area .emblem-wrap {
+    position: absolute;
+    top: 20.5%;
+    left: 64.0%;
+    width: 22.0%;
+    height: 24.0%;
+}
+.player-sticker-area .emblem-wrap .player-sticker-emblem  {
+    position: relative;
+    width: 61%;
+    left: 19%;
+}
+
+
+/*--------------プレイヤーステッカー    カスタマイズコメント --------------*/
+.player-sticker-area .customize-comment-bg {
+    position: absolute;
+    top: 58.5%; 
+    left: 59.75%;
+    width: 32.5%;
+}
+
+.player-sticker-area .customize-comment-text {
+    position: absolute;
+    top: 55.5%;
+    left: 34%;
+    width: 85%;
+    line-height: 1.5;
+}
+/*-------------- プレイヤーステッカー    トラッカー クラスアイコン --------------*/
+.player-sticker-area .tracker-wrap .class-wrap {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    height: 79%;
+    width: 75%;
+    transform: translate(-50%, -50%);
+ }
+
+/*-------------- プレイヤーステッカー    トラッカー プレイヤーレベルアイコン --------------*/
+.player-sticker-area .tracker-wrap .tracker-plv-wrap {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    height: 79%;
+    width: 75%;
+    transform: translate(-50%, -50%);
+ }
+
+
+/*-------------- プレイヤーステッカー    トラッカー テキスト --------------*/
+.player-sticker-area .tracker-text-wrap {
+    position: absolute;
+    z-index: 3;
+    top: 69%;
+    left: -18%;
+    width: 130%;
+    height: 17.5%;
+    text-align: left;
+    line-height:1.0;
+}
+.player-sticker-area .tracker-text-wrap .tracker-text-01 {
+    position: absolute;
+    top: 0.0%;
+    left: -10.0%;
+    width: 50.0%;
+}
+
+.player-sticker-area .tracker-text-wrap .tracker-text-02 {
+    position: absolute;
+    top: 0.0%;
+    left: 25%;
+    width: 50.0%;
+}
+
+.player-sticker-area .tracker-text-wrap .tracker-text-03 {
+    position: absolute;
+    top: 0%;
+    left: 60%;
+    width: 48%;
+}
+
+
+
+/*-------------- プレイヤーステッカー    トラッカー背景 --------------*/
+.player-sticker-area .tracker-wrap {
+    position: absolute;
+    top: 71.5%;
+    left: 7.0%;
+    width: 80.0%;
+    height: 16.0%;
+ }
+
+.player-sticker-area .tracker-wrap .bg-tracker-01 {
+    position: absolute;
+    top: 0;
+    left: 0.0%;
+    width: 33.0%;
+    height: 100%;
+}
+
+.player-sticker-area .tracker-wrap .bg-tracker-02 {
+    position: absolute;
+    top: 0;
+    left: 33.5%;
+    width: 33.0%;
+    height: 100%;
+
+}
+
+.player-sticker-area .tracker-wrap .bg-tracker-03 {
+    position: absolute;
+    top: 0;
+    left: 67.0%;
+    width: 33.0%;
+    height: 100%;
+}
+
+
+/*-------------- プレイヤーステッカー    カスタム称号テキスト --------------*/
+.player-sticker-area .title-wrap .title-comment-area .custom-text-edit .text-outline {
+    text-shadow: 
+     2px  2px 0px #000,
+     2px  0px 0px #000,
+     0px  2px 0px #000,
+     2px -2px 0px #000,
+    -2px  2px 0px #000,
+    -2px -2px 0px #000,
+    -2px -0px 0px #000,
+    -0px -2px 0px #000;
+ }
+
+.player-sticker-area .title-wrap .title-comment-area {
+    position: absolute;
+    top: 14%;
+    left: 51%;
+    width: 100%;
+}
+
+
+.player-sticker-area  .title-wrap .title-comment-area .customize-comment {
+left: -65%;
+    position: relative;
+    width: 230%;
+ }
+
+/*-------------- プレイヤーステッカー    称号 --------------*/
+.player-sticker-area .title-wrap {
+    position: absolute;
+    top: 44.75%;
+    right: 7.5%;
+    width: 34.5%;
+    height: 42.0%;
+ }
+
+.player-sticker-area .title-wrap .title-ef,
+.player-sticker-area .title-wrap .title-bg {
+    width: 100%;
+}
+
+/* 220x40 */
+.player-sticker-area .title-ornament,
+.player-sticker-area .title-moji {
+    top: 14.5%;
+}
+
+.title-bg,
+.title-ornament {
+    z-index: 1;
+}
+
+/* 称号 フレーム*/
+.title-img,
+.title-frame {
+    z-index: 1;
+}
+
+.title-ef,
+.title-moji {
+    z-index: 2;
+}
+
+.title-ef.pr-low {
+    z-index: 1;
+}
+.ms-img, .player-img{ z-index: 2;}
+.bg-default{ z-index: 3;}
+.z-4 { z-index: 4;}
+
+/*-------------- プレイヤーステッカー    通常称号 (レアリティ称号) --------------*/
+/*-- 通常称号 背景エフェクト--*/
+.player-sticker-area .tracker-shogo-wrap {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    height: 100%;
+    width: 100%;
+    transform: translate(-50%, -50%);
+ }
+
+/*-- 通常称号 文字画像--*/
+.player-sticker-area .title-shogo-moji {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 77%;
+    transform: translate(-50%, -50%);
+    z-index: 1;
+ }
+
+/*-- 通常称号 ベース枠画像--*/
+.player-sticker-area .title-shogo-bg {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 100%;
+    transform: translate(-50%, -50%);
+ }
+
+/*-- 通常称号 エフェクト背景画像--*/
+.player-sticker-area .title-shogo-img {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    height: auto;
+    transform: translate(-50%, -50%);
+    z-index: 1;
+ }
+
+
+/*==========================================*/
+/* トラッカー (アイテム表示 / 設定表示) */
+/*==========================================*/
+.title-shogo-wrap .tracker-bg-item {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+ }
+ .title-shogo-wrap .tracker-item {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 96%;
+    z-index: 2;
+ }
+ .title-shogo-wrap .tracker-item-text-wrap {
+    position: absolute;
+    top: 15%/*5px*/;
+    width: 88%;
+    height: 70%;
+    left: 5%/*10px*/;
+    z-index: 3;
+    text-shadow: 0px 1px 1px #000, -1px 1px 1px #000, 1px -1px 1px #000, -1px -1px 1px #000, 1px 0px 1px #000, 0px 1px 1px #000, -1px 0px 1px #000, 0px -1px 1px #000;
+    container-type: inline-size;
+ }
+ .title-shogo-wrap .tracker-item-text-wrap .tracker-item-text {
+    position: relative;
+    width: 100%;
+    top: 0px;
+    left: 0px;
+    text-align: right;
+    text-wrap: nowrap;
+    font-size: 6.5cqw;
+    font-weight: 700;
+ }
+
+
+/*==========================================*/
+/* プレイヤーステッカーのレイアウトスタイル */
+/*==========================================*/
+/*-------------- プレイヤーステッカー    トラッカー カスタム称号文字 --------------*/
+.player-sticker-area .tracker-text-wrap .tracker-shogo-text-01 {
+    position: absolute;
+    top: 40%;
+    left: -12%;
+    width: 55%;
+ }
+
+.player-sticker-area .tracker-text-wrap .tracker-shogo-text-02 {
+    position: absolute;
+    top: 40%;
+    left: 22.5%;
+    width: 55%;
+ }
+.player-sticker-area .tracker-text-wrap .tracker-shogo-text-03 {
+    position: absolute;
+    top: 40%;
+    left: 57%;
+    width: 55%;
+ }
+ /*=====================================================================*/
+/*-------------- 全画面対応：プレイヤーステッカーポップアップ表示用追加 ----------*/
+/*=====================================================================*/
+/*-------------- プレイヤーステッカー    トラッカー カスタム称号文字 --------------*/
+#sticker-popup-container .player-sticker-area .tracker-text-wrap .tracker-shogo-text-01 {
+    position: absolute;
+    top: 25%;
+    left: -10%;
+    width: 51%;
+ }
+
+#sticker-popup-container .player-sticker-area .tracker-text-wrap .tracker-shogo-text-02 {
+    position: absolute;
+    top: 25%;
+    left: 24%;
+    width: 51%;
+ }
+#sticker-popup-container .player-sticker-area .tracker-text-wrap .tracker-shogo-text-03 {
+    position: absolute;
+    top: 25%;
+    left: 58%;
+    width: 51%;
+ }
+/* トラッカー カスタム称号文字 (文字サイズ調整) */
+#sticker-popup-container .player-sticker-area .tracker-text-wrap .tracker-shogo-text {
+    font-size:1.1rem;
+ }
+/*-------------- プレイヤーステッカー：パイロット (デフォルト) --------------*/
+.player-sticker-002 .pilot-sticker-img {
+    position: absolute; 
+    top: 16%;
+    left: 48.2%;
+    width: 62.5%;
+    height: 74%;
+    z-index: 0;
+    clip-path: polygon(33.5% 0%, 74% 0%, 74% 75%, 57.5% 100%, 30% 100%, 19.5% 70.75%);
+ }
+
+/*-------------- プレイヤーステッカー：Exパイロット (Ex覚醒) --------------*/
+.player-sticker-002 .ex-sticker-img {
+    position: absolute;
+    top: 10.2%;
+    left: 48.32%;
+    width: 45.5%;
+    height: 79.6%;
+    z-index: 0;
+    clip-path: polygon(48% 0%, 100% 0%, 100% 80%, 80% 100%, 48% 100%, 0% 31%);
+ }
+
+/*-------------- プレイヤーステッカー：機体 --------------*/
+.player-sticker-002 .ms-sticker-img {
+/*border: 1px solid #0ff;*/
+    position: absolute;
+    top: 0%;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    clip-path: polygon(16% 10%, 94% 10%, 94% 72%, 84% 90%, 6% 90%, 6% 28%)
+}
+
+/*-------------- プレイヤーステッカー：機体 (Exパイロット：Ex覚醒) --------------*/
+.player-sticker-002 .ms-ex-sticker-img {
+    position: absolute;
+    top: 0%;
+    left: -15.64%;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    clip-path: polygon(31.5% 9.5%, 86.5% 9.5%, 63.5% 34.5%, 86.5% 90%, 21.5% 90%, 21.5% 27.5%);
+ }
+
+/*-------------- プレイヤーステッカー：機体 (パイロット：デフォルト) --------------*/
+.player-sticker-002 .ms-sticker-pilot-img {
+    position: absolute;
+    top: 0%;
+    left: -11.5%;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    clip-path: polygon(27.5% 9.5%, 17.5% 27.5%, 17.5% 90%, 79% 90%, 71% 68.5%, 81.5% 9.5%);
+ }
+
+
+/*-------------- プレイヤーステッカー：背景 (機体) --------------*/
+.player-sticker-002 .base-sticker-img {
+    position: absolute;
+    top: 0%;
+    left: 0%;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+ }
+
+/*-------------- プレイヤーステッカー：背景 (パイロット：デフォルト) --------------*/
+.player-sticker-002 .bg-sticker-pilot-img {
+    position: absolute;
+    top: 0%;
+    left: 0%;
+    width: 100%;
+/*    height: 100%;*/
+    z-index: 0;
+    clip-path: polygon(100% 9%, 100% 90%, 68% 90%, 60% 68%, 70% 9%);
+ }
+
+/*-------------- プレイヤーステッカー：背景 (Exパイロット：Ex覚醒) --------------*/
+.player-sticker-002 .bg-sticker-ex-img {
+    position: absolute;
+    top: 0%;
+    left: 0%;
+    width: 100%;
+/*    height: 100%;*/
+    z-index: 0;
+    clip-path: polygon(100% 9.5%, 100% 90%, 70% 90%, 48.5% 34%, 72% 9.5%);
+ }
+
+/*-------------- プレイヤーステッカー (被りエフェクト) --------------*/
+.player-sticker-002 .ef1-sticker-img {
+/*border: 1px solid #0ff;*/
+    position: absolute;
+    top: -0%;
+    width: 100%;
+/*    height: 100%;*/
+    z-index: 2;
+}
+
+/*-------------- プレイヤーステッカー (背景エフェクト) --------------*/
+.player-sticker-002 .ef2-sticker-img {
+/*border: 1px solid #0ff;*/
+    position: absolute;
+    top: -0%;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+}
+/*-------------- プレイヤーステッカー (被りエンブレム) --------------*/
+.player-sticker-002 .emblem-sticker-img {
+/*    border: 1px solid #0ff;*/
+    position: absolute;
+    top: -0%;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+}
+
+
+/*-------------- プレイヤーステッカー (表示エリア) --------------*/
+.player-sticker-002 .base_sticker_001 {
+/*border: 1px solid #0ff;*/
+    position: relative;
+    height: auto;
+    width: 100%;
+    height: 0;
+    padding-top: 55.5%;
+    background-size: contain;
+    z-index: 0;
+ }
+
+
+/*-------------- ★★★縦表示 (ポップアップ：出し分け用) --------------*/
+.player-sticker-002 .base_sticker_002 .ms-sticker-img {
+/*border: 1px solid #0ff;*/
+    position: absolute;
+/*    position: relative;*/
+    height: auto;
+    width: 100%;
+/    height: 0;
+ */   padding-top: 55%;/
+/*    margin-bottom: 3%;*/
+    background-size: contain;
+    z-index: 0;
+ }
+
+
+/*==========================================*/
+/*プレイヤーステッカー (報酬アイテム用画像) */
+/*==========================================*/
+.sticker-wrap {
+   position:relative;
+   width: 100%;  /* 324x64 */
+   height: 100%;
+   padding-bottom: 55%;
+}
+
+.title-wrap .base-sticker-img {
+    width: 100%;
+}
+.sticker-wrap-img .emblem-sticker-img {
+    position: absolute;
+    top: 0;
+    left: 0;
+}
+
+.sticker-wrap-img { position:absolute;top:0;left:0;}
+
+
+
+/*==========================================*/
+/* ランクマッチパス */
+/*==========================================*/
+/*---------- ランクアイコン ----------*/
+.rank-large-img {
+    width: 26.25vw;
+    vertical-align: middle;
+ }
+
+
+/*==========================================*/
+/* h2 ヘッダータイトル */
+/*==========================================*/
+.header-title {
+    padding-top: 1.5vw;
+ }
+
+/*----- h2 ヘッダータイトルのヘルプアイコン -----*/
+.header-title .icon-help {
+    position: absolute;
+    top: 38%;
+    right: 11%;
+    display: inline-block;
+    width: 5%;
+    height: auto;
+    vertical-align: sub;
+ }
+
+
+/*==========================================*/
+/* ルームボード */
+/*==========================================*/
+.comment-icon {
+    display: inline-block;
+    top : 2%;
+    width: 100%;
+    height: 0;
+    padding-bottom: 100%;
+    margin-top: 25%;
+    background: url(../images/common/comment_icon.png);
+    background-size: calc(66 / 66 * 100%) calc(66 / 66 * 100%);
+    background-position: 0 0;
+ }
+
+/*==========================================*/
+/* カスタマイズ */
+/*==========================================*/
+.stage-img {
+    display: block;
+    margin-left: auto;
+    margin-right: auto;
+ }
+
+ .comment-filter{
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    margin-right: -50%;
+    transform: translate(-50%, -50%);
+ }
+
+ .note-day-left {
+     font-weight: bold;
+     float: right;
+     background: #fc0;
+     margin-right: 6px;
+ }
+
+/*==========================================*/
+/* カスタム称号テキスト */
+/*==========================================*/
+ .custom-text-edit .text-outline {
+    text-shadow: 
+     2px  2px 0px #000,
+     2px  0px 0px #000,
+     0px  2px 0px #000,
+     2px -2px 0px #000,
+    -2px  2px 0px #000,
+    -2px -2px 0px #000,
+    -2px -0px 0px #000,
+    -0px -2px 0px #000;
+ }
+
+
+ .title-wrap .title-comment-area {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 100%;
+}
+
+.title-wrap .title-comment-area .customize-comment {
+    position: relative;
+    left: -25%;
+    width: 150%;
+ }
+
+ .title-wrap .title-comment-area .ss-font {
+    font-size:10px;
+    -webkit-transform:scale(0.65);
+    -moz-transform:scale(0.65);
+    -ms-transform:scale(0.65);
+    -o-transform:scale(0.65);
+    transform:scale(0.65);
+ }
+
+/*-------------- カスタマイズ称号 テキスト (1個表示) 調整用 ----------*/
+ .title-wrap .title-comment-area .s-font {
+    font-size:10px;
+    -webkit-transform:scale(0.65);
+    -moz-transform:scale(0.65);
+    -ms-transform:scale(0.65);
+    -o-transform:scale(0.65);
+    transform:scale(0.65);
+ }
+ /*==========================================*/
+/* 称号 通常称号 (レアリティ称号) */
+/*==========================================*/
+/*-- 通常称号 文字画像--*/
+.title-shogo-moji {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 77%;
+    transform: translate(-50%, -50%);
+    z-index: 1;
+ }
+
+/*-- 通常称号 エフェクト背景画像--*/
+.title-shogo-img {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 100%;
+/*    height: auto;*/
+    transform: translate(-50%, -50%);
+    z-index: 1;
+ }
+
+.block-user {
+    margin: 2vw 0px;
+    height: 9vw;
+    border-radius: 1vw;
+    width: 100%;
+    background: #11222d;
+    box-shadow: 2px 2px 1px 0px rgba(255, 255, 255, 0.5) inset, -2px -2px 1px 0px rgba(0, 0, 0, 0.5) inset, 0 2px 0 0 rgba(0, 0, 0, 0.5);
+}
+
+.block-detail {
+    padding-left: 20px;
+    margin-bottom: 15px;
+}
+
+.fl-l {
+    float: left;
+}
+
+.fl-r {
+    float: right;
+}
+
+.image-border {
+    border: 2px solid #000;
+}
+
+.vote-execute.voted {
+    background: #6e6e19;
+    pointer-events: auto;
+}
+
+/*==========================================*/
+/* 称号 通常称号 (レアリティ称号) */
+/*==========================================*/
+/*-- 通常称号 文字画像--*/
+.title-shogo-moji {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 77%;
+    transform: translate(-50%, -50%);
+    z-index: 1;
+ }
+
+/*-- 通常称号 エフェクト背景画像--*/
+.title-shogo-img {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 100%;
+/*    height: auto;*/
+    transform: translate(-50%, -50%);
+    z-index: 1;
+ }
+
+/*==========================================*/
+/* お知らせ / 重要通知 */
+/*==========================================*/
+/*---------- お知らせ ----------*/
+.link-notice {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 0;
+    padding-bottom: 14%;
+}
+
+.link-notice .link-notice-new {
+    position: absolute;
+    left: 9%;
+    top: 28%;
+  font-size: 3vw;
+}
+
+.link-notice .link-notice-text {
+    position: absolute;
+    left: 23.5%;
+    top: 12%;
+    font-size: 4vw;
+}
+
+.link-notice .btn-base-notice {
+    width: 100%;
+}
+
+/*---------- 重要通知 ----------*/
+.link-important {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 0;
+    padding-bottom: 14%;
+}
+
+.link-important .link-important-new {
+    position: absolute;
+    left: 9%;
+    top: 28%;
+    font-size: 3vw;
+}
+
+.link-important .link-important-text {
+    position: absolute;
+    left: 23.5%;
+    top: 12%;
+    font-size: 4vw;
+}
+
+.link-important .btn-base-important {
+    width: 100%;
+}
+
+.setting-training-ms {
+    width: 100%;
+}
+
+.common-costume {
+    padding: 16px 40px 16px 16px;
+}
+
+.state-setting {
+    margin-left: 350px;
+    margin-top: -60px;
+}
+
+.btn-costume {
+    width: 25%;
+    margin-left: auto;
+}
+
+.default_reset.denial {
+    margin-left: auto;
+    margin-right: 5px;
+}
+
+@media screen and (max-width: 768px) {
+    .col-name {
+        font-size: 11px;
+    }
+
+    .btn-costume {
+        width: 60px;
+        height: 30px;
+        margin-left: auto;
+    }
+
+    .btn-change {
+        margin-top: -9px;
+    }
+
+    .state-setting {
+        margin-left: 265px;
+        margin-top: -60px;
+    }
+}
+
+.box-title {
+    display: flex;
+    justify-content: center;
+}
+
+.page-send li a {
+    color: #00e9ff;
+}
+
+.page-send li a.disabled {
+    color: #5f6f75;
+}
+
+/*==========================================*/
+/* 通常称号 (レアリティ称号) */
+/*==========================================*/
+.title-shogo-wrap {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    padding-bottom: 32.5%;
+}
+
+ /*==========================================*/
+/* プレイヤーレベル バッジ アイコン */
+/*==========================================*/
+.title-plv-wrap {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    padding-bottom: 32.5%;
+}
+
+.title-plv-wrap .title-plv-img {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    z-index: 1;
+}
+
+.title-plv-wrap .title-plv-badge {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 100%;
+    transform: translate(-50%, -50%);
+    z-index: 1;
+}
+
+
+
+
+/*==========================================*/
+/* マイページ (プレイヤーメニュー) */
+/*==========================================*/
+.myp-player-wrap {
+    position: relative;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    max-width: 768px;
+    margin-bottom: 0vw;
+    padding-bottom: 0%;
+}
+
+/*---------- プレイヤーデータ ----------*/
+.myp-player-wrap .myp-player-data {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 0;
+    padding-bottom: 14%;
+    color: #fff;
+    text-align: center;
+    z-index: 2;
+    background: url(../images/common/myp_ui_header_name.png) no-repeat;
+    background-size: calc(878 / 878* 100%) calc(84 / 84* 100%);
+    pointer-events: none;
+}
+
+
+/*-------------- プレイヤーID ----------*/
+.myp-player-wrap .myp-player-data .myp-player-id {
+    position: absolute;
+    top: 14%;
+    left: 1%;
+    width: 20%;
+    text-align: center;
+    display: inline-block;
+}
+ .myp-player-wrap .myp-player-data .myp-player-id .myp-player-id-num {
+  font-size: 2.0vw;
+ }
+
+/*---------- プレイヤーネーム ----------*/
+.myp-player-wrap .myp-name-class-wrap {
+    position: absolute;
+    top: 16%;
+    left: 24%;
+    width: 52%;
+    text-align: center;
+    display: inline-block;
+}
+
+/*---------- プレイヤーレベル ----------*/
+.myp-player-data .myp-class-wrap {
+    position: absolute;
+    top: 15%;
+    left: 81%;
+    width: 17%;
+    padding-bottom: 6%;
+}
+
+/*---------- 戦績 / クラス ----------*/
+.myp-player-wrap .myp-record-title-wrap {
+    position: absolute;
+    top: 11%;
+    right: 0%;
+    width: 100%;
+    height: 0;
+    padding-bottom: 9%;
+    background: url(../images/common/myp_ui_record_title.png) no-repeat;
+    background-size: calc(733 / 733* 100%) calc(134 / 134* 100%);
+    z-index: 2;
+}
+
+/*---------- クラス ----------*/
+.myp-player-wrap .myp-record-title {
+    position: absolute;
+    top: 16%;
+    right: 3.5%;
+    width: 35.5%;
+}
+
+
+/*---------- トータルバトルレコード ----------*/
+.myp-player-wrap .myp-record-title-wrap .num3,
+.myp-player-wrap .myp-record-title-wrap .num2,
+.myp-player-wrap .myp-record-title-wrap .num1 {
+    position: absolute;
+    top: 24%;
+    font-size: 4.0vw;
+    font-weight: 700;
+}
+
+.myp-record-title-wrap .num3 {
+    right: 42.5%;
+}
+
+.myp-record-title-wrap .num2 {
+    right: 57.3%;
+}
+
+.myp-record-title-wrap .num1 {
+    right: 75.0%;
+}
+
+
+/*---------- 機体名 / 機体戦績 / マスタリー ----------*/
+.myp-player-wrap .myp-name-mastery {
+    position: absolute;
+    top: 82.5% /*544%*/;
+    right: 0%;
+    width: 100%;
+    height: 0;
+    padding-bottom: 16.0%;
+    background: url(../images/common/myp_ui_name_mastery.png) no-repeat;
+    background-size: calc(733 / 733* 100%) calc(134 / 134* 100%);
+    z-index: 2;
+}
+
+/*---------- 機体名 ----------*/
+.myp-name-mastery .myp-ms-name-img {
+    position: absolute;
+    top: 17%;
+    left: 22%;
+    width: 58%;
+    height: 23%;
+    display: flex;
+    justify-content: center;
+}
+
+/*---------- マスタリー ----------*/
+.myp-name-mastery .mastery {
+    position: absolute;
+    left: 68.15%;
+    bottom: 30.0%;
+    width: 15.0%;
+    padding-bottom: 2.5%;
+}
+
+
+/*---------- 機体戦績 ----------*/
+.myp-player-wrap .myp-name-mastery .num3,
+.myp-player-wrap .myp-name-mastery .num2,
+.myp-player-wrap .myp-name-mastery .num1 {
+    position: absolute;
+    top: 52%;
+    font-size: 2.9vw;
+    font-weight: 700;
+}
+
+.myp-player-wrap .myp-name-mastery .num1 {
+    right: 65%;
+}
+
+.myp-player-wrap .myp-name-mastery .num2 {
+    right: 49.5%;
+}
+
+.myp-player-wrap .myp-name-mastery .num3 {
+    right: 36.5%;
+}
+
+
+/*---------- 機体画像 ----------*/
+.myp-player-wrap .myp-player-ms {
+    position: relative;
+   height: auto;
+    width: 100%;
+    height: 100%;
+    background-size: contain;
+    z-index: 0;
+}
+
+.ds-fx-w {
+    flex-wrap: wrap;
+}
+.w92 {
+    width: 92%;
+}
+.pt-m-f {
+    padding-top: 3vw !important;
+}
+
+/*==========================================*/
+/* プレイヤープロフィール (プレイヤーカードスタイル) */
+/*==========================================*/
+.player-profile-wrap {
+    position: relative;
+    height: auto;
+ }
+
+/* 背景画像表示エリア */
+.player-profile-wrap .player-profile-base {
+    position: relative;
+    height: 0;
+    width: 100%;
+    padding-top: 55%;
+    background-size: contain;
+    z-index: 0;
+ }
+/* 背景画像 (背景) */
+.player-profile-wrap .player-profile-base-img {
+    position: absolute;
+    top: 0%;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+ }
+/* 背景画像 (機体) */
+.player-profile-wrap .player-profile-ms-img {
+    position: absolute;
+    top: 0%;
+    left: -25%;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    scale: 125%;
+}
+
+.player-profile-wrap .player-profile-grad-img {
+    position: absolute;
+    top: 0%;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+}
+
+.player-profile-area {
+    position: absolute;
+    height: 100%;
+    top: 0%;
+    left: 0%;
+    width: 100%;
+}
+
+.player-profile-area .name-class-wrap {
+    position: absolute;
+    top: 2%;
+    left: 0%;
+    width: 100%;
+    height: 100%;
+ }
+
+/*プレイヤーレベルアイコン*/
+.player-profile-area .player-lv-wrap {
+    position: relative;
+    top: 2.5%;
+    left: 81%;
+    width: 16%;
+    height: 11%;
+}
+
+.player-profile-area .class-icon-solo {
+    position: absolute;
+    top: 16.5%;
+    left: 64%;
+    width: 18%;
+}
+
+.player-profile-area .total-battle-rec {
+    position: absolute;
+    top: 36%;
+    left: 0%;
+    height: 10%;
+    width: 100%;
+    text-align: left;
+}
+
+.player-profile-area .title-shogo-wrap {
+    position: absolute;
+    top: 46%;
+    right: 2.2%;
+    width: 36.6%;
+    height: 20%;
+    padding-bottom: 0%;
+}
+
+.player-profile-area .title-shogo-wrap .title-shogo-img {
+    position: absolute;
+    width: 58%;
+    top: 50%;
+    left: 50 ;
+    transform: translate(-50%, -50%);
+    z-index: 1;
+}
+
+.player-profile-area .sns-id-wrap {
+    position: absolute;
+    top: 66%;
+    left: 60.5%;
+    width: 38%;
+    display: flex;
+    justify-content: space-between;
+    height: 10%;
+}
+
+.player-profile-area .sns-img {
+    position: relative;
+/*    top: -1vw 0vw;*/
+    left: 0px;
+    width: 15%;
+    display: flex;
+    flex-direction: row-reverse;
+    align-items: center;
+    justify-content: center;
+}
+.player-profile-area .sns-id-wrap .sns-img .item-icon-sns-img {
+    position: relative;
+    width: 62%;
+    height: auto;
+ }
+.player-profile-area .ms-neme {
+    position: absolute;
+    top: 79.5%;
+    right: 2%;
+    text-align: left;
+    font-size: 2.4vw;
+    display: flex;
+    justify-content: right;
+    height: 6.5%;
+}
+
+.player-profile-area .mastery-wrap {
+    position: absolute;
+    top: 91%;
+    left: 75%;
+    width: 23%;
+}
+
+/*プレイヤーネーム*/
+.player-profile-area .name {
+    position: absolute;
+    top: 3%;
+    left: 38%;
+    width: 43.5%;
+    font-size: 2.8vw;
+}
+
+.player-profile-area .player-id-wrap .player-id {
+    text-align: center;
+    font-size: 2.8vw;
+}
+
+.player-profile-area .text-outline {
+    text-shadow:
+       0px 1px 1px rgb(0 0 0),
+      -1px 1px 1px rgb(0 0 0),
+       1px -1px 1px rgb(0 0 0),
+      -1px -1px 1px rgb(0 0 0),
+       1px 0px 1px rgb(0 0 0),
+       0px 1px 1px rgb(0 0 0),
+      -1px 0px 1px rgb(0 0 0),
+       0px -1px 1px rgb(0 0 0);
+ }
+
+.player-profile-area .sns-id {
+    position: relative;
+    top: 0.25vw;
+    width: 85%;
+    left: 0%;
+    font-size: 1.6vw;
+    overflow-wrap: break-word;
+}
+
+.player-profile-area .player-id-wrap {
+    position: absolute;
+    top: 19%;
+    right: 38%;
+}
+
+.player-profile-area .class-icon-team {
+    position: absolute;
+    top: 16.5%;
+    left: 81%;
+    right: 0%;
+    width: 18%;
+}
+
+.player-profile-area .total-battle-rec .num3,
+.player-profile-area .total-battle-rec .num2,
+.player-profile-area .total-battle-rec .num1 {
+    position: absolute;
+    top: 4%;
+    font-size: 2.8vw;
+}
+.total-battle-rec .num3 {
+    left: 84%;
+}
+.total-battle-rec .num2 {
+    left: 68%;
+}
+.total-battle-rec .num1 {
+    left:50.5%;
+}
+
+.player-profile-area .class-large-img {
+    width: 89%;
+}
+
+.title-shogo-img {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 100%;
+    /* height: auto; */
+    transform: translate(-50%, -50%);
+    z-index: 1;
+}
+
+/*カスタムテキスト 称号*/
+.text-shogo-wrap {
+    position: absolute;
+    top: 53%;
+    right: 1.2%;
+    height: 6.5vw;
+    width: 45%;
+    padding-bottom: 1.7vw;
+}
+.text-shogo-wrap .text-shogo {
+    font-size: 2.6vw;
+    text-align: right;
+ }
+
+/*==========================================*/
+/* 参戦機体 */
+/*==========================================*/
+/*-- パイロット＋機体詳細エリア --*/
+.detail-par-ms-wrap {
+    position: relative;
+    height: 0;
+    width: 100%;
+    padding-top: 70%;
+    background-size: contain;
+    z-index: 0;
+    padding-bottom: 25%;
+}
+
+/* 機体画像 */
+.detail-par-ms-wrap .detail-ms-img {
+    position: absolute;
+    top: 15%;
+    left: 20%;
+    width: 100%;
+    z-index: 0;
+    scale: 140%;
+}
+
+/* コスト画像 */
+.detail-par-ms-wrap .detail-cost-img {
+    position: absolute;
+    top: 10%;
+    left: 30%;
+    width: 25%;
+    z-index: 0;
+}
+
+/* シリーズタイトル画像 */
+.detail-par-ms-wrap .detail-ser-title-img {
+    position: absolute;
+    top: 4%;
+    left: 1%;
+    width: 30%;
+    z-index: 0;
+}
+
+/*パイロット画像 */
+.detail-par-ms-wrap .detail-par-img {
+    position: absolute;
+    height: auto;
+    width: 46%;
+    top: 20%;
+    left: 2.5%;
+    bottom: 0;
+    background-size: contain;
+    z-index: 0;
+}
+
+.detail-text {
+    position: absolute;
+    top: 65%;
+    left: 2.5%;
+}
+
+table.ms_fighting { width:100%; background-color: rgb(0 0 0 / 0.5);}
+.ms_fighting th,td { text-align: center;}
+.ms_fighting th { font-weight: bold; border: 1px solid #999;}
+.ms_fighting tr { font-weight: normal; border: 1px solid #999;}
+.ms_fighting td { font-weight: normal; border: 1px solid #999;}
+
+/*=====================================================================*/
+/*-------------- 全画面対応：プレイヤーステッカーポップアップ表示用追加 ----------*/
+/*=====================================================================*/
+#sticker-popup-container {
+    transform: rotate(90deg);
+    width: min(100vh, 740px);
+    margin: 0 calc((100vw - min(105vh, 800px)) / 2);
+}
+/* プレイヤーネーム */
+.ps-player-name-txt {
+    font-size:0.6rem;
+}
+#sticker-popup-container .player-sticker-area .player-name {
+    position: absolute;
+    top: 11%;
+    left: 62.5%;
+    width: 25%;
+}
+/* 機体名 */
+.ps-ms-name-txt {
+    font-size:0.6rem;
+    text-align: center;
+}
+#sticker-popup-container .player-sticker-area .ms-name {
+    position: absolute;
+    top: 65%;
+    left: 9%;
+    width: 48%;
+    height: 6%;
+    line-height: 1.0;
+}
+/* カスタム称号 */
+#sticker-popup-container .custom-text-edit {
+    font-size: 0.7rem;
+}
+
+/*-------------- プレイヤーステッカー    コメント テキスト --------------*/
+.ps-comment-txt {
+    font-size:0.8rem;
+}
+#sticker-popup-container .player-sticker-area .customize-comment-text {
+    position: absolute;
+    top: 59%;
+    left: 47.5%;
+    width: 70%;
+    line-height: 1.25;
+}
+/*-------------- プレイヤーステッカー    トラッカー テキスト --------------*/
+.ps-tracker-txt {
+    font-size:1rem;
+}
+
+#sticker-popup-container .player-sticker-area .tracker-text-wrap {
+    z-index: 3;
+    top: 72.5%;
+    left: 8%;
+    width: 78.5%;
+/*    top: 73%;
+    left: 3%;
+    width: 90%;*/
+    /*    width: 88%;*/
+}
+
+/*-------------- プレイヤーステッカー    機体名 (トラッカー無し) --------------*/
+#sticker-popup-container .player-sticker-area .ms-name2 {
+    top: 79.5%;
+    left: 9%;
+    width: 48%;
+    line-height: 2;
+    height: 5%;
+ }
+
+.tracker-wrap .player-img, #tracker-img {
+    -webkit-filter: brightness(0.75);
+    -moz-filter: brightness(0.75);
+    -ms-filter: brightness(0.75);
+    -o-filter: brightness(0.75);
+    filter: brightness(0.75);
+}
+
+.tracker-title-wrap {
+    position: relative;
+}
+
+#tracker-custom-title {
+    margin-top: 8%;
+    position: relative;
+}
+
+.link-aqua {
+    color: aqua;
+}
+
+/*-------------- Truncate text --------------*/
+.truncate-wrap {
+    display: inline-flex;
+    max-width: 100%;
+    position: relative;
+}
+.truncate-text {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: clip;
+    padding-right: 4px;
+}
+.truncate-ellipsis {
+    flex: 0 0 auto;
+    display: none;
+    padding-left: 5px;
+}
+.chart-solo {
+    position: relative;
+    left: 28%; }
+.no-link {
+    cursor: default;
+}
+.no-link:hover {
+    opacity: 1;
+}
+.text-box {
+  white-space: pre-line;
+}
