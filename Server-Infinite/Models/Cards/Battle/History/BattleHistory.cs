@@ -66,6 +66,21 @@ public class BattleHistory : BaseEntity
     [Required] 
     public uint ConsecutiveWinCount { get; set; } = 0;
 
+    /// <summary>无伤（客户端 no_damage_flag），同时累计到 exvs2ob_player_battle_statistic。</summary>
+    public bool NoDamageFlag { get; set; } = false;
+
+    /// <summary>完全击坠（客户端 complete_down_flag）。</summary>
+    public bool CompleteDownFlag { get; set; } = false;
+
+    /// <summary>完胜（客户端 perfect_win_flag）。</summary>
+    public bool PerfectWinFlag { get; set; } = false;
+
+    /// <summary>大胜（客户端 great_win_flag）。</summary>
+    public bool GreatWinFlag { get; set; } = false;
+
+    /// <summary>完败（客户端 complete_defeat_flag）。</summary>
+    public bool CompleteDefeatFlag { get; set; } = false;
+
     [Required] 
     public BattleSelf BattleSelf { get; set; } = new();
 

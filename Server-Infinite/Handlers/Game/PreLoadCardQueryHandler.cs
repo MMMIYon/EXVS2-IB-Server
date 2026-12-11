@@ -1,10 +1,12 @@
 using MediatR;
+using Microsoft.Extensions.Options;
 using Microsoft.EntityFrameworkCore;
 using nue.protocol.exvs;
 using ServerInfinite.Commands.PreLoadCard;
 using ServerInfinite.Commands.PreLoadCard.LoadPlayer;
 using ServerInfinite.Commands.PreLoadCard.MobileUserGroup;
 using ServerInfinite.Models.Cards;
+using ServerInfinite.Models.Config;
 using ServerInfinite.Persistence;
 
 namespace ServerInfinite.Handlers.Game;
@@ -15,11 +17,13 @@ public class PreLoadCardQueryHandler : IRequestHandler<PreLoadCardQuery, Respons
 {
     private readonly ILogger<PreLoadCardQueryHandler> _logger;
     private readonly ServerDbContext _context;
+    private readonly CardServerConfig _config;
 
-    public PreLoadCardQueryHandler(ILogger<PreLoadCardQueryHandler> logger, ServerDbContext context)
+    public PreLoadCardQueryHandler(ILogger<PreLoadCardQueryHandler> logger, ServerDbContext context, IOptions<CardServerConfig> options)
     {
         _logger = logger;
         _context = context;
+        _config = options.Value;
     }
 
     public async Task<Response> Handle(PreLoadCardQuery query, CancellationToken cancellationToken)
@@ -112,7 +116,10 @@ public class PreLoadCardQueryHandler : IRequestHandler<PreLoadCardQuery, Respons
             GamePadStyle = gamepadSetting.GamePadStyle,
             customize_group = new Response.PreLoadCard.MobileUserGroup.CustomizeGroup()
             {
-                NaviBoostRemains = 9999,
+                // 0 = 关闭加成横幅；启用倍率但没给次数时按 9999 下发
+                NaviBoostRemains = _config.NaviFamiliarityBoost > 0
+                    ? (_config.NaviBoostRemains > 0 ? _config.NaviBoostRemains : 9999u)
+                    : _config.NaviBoostRemains,
                 GuestNavAnnivFlag = false,
                 // `quick_start_flag` (tag 13) filled by QuickStartFlagCommand from persisted data.
                 QuickStartFlag = false,
@@ -139,6 +146,23 @@ public class PreLoadCardQueryHandler : IRequestHandler<PreLoadCardQuery, Respons
         };
         
         mobileUserGroupCommands.ForEach(command => command.Fill(cardProfile, mobileUserGroup));
+
+        // 亲密度倍率 / 周年加成全局覆盖（0 表示不覆盖）
+        if (_config.NaviFamiliarityBoost > 0)
+        {
+            mobileUserGroup.customize_group.GuestNavBoost = _config.NaviFamiliarityBoost;
+        }
+
+        if (_config.NaviAnniversaryFlag)
+        {
+            mobileUserGroup.customize_group.GuestNavAnnivFlag = true;
+        }
+
+        _logger.LogInformation(
+            "PreLoadCard navi boost: GuestNavBoost={Boost}, NaviBoostRemains={Remains}, Anniv={Anniv}",
+            mobileUserGroup.customize_group.GuestNavBoost,
+            mobileUserGroup.customize_group.NaviBoostRemains,
+            mobileUserGroup.customize_group.GuestNavAnnivFlag);
 
         // LoadPlayer tags 40-43 were rebuilt to match the new client schema
         // (rate_solo / rate_team / grade_1_solo / grade_1_team). The two grade flags

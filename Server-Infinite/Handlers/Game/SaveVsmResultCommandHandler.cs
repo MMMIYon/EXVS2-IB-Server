@@ -1,4 +1,7 @@
 using MediatR;
+using ServerInfinite.Models.Config;
+using Microsoft.Extensions.Options;
+using ServerInfinite.Common.Telemetry;
 using nue.protocol.exvs;
 using ServerInfinite.Commands.Common;
 using ServerInfinite.Commands.SaveBattle;
@@ -16,11 +19,13 @@ public class SaveVsmResultCommandHandler : IRequestHandler<SaveVsmResultCommand,
 {
     private readonly ILogger<SaveVsmResultCommandHandler> _logger;
     private readonly ServerDbContext _context;
+    private readonly CardServerConfig _config;
 
-    public SaveVsmResultCommandHandler(ILogger<SaveVsmResultCommandHandler> logger, ServerDbContext context)
+    public SaveVsmResultCommandHandler(ILogger<SaveVsmResultCommandHandler> logger, ServerDbContext context, IOptions<CardServerConfig> options)
     {
         _logger = logger;
         _context = context;
+        _config = options.Value;
     }
     
     public Task<Response> Handle(SaveVsmResultCommand request, CancellationToken cancellationToken)
@@ -69,13 +74,37 @@ public class SaveVsmResultCommandHandler : IRequestHandler<SaveVsmResultCommand,
             {
                 battleResultContext.BattleStatisticDomain.TotalEnemyDefeatedCount += foe.DownNum;
             });
+
+        // 经验/亲密度埋点：记录客户端计算后上报的原始数值，用于反推经验公式。
+        ExpTelemetry.Write(
+            cardProfile.Id,
+            "vsm",
+            battleResultContext.CommonDomain.BattleMode,
+            battleResultContext.CommonDomain.IsWin,
+            battleResultContext.BattleStatisticDomain.Score,
+            battleResultContext.BattleStatisticDomain.ScoreRank,
+            battleResultContext.BattleStatisticDomain.ElapsedSeconds,
+            battleResultContext.BattleStatisticDomain.TotalGivenDamage,
+            battleResultContext.BattleStatisticDomain.TotalTakenDamage,
+            battleResultContext.BattleStatisticDomain.ComboGivenDamage,
+            battleResultContext.PlayerLevelDomain.LevelIdBefore,
+            battleResultContext.PlayerLevelDomain.LevelIdAfter,
+            battleResultContext.PlayerLevelDomain.LevelIdAfter,
+            battleResultContext.PlayerLevelDomain.ExpIncrement,
+            0,
+            0,
+            battleResultContext.NaviDomain.GuestNavId,
+            battleResultContext.NaviDomain.GuestNavFamiliarityIncrement,
+            battleResultContext.NaviDomain.BattleNavId,
+            battleResultContext.NaviDomain.BattleNavFamiliarityIncrement,
+            battleResultContext.BattleStatisticDomain.ConsecutiveWinCount);
         
         var saveBattleDataCommands = new List<ISaveBattleDataCommand>()
         {
             // Common Commands
             new SaveGpCommand(_context),
             new SavePlayerLevelCommand(_context),
-            new SaveNaviCommand(_context),
+            new SaveNaviCommand(_context, _config.NaviFamiliarityBoost),
             new SaveMobileSuitMasteryCommand(_context),
             new SaveTeamCommand(_context),
             // PvP Commands

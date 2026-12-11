@@ -1,0 +1,41 @@
+@using WebUIInfinite.Shared.Dto.Enum
+
+<MudDialog>
+    <DialogContent>
+        <div class="official-dialog-body">
+            <ul class="system_set_box">
+                @foreach (var burstType in BurstTypeUi.ChipSelectionOrder)
+                {
+                    var current = burstType;
+                    <li class="item">
+                        <a href="javascript:void(0)" class="right-arrow @(Data == current ? "selected" : "")"
+                           @onclick="() => Select(current)">
+                            <span class="ds-fx fx-va-c">
+                                <BurstMark BurstType="@((int)current)" Class="mr-ss" />
+                                <span class="fz-m fw-b">@current</span>
+                            </span>
+                        </a>
+                    </li>
+                }
+            </ul>
+        </div>
+    </DialogContent>
+    <DialogActions>
+        <button class="btn-base" @onclick="Cancel">Cancel</button>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter]
+    IMudDialogInstance MudDialog { get; set; } = null!;
+
+    [Parameter]
+    public BurstType Data { get; set; }
+
+    private void Select(BurstType burstType)
+    {
+        MudDialog.Close(DialogResult.Ok(burstType));
+    }
+
+    private void Cancel() => MudDialog.Cancel();
+}

@@ -576,7 +576,7 @@
     <value>Switch スタイル</value>
   </data>
   <data name="training_profile_armor" xml:space="preserve">
-    <value>Armor</value>
+    <value>プレイヤー機体耐久値</value>
   </data>
   <data name="training_profile_armor_revive_hint" xml:space="preserve">
     <value>"Revive" can only be selected in game</value>
@@ -588,7 +588,7 @@
     <value>EX ゲージ無限</value>
   </data>
   <data name="training_profile_fast_reload" xml:space="preserve">
-    <value>高速リロード</value>
+    <value>武装リロード高速化</value>
   </data>
   <data name="dialogtitle_changestamp" xml:space="preserve">
     <value>スタンプ変更</value>
@@ -1031,7 +1031,7 @@
   </data>
   <!-- Training -->
   <data name="training_profile" xml:space="preserve">
-    <value>トレーニング</value>
+    <value>トレーニング設定</value>
   </data>
   <data name="training_profile_ms" xml:space="preserve">
     <value>CPU機体</value>
@@ -1040,13 +1040,13 @@
     <value>CPU機体</value>
   </data>
   <data name="training_profile_bursttype" xml:space="preserve">
-    <value>EXバースト</value>
+    <value>EX-覚醒タイプ</value>
   </data>
   <data name="training_cpu_levels" xml:space="preserve">
     <value>CPUレベル</value>
   </data>
   <data name="training_ex_burst_levels" xml:space="preserve">
-    <value>EXバースト設定</value>
+    <value>EX覚醒ゲージ量</value>
   </data>
   <data name="training_profile_damage_display" xml:space="preserve">
     <value>ダメージ表示</value>
@@ -1055,7 +1055,7 @@
     <value>オートガード</value>
   </data>
   <data name="training_profile_command_hint" xml:space="preserve">
-    <value>コマンドヒント</value>
+    <value>操作ガイド表示</value>
   </data>
   <data name="save_hint_training_profile" xml:space="preserve">
     <value>training settings</value>
@@ -1150,7 +1150,7 @@
   <data name="s_training" xml:space="preserve"><value>トレーニングモード設定</value></data>
   <data name="s_quickstart" xml:space="preserve"><value>クイックスタート</value></data>
   <data name="s_radar" xml:space="preserve"><value>レーダー表示設定</value></data>
-  <data name="s_marker" xml:space="preserve"><value>ロックオンマーカー色</value></data>
+  <data name="s_marker" xml:space="preserve"><value>ロックオンマーカー設定</value></data>
   <data name="s_gameui" xml:space="preserve"><value>ゲームUI</value></data>
   <data name="s_title" xml:space="preserve"><value>称号</value></data>
   <data name="s_navigator" xml:space="preserve"><value>ナビ</value></data>
@@ -1302,5 +1302,188 @@
   </data>
   <data name="battle_records_damage_title" xml:space="preserve">
     <value>与ダメージ</value>
+  </data>
+  <data name="s_language" xml:space="preserve">
+    <value>言語</value>
+  </data>
+  <data name="s_news_all" xml:space="preserve">
+    <value>全て</value>
+  </data>
+  <data name="s_news_update" xml:space="preserve">
+    <value>アップデート</value>
+  </data>
+  <data name="s_news_event" xml:space="preserve">
+    <value>イベント</value>
+  </data>
+  <data name="s_news_notice" xml:space="preserve">
+    <value>お知らせ</value>
+  </data>
+  <data name="s_news_other" xml:space="preserve">
+    <value>その他</value>
+  </data>
+  <data name="s_news_empty" xml:space="preserve">
+    <value>お知らせはありません</value>
+  </data>
+  <data name="playername_title" xml:space="preserve">
+    <value>プレイヤーネーム</value>
+  </data>
+  <data name="playername_current" xml:space="preserve">
+    <value>現在のプレイヤーネーム</value>
+  </data>
+  <data name="player_id" xml:space="preserve">
+    <value>プレイヤーID</value>
+  </data>
+  <data name="player_id_copy" xml:space="preserve">
+    <value>プレイヤーIDをクリップボードにコピーする</value>
+  </data>
+  <data name="playername_apply" xml:space="preserve">
+    <value>プレイヤーネーム申請</value>
+  </data>
+  <data name="playername_apply_hint" xml:space="preserve">
+    <value>新しくプレイヤーネームを申請する場合は入力してください。</value>
+  </data>
+  <data name="playername_placeholder" xml:space="preserve">
+    <value>プレイヤーネームを入力してください</value>
+  </data>
+  <data name="playername_rule" xml:space="preserve">
+    <value>12文字以内の「全角ひらがな」「全角カタカナ」「英数字」「漢字」「記号」等を入力してください。</value>
+  </data>
+  <data name="playername_submit" xml:space="preserve">
+    <value>申請する</value>
+  </data>
+  <data name="player_id_copied" xml:space="preserve">
+    <value>プレイヤーIDをクリップボードにコピーしました。</value>
+  </data>
+  <data name="player_id_empty" xml:space="preserve">
+    <value>プレイヤーIDが空です。</value>
+  </data>
+  <data name="player_id_copy_failed" xml:space="preserve">
+    <value>コピーに失敗しました。プレイヤーID：{0}</value>
+  </data>
+  <data name="playerlevel_section" xml:space="preserve">
+    <value>プレイヤー等級表示</value>
+  </data>
+  <data name="msg_display_title" xml:space="preserve">
+    <value>画面表示</value>
+  </data>
+  <data name="msg_send_title" xml:space="preserve">
+    <value>送信形式</value>
+  </data>
+  <data name="msg_stamp_title" xml:space="preserve">
+    <value>戦闘中のスタンプ通信表示</value>
+  </data>
+  <data name="msg_edit_title" xml:space="preserve">
+    <value>通信メッセージ編集</value>
+  </data>
+  <data name="msg_on" xml:space="preserve">
+    <value>表示</value>
+  </data>
+  <data name="msg_off" xml:space="preserve">
+    <value>非表示</value>
+  </data>
+  <data name="msg_send_auto" xml:space="preserve">
+    <value>オート</value>
+  </data>
+  <data name="msg_send_manual" xml:space="preserve">
+    <value>手動</value>
+  </data>
+  <data name="msg_title" xml:space="preserve">
+    <value>通信メッセージ</value>
+  </data>
+  <data name="msg_tab_auto" xml:space="preserve">
+    <value>オート通信</value>
+  </data>
+  <data name="msg_tab_manual" xml:space="preserve">
+    <value>手動通信</value>
+  </data>
+  <data name="msg_change" xml:space="preserve">
+    <value>変更</value>
+  </data>
+  <data name="msg_durability" xml:space="preserve">
+    <value>耐久メッセージ</value>
+  </data>
+  <data name="msg_note_auto_battle" xml:space="preserve">
+    <value>※オート通信での戦闘中メッセージは変更できません。</value>
+  </data>
+  <data name="msg_note_defeat" xml:space="preserve">
+    <value>※敗北時はデフォルトのメッセージが送られます。</value>
+  </data>
+  <data name="msg_note_manual_start" xml:space="preserve">
+    <value>※オート通信で設定した開始前メッセージが使用されます。</value>
+  </data>
+  <data name="msg_note_neutral" xml:space="preserve">
+    <value>※レバーニュートラルの場合は、耐久値通信固定です。</value>
+  </data>
+    <data name="msg_set_label" xml:space="preserve">
+    <value>セット</value>
+  </data>
+  <data name="msg_set_apply" xml:space="preserve">
+    <value>このセットにする</value>
+  </data>
+  <data name="msg_decide" xml:space="preserve">
+    <value>決定</value>
+  </data>
+  <data name="msg_revert" xml:space="preserve">
+    <value>元に戻す</value>
+  </data>
+  <data name="msg_reset" xml:space="preserve">
+    <value>リセットする</value>
+  </data>
+  <data name="msg_template" xml:space="preserve">
+    <value>定型文選択</value>
+  </data>
+  <data name="msg_direct_input" xml:space="preserve">
+    <value>直接文字入力</value>
+  </data>
+  <data name="msg_stamp" xml:space="preserve">
+    <value>スタンプ通信</value>
+  </data>
+  <data name="msg_stamp_disable" xml:space="preserve">
+    <value>使用しない</value>
+  </data>
+  <data name="msg_stamp_custom" xml:space="preserve">
+    <value>直接入力</value>
+  </data>
+  <data name="msg_pick" xml:space="preserve">
+    <value>選択</value>
+  </data>
+  <data name="msg_filter" xml:space="preserve">
+    <value>絞り込み</value>
+  </data>
+  <data name="quickstart_settings" xml:space="preserve">
+    <value>クイックスタート設定</value>
+  </data>
+  <data name="qs_use" xml:space="preserve">
+    <value>使用する</value>
+  </data>
+  <data name="qs_unused" xml:space="preserve">
+    <value>使用しない</value>
+  </data>
+  <data name="radar_display_settings" xml:space="preserve">
+    <value>レーダー表示設定</value>
+  </data>
+  <data name="radar_rotate" xml:space="preserve">
+    <value>回転型</value>
+  </data>
+  <data name="radar_fixed" xml:space="preserve">
+    <value>固定型</value>
+  </data>
+  <data name="marker_style_settings" xml:space="preserve">
+    <value>ロックオンマーカー設定</value>
+  </data>
+  <data name="marker_style_intro" xml:space="preserve">
+    <value>全4種類から選択できます。</value>
+  </data>
+  <data name="marker_style_note" xml:space="preserve">
+    <value>※スタイル設定はチュートリアル、LMのライブ配信およびリプレイには適用されません。</value>
+  </data>
+  <data name="marker_set" xml:space="preserve">
+    <value>設定</value>
+  </data>
+  <data name="marker_selected" xml:space="preserve">
+    <value>設定中</value>
+  </data>
+  <data name="marker_default_name" xml:space="preserve">
+    <value>デフォルト</value>
   </data>
 </root>

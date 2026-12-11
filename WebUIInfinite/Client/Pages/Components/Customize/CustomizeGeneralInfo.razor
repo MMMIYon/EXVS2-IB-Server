@@ -19,6 +19,155 @@
     bool Show(string part) => Part == "all" || Part == part;
 }
 
+@if (Part == "name")
+{
+    @* 与万代官方「プレイヤー設定 → プレイヤーネーム」一致的两块式布局 *@
+    <div class="box">
+        <h3 class="col-stand fw-b">@localizer["playername_title"]</h3>
+        <ul>
+            <li class="item pa-m">
+                <p class="status-badge fz-xs">@localizer["playername_current"]</p>
+                <div class="prompt-area my-m">
+                    <p class="pa-s fz-l">@CustomizeCardContext.BasicProfile.UserName</p>
+                </div>
+            </li>
+            <li class="item pa-m">
+                <p class="status-badge fz-xs">@localizer["player_id"]</p>
+                <div class="prompt-area my-m">
+                    <p class="pa-s fz-l">@CustomizeCardContext.ChipId</p>
+                </div>
+            </li>
+            <li class="item pa-m">
+                <a href="javascript:void(0)" class="mx-auto btn-base clipboard-btn" @onclick="CopyPlayerIdAsync">
+                    @localizer["player_id_copy"]
+                </a>
+            </li>
+        </ul>
+    </div>
+
+    <div class="box">
+        <h3 class="col-stand fw-b">@localizer["playername_apply"]</h3>
+        <ul>
+            <li class="item pa-m">
+                <p class="fz-s mb-l">@localizer["playername_apply_hint"]</p>
+                <input type="text"
+                       name="player_name"
+                       class="input-txt"
+                       maxlength="12"
+                       placeholder="@localizer["playername_placeholder"]"
+                       @bind="CustomizeCardContext.BasicProfile.UserName"
+                       @bind:event="oninput" />
+                <p class="pt-l pb-l fz-s mt-s">@localizer["playername_rule"]</p>
+                <div class="py-s">
+                    <button type="button" class="btn-base" @onclick="SaveTask">@localizer["playername_submit"]</button>
+                </div>
+            </li>
+        </ul>
+    </div>
+
+    <div class="box">
+        <h3 class="col-stand fw-b">@localizer["playerlevel_section"]</h3>
+        <ul>
+            <li class="item pa-m">
+                <div class="official-row">
+                    <span>@localizer["playerleveldisplay"]</span>
+                    <input type="checkbox" class="official-check" @bind="OpenPlayerLevelDisplay" />
+                </div>
+            </li>
+            <li class="item pa-m">
+                <WebUIInfinite.Client.Pages.Components.Customize.Inner.PlayerLevelComponent
+                    CustomizeCardContext="@CustomizeCardContext"
+                    EnableImagePreview="@EnableImagePreview"
+                    OnChanged="@(() => StateHasChanged())" />
+            </li>
+            <li class="item pa-m">
+                <button type="button" class="btn-base" @onclick="SaveTask">@localizer["s_save"]</button>
+            </li>
+        </ul>
+    </div>
+}
+else if (Part == "quickstart")
+{
+    <div class="box">
+        <h3><p class="col-stand fw-b">@localizer["quickstart_settings"]</p></h3>
+        <ul>
+            <li class="item pa-m">
+                <div class="select-box">
+                    <select @bind="QuickStartValue">
+                        <option class="select-option" value="0">@localizer["qs_unused"]</option>
+                        <option class="select-option" value="1">@localizer["qs_use"]</option>
+                    </select>
+                </div>
+            </li>
+            <li class="item pa-m">
+                <button class="btn-base" @onclick="SaveTask">@localizer["s_save"]</button>
+            </li>
+        </ul>
+    </div>
+}
+else if (Part == "radar")
+{
+    <div class="box">
+        <h3><p class="col-stand fw-b">@localizer["radar_display_settings"]</p></h3>
+        <ul>
+            <li class="item pa-m">
+                <div class="select-box">
+                    <select @bind="RadarValue">
+                        <option class="select-option" value="0">@localizer["radar_rotate"]</option>
+                        <option class="select-option" value="1">@localizer["radar_fixed"]</option>
+                    </select>
+                </div>
+            </li>
+            <li class="item pa-m">
+                <button class="btn-base" @onclick="SaveTask">@localizer["s_save"]</button>
+            </li>
+        </ul>
+    </div>
+}
+else if (Part == "marker")
+{
+    <div class="box">
+        <h3><p class="col-stand fw-b">@localizer["marker_style_settings"]</p></h3>
+        <ul>
+            <li class="item pa-m">
+                <p>@localizer["marker_style_intro"]</p>
+            </li>
+            @foreach (var marker in CommonDataService.GetLockOnMarkers())
+            {
+                var markerId = (int)marker.Id;
+                <li class="item pa-m">
+                    <p class="ta-c w20">
+                        @if (CustomizeCardContext.BasicProfile.MarkerColorId == markerId)
+                        {
+                            <span class="status-badge fz-xs px-m">@localizer["marker_selected"]</span>
+                        }
+                    </p>
+                    <div class="ds-fx fx-va-c">
+                        <div class="w20">
+                            <p class="ta-c fz-xs">@NameService.GetLocalizedName(marker)</p>
+                        </div>
+                        <div class="w55 prompt-area">
+                            <div class="mx-auto w90">
+                                <img class="marker-row-img" src="images/lock_on_markers/@(markerId).webp" alt="" />
+                            </div>
+                        </div>
+                        <div class="w20">
+                            <button class="btn-base fz-xs" @onclick="() => SetMarker(markerId)">@localizer["marker_set"]</button>
+                        </div>
+                    </div>
+                </li>
+            }
+            <li class="item pa-m">
+                <p>@localizer["marker_style_note"]</p>
+            </li>
+            <li class="item pa-m">
+                <button class="btn-base" @onclick="SaveTask">@localizer["s_save"]</button>
+            </li>
+        </ul>
+    </div>
+}
+else
+{
 <div class="box">
     <h3><p>@localizer["generalcardinfo"]</p></h3>
     <ul>
@@ -45,44 +194,6 @@
                     CustomizeCardContext="@CustomizeCardContext"
                     EnableImagePreview="@EnableImagePreview"
                     OnChanged="@(() => StateHasChanged())" />
-            </li>
-        }
-
-        @if (Show("marker"))
-        {
-            <li class="pa-m">
-                <span class="official-label">@localizer["marker_color"]</span>
-                <div class="official-choice-grid">
-                    @foreach (var marker in CommonDataService.GetLockOnMarkers())
-                    {
-                        <button type="button"
-                                class="official-choice @(CustomizeCardContext.BasicProfile.MarkerColorId == (int)marker.Id ? "selected" : "")"
-                                @onclick="() => CustomizeCardContext.BasicProfile.MarkerColorId = (int)marker.Id">
-                            <img src="images/lock_on_markers/@(marker.Id).webp" alt="" />
-                            <span>@NameService.GetLocalizedName(marker)</span>
-                        </button>
-                    }
-                </div>
-            </li>
-        }
-
-        @if (Show("radar"))
-        {
-            <li class="pa-m">
-                <div class="official-row">
-                    <span>@localizer["is_fixed_radar_angle"]</span>
-                    <input type="checkbox" class="official-check" @bind="CustomizeCardContext.BasicProfile.IsFixedRadar" />
-                </div>
-            </li>
-        }
-
-        @if (Show("quickstart"))
-        {
-            <li class="pa-m">
-                <div class="official-row">
-                    <span>@localizer["enable_quick_start"]</span>
-                    <input type="checkbox" class="official-check" @bind="CustomizeCardContext.BasicProfile.EnableQuickStart" />
-                </div>
             </li>
         }
 
@@ -166,8 +277,11 @@
         }
     </ul>
 </div>
+}
 
 @code{
+    [Inject]
+    private IJSRuntime JS { get; set; } = default!;
     [Parameter]
     public bool EnableImagePreview { get; set; } = false;
 
@@ -196,5 +310,44 @@
     {
         get => CustomizeCardContext.BasicProfile.OpenEchelon != 0;
         set => CustomizeCardContext.BasicProfile.OpenEchelon = value ? 1u : 0u;
+    }
+
+    private async Task CopyPlayerIdAsync()
+    {
+        var chipId = CustomizeCardContext.ChipId;
+
+        if (string.IsNullOrEmpty(chipId))
+        {
+            Snackbar.Add(localizer["player_id_empty"], Severity.Warning);
+            return;
+        }
+
+        try
+        {
+            await JS.InvokeVoidAsync("navigator.clipboard.writeText", chipId);
+            Snackbar.Add(localizer["player_id_copied"], Severity.Success);
+        }
+        catch
+        {
+            Snackbar.Add(localizer["player_id_copy_failed", chipId], Severity.Warning);
+        }
+    }
+
+    private string QuickStartValue
+    {
+        get => CustomizeCardContext.BasicProfile.EnableQuickStart ? "1" : "0";
+        set => CustomizeCardContext.BasicProfile.EnableQuickStart = value == "1";
+    }
+
+    private string RadarValue
+    {
+        get => CustomizeCardContext.BasicProfile.IsFixedRadar ? "1" : "0";
+        set => CustomizeCardContext.BasicProfile.IsFixedRadar = value == "1";
+    }
+
+    private void SetMarker(int markerId)
+    {
+        CustomizeCardContext.BasicProfile.MarkerColorId = markerId;
+        StateHasChanged();
     }
 }

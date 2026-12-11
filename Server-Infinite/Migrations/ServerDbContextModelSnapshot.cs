@@ -71,6 +71,9 @@ namespace ServerInfinite.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<int>("PlayerSlot")
+                        .HasColumnType("INTEGER");
+
                     b.Property<DateTime>("UpdateTime")
                         .HasColumnType("TEXT");
 
@@ -100,11 +103,21 @@ namespace ServerInfinite.Migrations
                     b.Property<uint>("CardId")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("ChipId")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
                     b.Property<uint>("ClassId")
                         .HasColumnType("INTEGER");
 
                     b.Property<DateTime>("CreateTime")
                         .HasColumnType("TEXT");
+
+                    b.Property<uint>("DownNum")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<uint>("KillNum")
+                        .HasColumnType("INTEGER");
 
                     b.Property<uint>("LevelId")
                         .HasColumnType("INTEGER");
@@ -118,6 +131,9 @@ namespace ServerInfinite.Migrations
                     b.Property<string>("PlayerName")
                         .IsRequired()
                         .HasColumnType("TEXT");
+
+                    b.Property<int>("PlayerSlot")
+                        .HasColumnType("INTEGER");
 
                     b.Property<uint>("PrestigeId")
                         .HasColumnType("INTEGER");
@@ -164,6 +180,12 @@ namespace ServerInfinite.Migrations
                     b.Property<uint>("ComboGivenDamage")
                         .HasColumnType("INTEGER");
 
+                    b.Property<bool>("CompleteDefeatFlag")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("CompleteDownFlag")
+                        .HasColumnType("INTEGER");
+
                     b.Property<uint>("ConsecutiveWinCount")
                         .HasColumnType("INTEGER");
 
@@ -176,10 +198,19 @@ namespace ServerInfinite.Migrations
                     b.Property<uint>("GivenDamage")
                         .HasColumnType("INTEGER");
 
+                    b.Property<bool>("GreatWinFlag")
+                        .HasColumnType("INTEGER");
+
                     b.Property<bool>("IsWin")
                         .HasColumnType("INTEGER");
 
+                    b.Property<bool>("NoDamageFlag")
+                        .HasColumnType("INTEGER");
+
                     b.Property<uint>("OverheatCount")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("PerfectWinFlag")
                         .HasColumnType("INTEGER");
 
                     b.Property<ulong>("PlayedAt")
@@ -234,11 +265,21 @@ namespace ServerInfinite.Migrations
                     b.Property<uint>("CardId")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("ChipId")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
                     b.Property<uint>("ClassId")
                         .HasColumnType("INTEGER");
 
                     b.Property<DateTime>("CreateTime")
                         .HasColumnType("TEXT");
+
+                    b.Property<uint>("DownNum")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<uint>("KillNum")
+                        .HasColumnType("INTEGER");
 
                     b.Property<uint>("LevelId")
                         .HasColumnType("INTEGER");
@@ -252,6 +293,9 @@ namespace ServerInfinite.Migrations
                     b.Property<string>("PlayerName")
                         .IsRequired()
                         .HasColumnType("TEXT");
+
+                    b.Property<int>("PlayerSlot")
+                        .HasColumnType("INTEGER");
 
                     b.Property<uint>("PrestigeId")
                         .HasColumnType("INTEGER");
@@ -291,11 +335,21 @@ namespace ServerInfinite.Migrations
                     b.Property<uint>("CardId")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("ChipId")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
                     b.Property<uint>("ClassId")
                         .HasColumnType("INTEGER");
 
                     b.Property<DateTime>("CreateTime")
                         .HasColumnType("TEXT");
+
+                    b.Property<uint>("DownNum")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<uint>("KillNum")
+                        .HasColumnType("INTEGER");
 
                     b.Property<uint>("LevelId")
                         .HasColumnType("INTEGER");
@@ -309,6 +363,9 @@ namespace ServerInfinite.Migrations
                     b.Property<string>("PlayerName")
                         .IsRequired()
                         .HasColumnType("TEXT");
+
+                    b.Property<int>("PlayerSlot")
+                        .HasColumnType("INTEGER");
 
                     b.Property<uint>("PrestigeId")
                         .HasColumnType("INTEGER");
@@ -827,6 +884,9 @@ namespace ServerInfinite.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<int>("SetIndex")
+                        .HasColumnType("INTEGER");
+
                     b.Property<uint>("StartMessageId")
                         .HasColumnType("INTEGER");
 
@@ -850,7 +910,7 @@ namespace ServerInfinite.Migrations
 
                     b.HasIndex("MessageSettingId");
 
-                    b.HasIndex("MessageSettingId", "Mode")
+                    b.HasIndex("MessageSettingId", "Mode", "SetIndex")
                         .IsUnique();
 
                     b.ToTable("exvs2ob_command_message_data");
@@ -1587,6 +1647,10 @@ namespace ServerInfinite.Migrations
                     b.Property<int>("CardId")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("ContactQq")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
                     b.Property<DateTime>("CreateTime")
                         .HasColumnType("TEXT");
 
@@ -1596,13 +1660,33 @@ namespace ServerInfinite.Migrations
                     b.Property<uint>("FullLoadCardCount")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("HiddenStickerBackgrounds")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("HiddenStickerEffects")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
                     b.Property<uint>("OpenEchelon")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("OpenEmailInfo")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("OpenGroupInfo")
                         .HasColumnType("INTEGER");
 
                     b.Property<uint>("OpenRecord")
                         .HasColumnType("INTEGER");
 
+                    b.Property<bool>("OpenSkillPointInfo")
+                        .HasColumnType("INTEGER");
+
                     b.Property<bool>("OpenSkillpoint")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("RandomStickerPose")
                         .HasColumnType("INTEGER");
 
                     b.Property<DateTime>("UpdateTime")
@@ -1998,7 +2082,19 @@ namespace ServerInfinite.Migrations
                     b.Property<DateTime>("CreateTime")
                         .HasColumnType("TEXT");
 
+                    b.Property<int>("InstantTeamActiveSet")
+                        .HasColumnType("INTEGER");
+
                     b.Property<uint>("MessagePosition")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("PlayingStampFlag")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("SoloActiveSet")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("TeamActiveSet")
                         .HasColumnType("INTEGER");
 
                     b.Property<DateTime>("UpdateTime")
@@ -2944,6 +3040,285 @@ namespace ServerInfinite.Migrations
                     b.ToTable("exvs2ob_upload_image");
                 });
 
+            modelBuilder.Entity("ServerInfinite.Models.News.NewsArticle", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("BodyEn")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("BodyJa")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("BodyZhHans")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("BodyZhHant")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("BodyZhHantTw")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Category")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("CreateTime")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("IsEnabled")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<ulong>("PublishedAt")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("TitleEn")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("TitleJa")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("TitleZhHans")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("TitleZhHant")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("TitleZhHantTw")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("UpdateTime")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Id");
+
+                    b.HasIndex("PublishedAt");
+
+                    b.HasIndex("Category", "PublishedAt");
+
+                    b.ToTable("exvs2ob_news_article");
+                });
+
+            modelBuilder.Entity("ServerInfinite.Models.Portal.PortalGroup", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("CreateTime")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<uint>("EmblemBaseId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<uint>("EmblemEffectId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<uint>("EmblemPartsId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("GroupName")
+                        .IsRequired()
+                        .HasMaxLength(24)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("LeaderCardId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<uint>("PlateId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("Recruiting")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("UpdateTime")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("exvs2ob_portal_group");
+                });
+
+            modelBuilder.Entity("ServerInfinite.Models.Portal.PortalGroupMember", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("CardId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("CreateTime")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("GroupId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<uint>("Role")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("TagName")
+                        .IsRequired()
+                        .HasMaxLength(24)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("UpdateTime")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CardId")
+                        .IsUnique();
+
+                    b.HasIndex("GroupId");
+
+                    b.ToTable("exvs2ob_portal_group_member");
+                });
+
+            modelBuilder.Entity("ServerInfinite.Models.Portal.PortalMail", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Body")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("CardId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("CreateTime")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("IsRead")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Items")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("RelatedGroupId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("UpdateTime")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CardId", "IsRead");
+
+                    b.ToTable("exvs2ob_portal_mail");
+                });
+
+            modelBuilder.Entity("ServerInfinite.Models.Portal.PortalPracticeRecord", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<uint>("BestScore")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<uint>("BestTimeSeconds")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("CardId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<uint>("ClearCount")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<uint>("CourseId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("CreateTime")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("UpdateTime")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CardId", "CourseId");
+
+                    b.ToTable("exvs2ob_portal_practice_record");
+                });
+
+            modelBuilder.Entity("ServerInfinite.Models.Portal.PortalToken", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("CreateTime")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("GroupId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("OwnerCardId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Token")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("UpdateTime")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("Used")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Token")
+                        .IsUnique();
+
+                    b.ToTable("exvs2ob_portal_token");
+                });
+
             modelBuilder.Entity("ServerInfinite.Views.Battle.PlayerLevelRankView", b =>
                 {
                     b.Property<uint>("PlayerExp")
@@ -3869,6 +4244,17 @@ namespace ServerInfinite.Migrations
                     b.Navigation("CardProfile");
                 });
 
+            modelBuilder.Entity("ServerInfinite.Models.Portal.PortalGroupMember", b =>
+                {
+                    b.HasOne("ServerInfinite.Models.Portal.PortalGroup", "Group")
+                        .WithMany("Members")
+                        .HasForeignKey("GroupId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Group");
+                });
+
             modelBuilder.Entity("ServerInfinite.Models.Cards.Battle.History.BattleHistory", b =>
                 {
                     b.Navigation("ActionLogs");
@@ -4042,6 +4428,11 @@ namespace ServerInfinite.Migrations
 
                     b.Navigation("UserTriadTitle")
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("ServerInfinite.Models.Portal.PortalGroup", b =>
+                {
+                    b.Navigation("Members");
                 });
 #pragma warning restore 612, 618
         }

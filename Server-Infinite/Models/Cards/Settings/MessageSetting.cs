@@ -27,6 +27,20 @@ public class MessageSetting : BaseEntity
     [Required]
     public bool CommandMessageAutoFlag { get; set; } = false;
 
+    /// <summary>鎴﹂棙涓伄銈广偪銉炽儣閫氫俊琛ㄧず / 鎴樻枟涓殑璐寸焊閫氫俊鏄剧ず锛圠oadCard.playing_stamp_flag锛夈€?/summary>
+    [Required]
+    public bool PlayingStampFlag { get; set; } = true;
+
+    /// <summary>当前生效的战斗中通讯套组（0..2），对应官方「このセットにする」。</summary>
+    [Required]
+    public int SoloActiveSet { get; set; } = 0;
+
+    [Required]
+    public int TeamActiveSet { get; set; } = 0;
+
+    [Required]
+    public int InstantTeamActiveSet { get; set; } = 0;
+
     [Required] 
     public OpeningMessage OpeningMessage { get; set; } = new();
     

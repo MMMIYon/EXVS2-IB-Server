@@ -43,6 +43,11 @@ public class SaveBattleHistoryCommand : ISaveBattleDataCommand
             OverheatCount = battleStatisticsDomain.OverheatCount,
             ComboGivenDamage = battleStatisticsDomain.ComboGivenDamage,
             ConsecutiveWinCount = battleStatisticsDomain.ConsecutiveWinCount >= 1 ? battleStatisticsDomain.ConsecutiveWinCount - 1 : 0,
+            NoDamageFlag = battleStatisticsDomain.NoDamageFlag,
+            CompleteDownFlag = battleStatisticsDomain.CompleteDownFlag,
+            PerfectWinFlag = battleStatisticsDomain.PerfectWinFlag,
+            GreatWinFlag = battleStatisticsDomain.GreatWinFlag,
+            CompleteDefeatFlag = battleStatisticsDomain.CompleteDefeatFlag,
             CardProfile = cardProfile
         };
 
@@ -57,7 +62,11 @@ public class SaveBattleHistoryCommand : ISaveBattleDataCommand
             MobileSuitId = masteryDomain.ActualMobileSuitId,
             SkinId = battleStatisticsDomain.SkinId,
             Mastery = FindSelfMasteryId(cardProfile, masteryDomain.ActualMobileSuitId),
-            BurstType = battleStatisticsDomain.BurstType
+            BurstType = battleStatisticsDomain.BurstType,
+            ChipId = cardProfile.ChipId,
+            DownNum = battleStatisticsDomain.DownedNum,
+            KillNum = battleStatisticsDomain.TotalEnemyDefeatedCount,
+            PlayerSlot = 1
         };
 
         battleHistoryDomain.PlayerActions.ForEach(playerAction =>
@@ -68,27 +77,29 @@ public class SaveBattleHistoryCommand : ISaveBattleDataCommand
                 FrameTime = playerAction.Frame,
                 PlayerName = cardProfile.UserName,
                 CardId = cardProfile.Id,
+                PlayerSlot = 1,
                 ActionType = playerAction.Status
             });
         });
 
-        uint playerCount = 1;
-
+        // 槽位固定：1 = 自己，2 = 队友，3/4 = 敌方 1/2。
+        // 1v1 没有队友时槽位 2 空着，敌方仍然是 3，保证前后端映射稳定。
         if (battleHistoryDomain.Ally is not null)
         {
-            playerCount++;
-            battleHistory.Ally = ConstructAllyWithActionLogAppend(battleHistory, battleHistoryDomain.Ally, playerCount);
+            battleHistory.Ally = ConstructAllyWithActionLogAppend(battleHistory, battleHistoryDomain.Ally, 2);
         }
         else
         {
             battleHistory.Ally = null;
         }
         
+        uint targetSlot = 3;
+
         battleHistoryDomain.FilteredTargets
             .ForEach(target =>
             {
-                playerCount++;
-                battleHistory.Targets.Add(ConstructTargetWithActionLogAppend(battleHistory, target, playerCount));
+                battleHistory.Targets.Add(ConstructTargetWithActionLogAppend(battleHistory, target, targetSlot));
+                targetSlot++;
             });
         
         if (commonDomain.IsWin == false)
@@ -149,10 +160,14 @@ public class SaveBattleHistoryCommand : ISaveBattleDataCommand
             MobileSuitId = adversaryMan.MstMobileSuitId,
             SkinId = adversaryMan.SkinId,
             Mastery = adversaryMan.SkillPoint,
-            BurstType = adversaryMan.BurstType
+            BurstType = adversaryMan.BurstType,
+            ChipId = player?.ChipId ?? string.Empty,
+            DownNum = adversaryMan.DownNum,
+            KillNum = 0,
+            PlayerSlot = (int) playerCount
         };
         
-        AppendBattleLog(battleHistory, adversaryMan, playerName);
+        AppendBattleLog(battleHistory, adversaryMan, playerName, (int) playerCount);
         
         return battlePerson;
     }
@@ -175,15 +190,19 @@ public class SaveBattleHistoryCommand : ISaveBattleDataCommand
             MobileSuitId = adversaryMan.MstMobileSuitId,
             SkinId = adversaryMan.SkinId,
             Mastery = adversaryMan.SkillPoint,
-            BurstType = adversaryMan.BurstType
+            BurstType = adversaryMan.BurstType,
+            ChipId = player?.ChipId ?? string.Empty,
+            DownNum = adversaryMan.DownNum,
+            KillNum = 0,
+            PlayerSlot = (int) playerCount
         };
         
-        AppendBattleLog(battleHistory, adversaryMan, playerName);
+        AppendBattleLog(battleHistory, adversaryMan, playerName, (int) playerCount);
         
         return battlePerson;
     }
 
-    private void AppendBattleLog(BattleHistory battleHistory, AdversaryManGroup adversaryMan, string playerName)
+    private void AppendBattleLog(BattleHistory battleHistory, AdversaryManGroup adversaryMan, string playerName, int playerSlot)
     {
         adversaryMan.BattleLogs.ForEach(battleLog =>
         {
@@ -193,6 +212,7 @@ public class SaveBattleHistoryCommand : ISaveBattleDataCommand
                 FrameTime = battleLog.Frame,
                 CardId = (int) adversaryMan.PilotId,
                 PlayerName = playerName,
+                PlayerSlot = playerSlot,
                 ActionType = battleLog.Status
             });
         });

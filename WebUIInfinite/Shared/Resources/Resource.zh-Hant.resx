@@ -581,19 +581,19 @@
 		<value>Switch 樣式</value>
 	</data>
     <data name="training_profile_armor" xml:space="preserve">
-		<value>耐久值</value>
+		<value>玩家機體耐久值</value>
 	</data>
     <data name="training_profile_armor_revive_hint" xml:space="preserve">
 		<value>"Revive"(戰損) 只能在遊戲中設置</value>
 	</data>
     <data name="training_profile_cpu_auto_heal" xml:space="preserve">
-		<value>CPU 自動回血</value>
+		<value>CPU自動回血</value>
 	</data>
     <data name="training_profile_ex_over_limit" xml:space="preserve">
 		<value>EX 槽無限</value>
 	</data>
     <data name="training_profile_fast_reload" xml:space="preserve">
-		<value>快速回彈</value>
+		<value>快速裝填武裝</value>
 	</data>
     <data name="dialogtitle_changestamp" xml:space="preserve">
 		<value>修改通訊貼紙</value>
@@ -1075,7 +1075,7 @@
 	</data>
     <!-- Training -->
     <data name="training_profile" xml:space="preserve">
-		<value>訓練設定</value>
+		<value>訓練模式設定</value>
 	</data>
     <data name="training_profile_ms" xml:space="preserve">
 		<value>CPU機體</value>
@@ -1084,13 +1084,13 @@
 		<value>CPU機體</value>
 	</data>
     <data name="training_profile_bursttype" xml:space="preserve">
-		<value>EX覺醒</value>
+		<value>EX-覺醒類型</value>
 	</data>
     <data name="training_cpu_levels" xml:space="preserve">
 		<value>CPU等級</value>
 	</data>
     <data name="training_ex_burst_levels" xml:space="preserve">
-		<value>EX覺醒等級</value>
+		<value>EX覺醒槽量</value>
 	</data>
     <data name="training_profile_damage_display" xml:space="preserve">
 		<value>顯示傷害</value>
@@ -1099,7 +1099,7 @@
 		<value>CPU自動格擋</value>
 	</data>
     <data name="training_profile_command_hint" xml:space="preserve">
-		<value>指令提示</value>
+		<value>操作指南顯示</value>
 	</data>
     <data name="save_hint_training_profile" xml:space="preserve">
 		<value>訓練設定</value>
@@ -1194,7 +1194,7 @@
   <data name="s_training" xml:space="preserve"><value>訓練模式設定</value></data>
   <data name="s_quickstart" xml:space="preserve"><value>快速開始</value></data>
   <data name="s_radar" xml:space="preserve"><value>雷達顯示設定</value></data>
-  <data name="s_marker" xml:space="preserve"><value>鎖定圖示顏色</value></data>
+  <data name="s_marker" xml:space="preserve"><value>鎖定標記樣式設定</value></data>
   <data name="s_gameui" xml:space="preserve"><value>遊戲UI</value></data>
   <data name="s_title" xml:space="preserve"><value>稱號</value></data>
   <data name="s_navigator" xml:space="preserve"><value>領航員</value></data>
@@ -1346,5 +1346,188 @@
   </data>
   <data name="battle_records_damage_title" xml:space="preserve">
     <value>傷害資料</value>
+  </data>
+  <data name="s_language" xml:space="preserve">
+    <value>語言</value>
+  </data>
+  <data name="s_news_all" xml:space="preserve">
+    <value>全部</value>
+  </data>
+  <data name="s_news_update" xml:space="preserve">
+    <value>更新</value>
+  </data>
+  <data name="s_news_event" xml:space="preserve">
+    <value>活動</value>
+  </data>
+  <data name="s_news_notice" xml:space="preserve">
+    <value>公告</value>
+  </data>
+  <data name="s_news_other" xml:space="preserve">
+    <value>其他</value>
+  </data>
+  <data name="s_news_empty" xml:space="preserve">
+    <value>暫無新聞</value>
+  </data>
+  <data name="playername_title" xml:space="preserve">
+    <value>玩家名稱</value>
+  </data>
+  <data name="playername_current" xml:space="preserve">
+    <value>目前玩家名稱</value>
+  </data>
+  <data name="player_id" xml:space="preserve">
+    <value>玩家 ID</value>
+  </data>
+  <data name="player_id_copy" xml:space="preserve">
+    <value>複製玩家 ID 到剪貼簿</value>
+  </data>
+  <data name="playername_apply" xml:space="preserve">
+    <value>玩家名稱申請</value>
+  </data>
+  <data name="playername_apply_hint" xml:space="preserve">
+    <value>如需申請新的玩家名稱，請在下方輸入。</value>
+  </data>
+  <data name="playername_placeholder" xml:space="preserve">
+    <value>請輸入玩家名稱</value>
+  </data>
+  <data name="playername_rule" xml:space="preserve">
+    <value>12 個字元以內，可使用「全角平假名」「全角片假名」「英數字」「漢字」「符號」等。</value>
+  </data>
+  <data name="playername_submit" xml:space="preserve">
+    <value>申請</value>
+  </data>
+  <data name="player_id_copied" xml:space="preserve">
+    <value>玩家 ID 已複製到剪貼簿。</value>
+  </data>
+  <data name="player_id_empty" xml:space="preserve">
+    <value>玩家 ID 為空。</value>
+  </data>
+  <data name="player_id_copy_failed" xml:space="preserve">
+    <value>複製失敗，玩家 ID：{0}</value>
+  </data>
+  <data name="playerlevel_section" xml:space="preserve">
+    <value>玩家等級顯示</value>
+  </data>
+  <data name="msg_display_title" xml:space="preserve">
+    <value>畫面顯示</value>
+  </data>
+  <data name="msg_send_title" xml:space="preserve">
+    <value>傳送形式</value>
+  </data>
+  <data name="msg_stamp_title" xml:space="preserve">
+    <value>戰鬥中的貼圖通訊顯示</value>
+  </data>
+  <data name="msg_edit_title" xml:space="preserve">
+    <value>通訊訊息編輯</value>
+  </data>
+  <data name="msg_on" xml:space="preserve">
+    <value>顯示</value>
+  </data>
+  <data name="msg_off" xml:space="preserve">
+    <value>隱藏</value>
+  </data>
+  <data name="msg_send_auto" xml:space="preserve">
+    <value>自動</value>
+  </data>
+  <data name="msg_send_manual" xml:space="preserve">
+    <value>手動</value>
+  </data>
+  <data name="msg_title" xml:space="preserve">
+    <value>通訊訊息</value>
+  </data>
+  <data name="msg_tab_auto" xml:space="preserve">
+    <value>自動通訊</value>
+  </data>
+  <data name="msg_tab_manual" xml:space="preserve">
+    <value>手動通訊</value>
+  </data>
+  <data name="msg_change" xml:space="preserve">
+    <value>修改</value>
+  </data>
+  <data name="msg_durability" xml:space="preserve">
+    <value>耐久訊息</value>
+  </data>
+  <data name="msg_note_auto_battle" xml:space="preserve">
+    <value>※自動通訊下無法修改戰鬥中的訊息。</value>
+  </data>
+  <data name="msg_note_defeat" xml:space="preserve">
+    <value>※失敗時會傳送預設訊息。</value>
+  </data>
+  <data name="msg_note_manual_start" xml:space="preserve">
+    <value>※將使用自動通訊中設定的開始前訊息。</value>
+  </data>
+  <data name="msg_note_neutral" xml:space="preserve">
+    <value>※搖桿中立時為耐久值固定訊息。</value>
+  </data>
+    <data name="msg_set_label" xml:space="preserve">
+    <value>套組</value>
+  </data>
+  <data name="msg_set_apply" xml:space="preserve">
+    <value>使用這套</value>
+  </data>
+  <data name="msg_decide" xml:space="preserve">
+    <value>決定</value>
+  </data>
+  <data name="msg_revert" xml:space="preserve">
+    <value>還原</value>
+  </data>
+  <data name="msg_reset" xml:space="preserve">
+    <value>重置</value>
+  </data>
+  <data name="msg_template" xml:space="preserve">
+    <value>定型文選擇</value>
+  </data>
+  <data name="msg_direct_input" xml:space="preserve">
+    <value>直接文字輸入</value>
+  </data>
+  <data name="msg_stamp" xml:space="preserve">
+    <value>貼圖通訊</value>
+  </data>
+  <data name="msg_stamp_disable" xml:space="preserve">
+    <value>不使用</value>
+  </data>
+  <data name="msg_stamp_custom" xml:space="preserve">
+    <value>直接輸入</value>
+  </data>
+  <data name="msg_pick" xml:space="preserve">
+    <value>選擇</value>
+  </data>
+  <data name="msg_filter" xml:space="preserve">
+    <value>篩選</value>
+  </data>
+  <data name="quickstart_settings" xml:space="preserve">
+    <value>快速啟動設定</value>
+  </data>
+  <data name="qs_use" xml:space="preserve">
+    <value>使用</value>
+  </data>
+  <data name="qs_unused" xml:space="preserve">
+    <value>不使用</value>
+  </data>
+  <data name="radar_display_settings" xml:space="preserve">
+    <value>雷達顯示設定</value>
+  </data>
+  <data name="radar_rotate" xml:space="preserve">
+    <value>旋轉型</value>
+  </data>
+  <data name="radar_fixed" xml:space="preserve">
+    <value>固定型</value>
+  </data>
+  <data name="marker_style_settings" xml:space="preserve">
+    <value>鎖定標記樣式設定</value>
+  </data>
+  <data name="marker_style_intro" xml:space="preserve">
+    <value>共有4種樣式可選擇。</value>
+  </data>
+  <data name="marker_style_note" xml:space="preserve">
+    <value>※樣式設定不適用於教學、LM中的直播及錄影回放。</value>
+  </data>
+  <data name="marker_set" xml:space="preserve">
+    <value>設定</value>
+  </data>
+  <data name="marker_selected" xml:space="preserve">
+    <value>設定中</value>
+  </data>
+  <data name="marker_default_name" xml:space="preserve">
+    <value>預設</value>
   </data>
 </root>

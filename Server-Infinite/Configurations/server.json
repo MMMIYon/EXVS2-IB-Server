@@ -1,4 +1,4 @@
-﻿{
+{
   "CardServerConfig": {
     "IgnoreUploadSaving": false,
     "NeedToDataPatchOfflineData": true,
@@ -15,13 +15,27 @@
         "SundayType": "UnlimitedExBurst"
       },
       "TriadConfigurations": {
-        "TargetMsList": [72],
+        "TargetMsList": [
+          72
+        ],
         "TimeAttackCourse": 212,
         "HighScoreCourse": 212
       },
       "RouteBattleConfigurations": {
         "ResetBadgeExpOnChange": false
+      },
+      "PlayerPointBonus": {
+        "Enabled": true,
+        "Multiplier": 0,
+        "VsPlayerLevelPoint": 0,
+        "CpuPlayerLevelPoint": 0,
+        "PointBonus": 10,
+        "StartDate": "2026-01-01 00:00:00",
+        "EndDate": "2030-12-31 23:59:59"
       }
-    }
+    },
+    "NaviFamiliarityBoost": 10,
+    "NaviAnniversaryFlag": false,
+    "NaviBoostRemains": 999
   }
 }

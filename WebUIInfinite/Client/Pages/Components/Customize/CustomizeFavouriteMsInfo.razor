@@ -1,6 +1,7 @@
 @using WebUIInfinite.Shared.Dto.Common
 @using WebUIInfinite.Shared.Dto.Enum
 @using WebUIInfinite.Client.Pages.Dialogs
+@using WebUIInfinite.Client.Services.Common
 @using WebUIInfinite.Client.Services.Name
 @using WebUIOVer.Shared.Dto.Common
 @using WebUIInfinite.Shared.Constants
@@ -8,111 +9,613 @@
 
 @inject ILogger<CustomizeCard> Logger
 @inject ISnackbar Snackbar
-@inject IDialogService DialogService
 @inject INameService NameService
+@inject ICommonDataService CommonDataService
 
-<div class="box">
-    <h3><p>@localizer["favmssetting"]</p></h3>
-    <ul>
-        <li class="pa-m">
-            <button class="btn-base" @onclick="SaveTask">@localizer["s_save"]</button>
-        </li>
-        <li class="pa-m">
-            <button class="btn-base thin" @onclick="AddFavouriteMobileSuitItem">@localizer["additem"]</button>
-        </li>
+@if (_view == FavMsView.List)
+{
+    <div class="box">
+        <h3><p>@localizer["favmssetting"]</p></h3>
+        <ul>
+            <div class="ms-favorite-list ds-fx fx-wrap">
+                @for (var i = 0; i < _maximumFavouriteMs; i++)
+                {
+                    var slot = i;
+                    var item = SlotItem(slot);
+                    var msId = item?.MsId ?? 0;
+                    var hasData = msId > 0;
 
-        @foreach (var item in CustomizeCardContext.FavouriteMsCollection)
-        {
-            var mobileSuitImagePath = $"images/mobile_suits/{item.MsId}.webp";
-            var pilotImagePath = $"images/pilots/{item.MsId}_0.webp";
-            var pilotName = NameService.GetMobileSuitPilotName(item.MsId);
-            
-            <li class="pa-m">
-                <div class="official-favms">
-                    <div class="official-favms-ms">
-                        <img src="@mobileSuitImagePath" alt="" />
-                        <span>@NameService.GetMobileSuitName(item.MsId)</span>
+                    <div class="item pa-s @(hasData ? "has-data" : "")">
+                        <p class="status-badge mt-s mb-ss fz-ss">@SlotLabel(slot)</p>
+                        <img src="@($"images/mobile_suits/{msId}.webp")"
+                             alt="@(hasData ? NameService.GetMobileSuitName(msId) : "")"
+                             class="lazy item-icon-img @(hasData ? "" : "no-image")" />
+                        <button type="button" class="btn-base thin" @onclick="() => OpenSlotDetail(slot)">修改</button>
                     </div>
-                    <div class="official-favms-pilot">
-                        @if (pilotName == "-" || pilotName == "?" || pilotName == "/")
+                }
+            </div>
+            <div class="item px-m py-l"></div>
+        </ul>
+    </div>
+}
+else if (_view == FavMsView.Detail)
+{
+    var current = EnsureSlot(_editingSlot);
+    var ms = current.MsId > 0
+        ? CustomizeCardContext.AggregetedMobileSuits.FirstOrDefault(x => x.Id == current.MsId)
+        : null;
+
+    <div class="box">
+        <h3><p>设置偏好机体：@SlotLabel(_editingSlot)</p></h3>
+        <ul>
+            <div class="item pa-m">
+                <div class="ds-fx fx-va-c mt-ss">
+                    <div class="w20 mr-ss">
+                        <img src="@($"images/mobile_suits/{current.MsId}.webp")"
+                             alt="@(current.MsId > 0 ? NameService.GetMobileSuitName(current.MsId) : "")"
+                             class="lazy item-icon-img @(current.MsId == 0 ? "no-image" : "")" />
+                        @if (current.MsId > 0)
                         {
-                            <div>@pilotName</div>
+                            <span class="mastery @OfficialMobileSuitList.GetMasteryClass(ms?.MasteryPoint ?? 0)"></span>
                         }
-                        else
+                    </div>
+                    <div class="w80">
+                        @if (current.MsId > 0 && ms is not null)
                         {
-                            <img src="@pilotImagePath" alt="" />
-                            <div>@pilotName</div>
+                            <div class="ds-ib va-m @OfficialMobileSuitList.GetCostClass(ms.Cost)"></div>
+                        }
+                        <div class="prompt-area">
+                            <p class="fz-s">@(current.MsId > 0 ? NameService.GetMobileSuitName(current.MsId) : "未设置机体")</p>
+                        </div>
+                        @if (current.MsId > 0 && ms is not null)
+                        {
+                            <div class="ta-r fz-l">
+                                @(((int)ms.TotalBattleCount).ToString("N0"))<span class="col-sub fz-s">战</span>
+                                @(((int)ms.WinCount).ToString("N0"))<span class="col-sub fz-s">胜</span>
+                                @OfficialMobileSuitList.FormatWinRate(ms)<span class="col-sub fz-s">％</span>
+                            </div>
                         }
                     </div>
-                    <div class="official-favms-burst">
-                        <BurstMark BurstType="@((int)item.BurstType)" />
-                        <div>@item.BurstType</div>
+                </div>
+            </div>
+            <div class="item pa-m ds-fx">
+                <button type="button" class="btn-base mr-s" @onclick="OpenMobileSuitSelectView">修改</button>
+                @if (current.MsId > 0)
+                {
+                    <button type="button" class="btn-base denial ml-s" @onclick="ClearCurrentSlotAsync">解除</button>
+                }
+            </div>
+        </ul>
+    </div>
+
+    @if (current.MsId > 0)
+    {
+        <div class="box">
+            <h3><p>其他设置</p></h3>
+            <ul>
+                <div class="item pa-m">
+                    <h4 class="ds-b w50 mx-auto sub-caption fz-s mb-s">EX-觉醒类型</h4>
+                    <div class="ds-fx fx-va-c">
+                        <div class="w85 mr-s">
+                            <span class="burst-img va-m @GetBurstClass(current.BurstType)"></span>
+                            <span class="fz-m fw-b ml-ss">@current.BurstType.ToString()</span>
+                        </div>
+                        <div class="w15">
+                            <button type="button" class="btn-base" @onclick="OpenBurstModal">修改</button>
+                        </div>
                     </div>
-                    <div class="official-favms-actions">
-                        <button class="btn-base thin" @onclick="() => OpenCustomizeFavouriteMsDialog(item)">
-                            <i class="fa-solid fa-pen"></i>
-                        </button>
-                        <button class="btn-base thin danger" @onclick="() => RemoveFavouriteUnit(item)">
-                            <i class="fa-solid fa-trash"></i>
-                        </button>
+                </div>
+                <div class="item pa-m">
+                    <h4 class="ds-b w50 mx-auto sub-caption fz-s mb-s">BGM设置</h4>
+                    <div class="mx-auto pt-m">
+                        <button type="button" class="btn-base" @onclick="OpenBgmView">设置</button>
+                    </div>
+                </div>
+            </ul>
+        </div>
+    }
+
+    <div class="box">
+        <ul>
+            <li class="item">
+                <a class="left-arrow" style="cursor:pointer" @onclick="BackToList">返回偏好机体</a>
+            </li>
+        </ul>
+    </div>
+}
+else if (_view == FavMsView.SelectMs)
+{
+    var current = EnsureSlot(_editingSlot);
+    var ms = current.MsId > 0
+        ? CustomizeCardContext.AggregetedMobileSuits.FirstOrDefault(x => x.Id == current.MsId)
+        : null;
+
+    <div class="box">
+        <h3><p class="col-stand fw-b">偏好机体 <span class="status-badge fz-xs ml-s">@SlotLabel(_editingSlot)</span></p></h3>
+        <ul>
+            <li class="item pa-m">
+                <div class="ds-fx fx-va-s mt-ss">
+                    <div class="w20 mr-ss">
+                        <img src="@($"images/mobile_suits/{current.MsId}.webp")"
+                             alt="@(current.MsId > 0 ? NameService.GetMobileSuitName(current.MsId) : "")"
+                             class="lazy item-icon-img @(current.MsId == 0 ? "no-image" : "")" />
+                        @if (current.MsId > 0)
+                        {
+                            <span class="mastery @OfficialMobileSuitList.GetMasteryClass(ms?.MasteryPoint ?? 0)"></span>
+                        }
+                    </div>
+                    <div class="w80">
+                        @if (current.MsId > 0 && ms is not null)
+                        {
+                            <div class="ds-ib va-m @OfficialMobileSuitList.GetCostClass(ms.Cost)"></div>
+                        }
+                        <div class="prompt-area">
+                            <p class="fz-s">@(current.MsId > 0 ? NameService.GetMobileSuitName(current.MsId) : "未设置机体")</p>
+                        </div>
+                        @if (current.MsId > 0 && ms is not null)
+                        {
+                            <div class="ta-r fz-l">
+                                @(((int)ms.TotalBattleCount).ToString("N0"))<span class="col-sub fz-s">战</span>
+                                @(((int)ms.WinCount).ToString("N0"))<span class="col-sub fz-s">胜</span>
+                                @OfficialMobileSuitList.FormatWinRate(ms)<span class="col-sub fz-s">％</span>
+                            </div>
+                        }
                     </div>
                 </div>
             </li>
-        }
-    </ul>
-</div>
+        </ul>
+    </div>
 
-@code{
+    <WebUIInfinite.Client.Pages.Components.OfficialMobileSuitList
+        MobileSuits="@CustomizeCardContext.AggregetedMobileSuits"
+        SelectedMsId="@current.MsId"
+        OnSelect="OnMobileSuitSelectedAsync" />
+
+    <div class="box">
+        <ul>
+            <li class="item">
+                <a class="left-arrow" style="cursor:pointer" @onclick="BackToDetail">返回上一页</a>
+            </li>
+        </ul>
+    </div>
+}
+else if (_view == FavMsView.Bgm)
+{
+    var current = EnsureSlot(_editingSlot);
+
+    <div class="box">
+        <h3><p>对战BGM设置</p></h3>
+        <ul>
+            <li class="item pa-m">
+                <div class="ds-fx fx-va-c mt-m">
+                    <div class="w20 mr-ss">
+                        <img src="@($"images/mobile_suits/{current.MsId}.webp")"
+                             alt="@(current.MsId > 0 ? NameService.GetMobileSuitName(current.MsId) : "")"
+                             class="lazy item-icon-img" />
+                    </div>
+                    <div class="w80">
+                        <span class="status-badge fz-xs">@SlotLabel(_editingSlot)</span>
+                        <div class="prompt-area">
+                            <p class="fz-s">@(current.MsId > 0 ? NameService.GetMobileSuitName(current.MsId) : "未设置机体")</p>
+                        </div>
+                    </div>
+                </div>
+            </li>
+            <li class="item pa-m">
+                <h4 class="ds-b w50 mx-auto sub-caption fz-s mb-m">播放设置</h4>
+                <button type="button"
+                        class="btn-base mr-ss @(_bgmDraftMethod == BgmPlayingMethod.Sequential ? "checked" : "") @(_bgmDraftMethod != BgmPlayingMethod.None ? "playback" : "")"
+                        @onclick="CycleBgmPlayMethod">
+                    <span>@GetBgmPlayMethodLabel(_bgmDraftMethod)</span>
+                </button>
+            </li>
+            @for (var i = 0; i < MaxBgmSlots; i++)
+            {
+                var slotIdx = i;
+                var hasBgm = slotIdx < _bgmDraftList.Count;
+                var bgmId = hasBgm ? _bgmDraftList[slotIdx] : 0u;
+                var isDisabled = slotIdx > _bgmDraftList.Count;
+
+                <li class="item pa-m">
+                    <div class="ds-fx fx-va-s mt-ss">
+                        <div class="w80">
+                            <button type="button"
+                                    class="ta-l choose-btn btn-slot-bgm @(isDisabled ? "disabled" : "") @(_showBgmModal && _activeBgmSlot == slotIdx ? "selected blinking" : "")"
+                                    disabled="@isDisabled"
+                                    @onclick="() => OpenBgmPicker(slotIdx)">
+                                <span class="mr-ss status-badge fz-xs">第@(slotIdx + 1)首</span>
+                                <span class="status-badge fz-xs @(hasBgm ? "" : "dsp_n")">设置中</span>
+                                <span class="status-badge fz-xs unset @(hasBgm ? "dsp_n" : "")">未设置</span>
+                                <div class="ds-fx fx-va-b @(hasBgm ? "" : "dsp_n")">
+                                    <span class="w5 fz-s col-sub mx-ss">♪</span>
+                                    <div class="w95">
+                                        <p class="fz-s prompt-area">@GetBgmTitle(bgmId)</p>
+                                        <p class="col-sub fz-ss">@GetBgmSeries(bgmId)</p>
+                                    </div>
+                                </div>
+                            </button>
+                        </div>
+                        <div class="w20 mr-ss">
+                            <button type="button"
+                                    class="btn-base ml-ss @(!hasBgm ? "disabled" : "")"
+                                    disabled="@(!hasBgm)"
+                                    @onclick="() => RemoveBgmSlot(slotIdx)">删除</button>
+                        </div>
+                    </div>
+                </li>
+            }
+            <li class="item pa-m">
+                <div class="ds-fx">
+                    <button type="button" class="btn-base denial mr-s" @onclick="BackToDetail">返回</button>
+                    <button type="button" class="btn-base ml-s" @onclick="SaveBgmAsync">保存</button>
+                </div>
+            </li>
+        </ul>
+    </div>
+}
+
+@if (_showBurstModal)
+{
+    <div class="snow-modal-backdrop" @onclick="CloseBurstModal">
+        <div class="snow-modal-panel" @onclick:stopPropagation="true">
+            <div class="box">
+                <h3><p>觉醒类型设置</p></h3>
+                <ul>
+                    <li class="item pa-m">
+                        <p class="fz-s mt-m mb-l">点击即可选择觉醒类型</p>
+                        <div class="snow-burst-grid">
+                            @foreach (var b in new[] { BurstType.Extend, BurstType.Fighting, BurstType.Shooting })
+                            {
+                                <button type="button"
+                                        class="choose-btn snow-burst-option @(_pendingBurst == b ? "selected" : "")"
+                                        @onclick="() => _pendingBurst = b">
+                                    <span class="burst-img va-m @GetBurstClass(b)"></span>
+                                    <span class="fz-m fw-b">@b.ToString()</span>
+                                </button>
+                            }
+                        </div>
+                    </li>
+                    <li class="item pa-m ds-fx">
+                        <button type="button" class="btn-base denial mr-s" @onclick="CloseBurstModal">取消</button>
+                        <button type="button" class="btn-base ml-s" @onclick="ConfirmBurstAsync">设置</button>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+}
+
+@if (_showBgmModal)
+{
+    var filteredBgms = GetFilteredBgms();
+    var totalPages = Math.Max(1, (int)Math.Ceiling(filteredBgms.Count / (double)BgmPageSize));
+    var currentPage = Math.Clamp(_bgmPage, 1, totalPages);
+    var pageItems = filteredBgms.Skip((currentPage - 1) * BgmPageSize).Take(BgmPageSize).ToList();
+
+    <div class="snow-modal-backdrop" @onclick="CloseBgmPicker">
+        <div class="snow-modal-panel" @onclick:stopPropagation="true">
+            <div class="box">
+                <h3><p>拥有的BGM</p></h3>
+                <ul>
+                    <div class="item pa-m">
+                        <input type="text"
+                               class="input-txt"
+                               placeholder="搜索BGM名称..."
+                               @bind="_bgmSearch"
+                               @bind:event="oninput"
+                               @bind:after="ResetBgmPage" />
+                    </div>
+
+                    @if (filteredBgms.Count == 0)
+                    {
+                        <div class="item pa-m bg-item">
+                            <div class="no-results pa-m ta-c">无数据</div>
+                        </div>
+                    }
+                    else
+                    {
+                        @foreach (var bgm in pageItems)
+                        {
+                            <div class="item pa-m">
+                                <div class="ds-fx fx-va-e">
+                                    <div class="w85">
+                                        <div class="ds-fx">
+                                            <p class="fz-s">
+                                                <span class="col-sub fz-m mr-ss">♪</span> @GetBgmTitle(bgm.Id)
+                                            </p>
+                                        </div>
+                                        <p class="col-stand fz-xs">@GetBgmSeries(bgm.Id)</p>
+                                    </div>
+                                    <div class="w15 ds-fx fx-ja-e">
+                                        <button type="button"
+                                                class="btn-base thin fz-ss"
+                                                @onclick="() => SelectBgm(bgm.Id)">选择</button>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+
+                        @if (totalPages > 1)
+                        {
+                            <div class="item pa-m">
+                                <div class="snow-pagination">
+                                    <button type="button"
+                                            class="btn-base thin @(currentPage <= 1 ? "disabled" : "")"
+                                            disabled="@(currentPage <= 1)"
+                                            @onclick="() => ChangeBgmPage(currentPage - 1)">上一页</button>
+                                    <span class="fz-s">@currentPage / @totalPages</span>
+                                    <button type="button"
+                                            class="btn-base thin @(currentPage >= totalPages ? "disabled" : "")"
+                                            disabled="@(currentPage >= totalPages)"
+                                            @onclick="() => ChangeBgmPage(currentPage + 1)">下一页</button>
+                                </div>
+                            </div>
+                        }
+                    }
+
+                    <div class="item pa-m">
+                        <button type="button" class="btn-base denial" @onclick="CloseBgmPicker">关闭</button>
+                    </div>
+                </ul>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
     [Parameter]
     public bool EnableImagePreview { get; set; } = false;
 
+    [Parameter]
+    public EventCallback<bool> OnSubViewChanged { get; set; }
+
+    private enum FavMsView
+    {
+        List,
+        Detail,
+        SelectMs,
+        Bgm
+    }
+
     private readonly int _maximumFavouriteMs = FavouriteMobileSuitLimits.MaxCount;
 
-    private void AddFavouriteMobileSuitItem()
+    private FavMsView _view = FavMsView.List;
+    private int _editingSlot = 0;
+
+    private bool _showBurstModal = false;
+    private BurstType _pendingBurst = BurstType.Extend;
+
+    private bool _showBgmModal = false;
+    private int _activeBgmSlot = 0;
+    private string _bgmSearch = string.Empty;
+    private int _bgmPage = 1;
+    private const int BgmPageSize = 8;
+    private const int MaxBgmSlots = 6;
+    private List<uint> _bgmDraftList = new();
+    private BgmPlayingMethod _bgmDraftMethod = BgmPlayingMethod.None;
+
+    private FavouriteMs? SlotItem(int slot)
     {
-        if (CustomizeCardContext.FavouriteMsCollection.Count >= _maximumFavouriteMs)
+        var collection = CustomizeCardContext.FavouriteMsCollection;
+        if (slot < 0 || slot >= collection.Count) return null;
+        var item = collection[slot];
+        return item.MsId == 0 ? null : item;
+    }
+
+    private FavouriteMs EnsureSlot(int slot)
+    {
+        var collection = CustomizeCardContext.FavouriteMsCollection;
+        while (collection.Count <= slot)
         {
-            Snackbar.Add($"{localizer["validate_addrow_1"]}{_maximumFavouriteMs}{localizer["validate_addrow_2"]}", Severity.Warning);
-            return;
+            collection.Add(new FavouriteMs
+            {
+                MsId = 0,
+                BgmPlayingMethod = BgmPlayingMethod.None,
+                BgmList = Array.Empty<uint>(),
+                BurstType = BurstType.Extend,
+            });
+        }
+        return collection[slot];
+    }
+
+    private static string SlotLabel(int slot) => slot == 0 ? "主" : $"副{slot}";
+
+    private async Task SetViewAsync(FavMsView view)
+    {
+        _view = view;
+        await OnSubViewChanged.InvokeAsync(view != FavMsView.List);
+    }
+
+    private async Task OpenSlotDetail(int slot)
+    {
+        _editingSlot = slot;
+        EnsureSlot(slot);
+        _showBurstModal = false;
+        _showBgmModal = false;
+        await SetViewAsync(FavMsView.Detail);
+    }
+
+    private async Task BackToList()
+    {
+        _showBurstModal = false;
+        _showBgmModal = false;
+        await SetViewAsync(FavMsView.List);
+    }
+
+    private async Task BackToDetail()
+    {
+        _showBgmModal = false;
+        await SetViewAsync(FavMsView.Detail);
+    }
+
+    private async Task OpenMobileSuitSelectView()
+    {
+        _showBurstModal = false;
+        _showBgmModal = false;
+        await SetViewAsync(FavMsView.SelectMs);
+    }
+
+    private async Task OnMobileSuitSelectedAsync(uint msId)
+    {
+        var current = EnsureSlot(_editingSlot);
+        current.MsId = msId;
+        await SaveTask.InvokeAsync();
+        await SetViewAsync(FavMsView.Detail);
+        StateHasChanged();
+    }
+
+    private async Task ClearCurrentSlotAsync()
+    {
+        var collection = CustomizeCardContext.FavouriteMsCollection;
+        if (_editingSlot >= 0 && _editingSlot < collection.Count)
+        {
+            collection[_editingSlot] = new FavouriteMs
+            {
+                MsId = 0,
+                BgmPlayingMethod = BgmPlayingMethod.None,
+                BgmList = Array.Empty<uint>(),
+                BurstType = BurstType.Extend,
+            };
         }
 
-        var newItem = new FavouriteMs
-        {
-            MsId = 1,
-            BgmPlayingMethod = BgmPlayingMethod.None,
-            BgmList = Array.Empty<uint>(),
-            BurstType = BurstType.Extend,
-        };
-
-        CustomizeCardContext.FavouriteMsCollection.Add(newItem);
+        await SaveTask.InvokeAsync();
+        await SetViewAsync(FavMsView.List);
+        StateHasChanged();
     }
 
-    private async Task OpenCustomizeFavouriteMsDialog(FavouriteMs item)
+    private void OpenBurstModal()
     {
-        var index = CustomizeCardContext.FavouriteMsCollection.IndexOf(item);
+        var current = EnsureSlot(_editingSlot);
+        _pendingBurst = current.BurstType;
+        _showBurstModal = true;
+    }
 
-        if (index == -1)
-            throw new ArgumentException("Selected item is not part of the provided items list.");
+    private void CloseBurstModal() => _showBurstModal = false;
 
-        var parameters = new DialogParameters
+    private async Task ConfirmBurstAsync()
+    {
+        var current = EnsureSlot(_editingSlot);
+        current.BurstType = _pendingBurst;
+        _showBurstModal = false;
+        await SaveTask.InvokeAsync();
+        StateHasChanged();
+    }
+
+    private async Task OpenBgmView()
+    {
+        var current = EnsureSlot(_editingSlot);
+        _bgmDraftList = (current.BgmList ?? Array.Empty<uint>())
+            .Where(id => id > 0)
+            .Take(MaxBgmSlots)
+            .ToList();
+        _bgmDraftMethod = current.BgmPlayingMethod;
+        _activeBgmSlot = 0;
+        _showBgmModal = false;
+        await SetViewAsync(FavMsView.Bgm);
+    }
+
+    private void CycleBgmPlayMethod()
+    {
+        _bgmDraftMethod = _bgmDraftMethod switch
         {
-            { "Data", item },
-            { "AggregatedMobileSuits", CustomizeCardContext.AggregetedMobileSuits },
-            { "EnableImagePreview", EnableImagePreview }
+            BgmPlayingMethod.None => BgmPlayingMethod.Sequential,
+            BgmPlayingMethod.Sequential => BgmPlayingMethod.Random,
+            _ => BgmPlayingMethod.None
         };
-        var dialog = await DialogService.ShowAsync<CustomizeFavMsDialog>(localizer["dialogtitle_favms"], parameters, OPTIONS);
-        var result = await dialog.Result;
+    }
 
-        if (!result.Canceled && result.Data != null)
+    private static string GetBgmPlayMethodLabel(BgmPlayingMethod method) => method switch
+    {
+        BgmPlayingMethod.Sequential => "循环播放",
+        BgmPlayingMethod.Random => "随机播放",
+        _ => "不使用"
+    };
+
+    private void OpenBgmPicker(int slotIdx)
+    {
+        if (slotIdx > _bgmDraftList.Count || slotIdx >= MaxBgmSlots) return;
+        _activeBgmSlot = slotIdx;
+        _bgmSearch = string.Empty;
+        _bgmPage = 1;
+        _showBgmModal = true;
+    }
+
+    private void CloseBgmPicker() => _showBgmModal = false;
+
+    private void ResetBgmPage() => _bgmPage = 1;
+
+    private void ChangeBgmPage(int page) => _bgmPage = Math.Max(1, page);
+
+    private void SelectBgm(uint bgmId)
+    {
+        if (_activeBgmSlot < _bgmDraftList.Count)
         {
-            CustomizeCardContext.FavouriteMsCollection[index] = (result.Data as FavouriteMs);
-            StateHasChanged();
+            _bgmDraftList[_activeBgmSlot] = bgmId;
+        }
+        else if (_bgmDraftList.Count < MaxBgmSlots)
+        {
+            _bgmDraftList.Add(bgmId);
+        }
+        _showBgmModal = false;
+    }
+
+    private void RemoveBgmSlot(int slotIdx)
+    {
+        if (slotIdx >= 0 && slotIdx < _bgmDraftList.Count)
+        {
+            _bgmDraftList.RemoveAt(slotIdx);
         }
     }
 
-    private void RemoveFavouriteUnit(FavouriteMs item)
+    private async Task SaveBgmAsync()
     {
-        if (item != null)
-            CustomizeCardContext.FavouriteMsCollection.Remove(item);
+        var current = EnsureSlot(_editingSlot);
+        current.BgmPlayingMethod = _bgmDraftMethod;
+        current.BgmList = _bgmDraftList.ToArray();
+        await SaveTask.InvokeAsync();
+        await SetViewAsync(FavMsView.Detail);
+        StateHasChanged();
     }
+
+    private List<Bgm> GetFilteredBgms()
+    {
+        var all = CommonDataService.GetBgmSortedById();
+        var keyword = _bgmSearch.Trim();
+        if (string.IsNullOrEmpty(keyword))
+        {
+            return all.ToList();
+        }
+
+        return all.Where(b =>
+                (GetBgmTitle(b.Id).Contains(keyword, StringComparison.OrdinalIgnoreCase)) ||
+                (b.Value?.Contains(keyword, StringComparison.OrdinalIgnoreCase) ?? false) ||
+                (b.ValueCN?.Contains(keyword, StringComparison.OrdinalIgnoreCase) ?? false) ||
+                (b.ValueJP?.Contains(keyword, StringComparison.OrdinalIgnoreCase) ?? false) ||
+                GetBgmSeries(b.Id).Contains(keyword, StringComparison.OrdinalIgnoreCase))
+            .ToList();
+    }
+
+    private string GetBgmTitle(uint id)
+    {
+        var bgm = CommonDataService.GetBgmById(id);
+        return bgm is null ? $"未知BGM (ID: {id})" : (NameService.GetLocalizedName(bgm) ?? bgm.Value);
+    }
+
+    private string GetBgmSeries(uint id)
+    {
+        var bgm = CommonDataService.GetBgmById(id);
+        if (bgm is null) return "未知系列";
+        if (!string.IsNullOrWhiteSpace(bgm.SeriesCN)) return bgm.SeriesCN;
+        if (!string.IsNullOrWhiteSpace(bgm.Series)) return bgm.Series;
+        if (!string.IsNullOrWhiteSpace(bgm.SeriesJP)) return bgm.SeriesJP;
+        return "未知系列";
+    }
+
+    private static string GetBurstClass(BurstType burst) => burst switch
+    {
+        BurstType.Extend => "ext",
+        BurstType.Fighting => "fig",
+        BurstType.Shooting => "sho",
+        _ => "ext"
+    };
 }

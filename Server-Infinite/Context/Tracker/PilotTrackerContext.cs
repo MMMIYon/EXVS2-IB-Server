@@ -13,7 +13,10 @@ public class PilotTrackerContext
     public uint LicenseScore { get; set; }
     public uint TotalPlayDays { get; set; }
     public float ClassMatchDailyWinRate { get; set; }
+    public uint ClassMatchDailyBattleCount { get; set; }
+    public uint ClassMatchDailyWinCount { get; set; }
     public Dictionary<uint, float> MobileSuitDailyWinRates { get; set; } = new();
+    public Dictionary<uint, uint> MobileSuitDailyBattleCounts { get; set; } = new();
     public uint PlayerLevel { get; set; } = 0;
     public float SoloClassRate { get; set; } = 0.0f;
     public float TeamClassRate { get; set; } = 0.0f;

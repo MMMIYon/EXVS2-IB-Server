@@ -1,0 +1,83 @@
+@page "/Records/Practice"
+@using WebUIInfinite.Client.Models
+@using WebUIInfinite.Shared.Dto.Response
+@inject HttpClient Http
+@inject IJSRuntime JS
+
+<PageTitle>练习成绩</PageTitle>
+
+<h2><p class="header-title"><span class="category-icon training"></span>练习成绩</p></h2>
+
+<div class="box">
+    <h3><p class="col-stand fw-b">各课程最佳成绩</p></h3>
+    <ul>
+        @if (_records.Count == 0)
+        {
+            <li class="item pa-m">还没有练习记录。游戏内练习模式结算后会自动记录（当前版本尚未接入，可由网站手工登记）。</li>
+        }
+        @foreach (var record in _records)
+        {
+            <li class="item pa-m">
+                <p class="fw-b">课程 @record.CourseId</p>
+                <p class="fz-xs">
+                    最高分 @record.BestScore.ToString("N0")
+                    · 最快 @Duration(record.BestTimeSeconds)
+                    · 通关 @record.ClearCount 次
+                </p>
+            </li>
+        }
+    </ul>
+</div>
+
+<div class="box">
+    <ul>
+        <li class="item">
+            <a href="Records" class="right-arrow"><p class="fz-l fw-b col-stand pa-s">返回对局记录</p></a>
+        </li>
+    </ul>
+</div>
+
+@code {
+    private bool _loading = true;
+
+    private string? _error;
+
+    private List<PracticeRecordView> _records = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var accessCode = await JS.InvokeAsync<string>("accessCode.get");
+
+            if (string.IsNullOrEmpty(accessCode))
+            {
+                _error = "请先登录卡片。";
+                _loading = false;
+                return;
+            }
+
+            var card = await Http.GetFromJsonAsync<BareboneCardProfile>($"ui/card/getBy/{accessCode}");
+
+            if (card is null || string.IsNullOrEmpty(card.ChipId))
+            {
+                _error = "找不到卡片。";
+                _loading = false;
+                return;
+            }
+
+            var result = await Http.GetFromJsonAsync<PortalResult<List<PracticeRecordView>>>(
+                $"ui/portal/practice/{Uri.EscapeDataString(accessCode)}/{Uri.EscapeDataString(card.ChipId)}");
+
+            _records = result?.Data ?? new List<PracticeRecordView>();
+        }
+        catch (Exception e)
+        {
+            _error = e.Message;
+        }
+
+        _loading = false;
+    }
+
+    private static string Duration(uint seconds) => seconds == 0 ? "-" : $"{seconds / 60}:{seconds % 60:00}";
+}

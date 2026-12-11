@@ -1,0 +1,44 @@
+@page "/Records/Menu"
+@using WebUIInfinite.Client.Models
+@using WebUIInfinite.Shared.Dto.Response
+@inject HttpClient Http
+@inject IJSRuntime JS
+
+<PageTitle>对战记录</PageTitle>
+
+<h2><p class="header-title"><span class="category-icon result"></span>对战记录</p></h2>
+
+<div class="box">
+    <ul>
+        <li class="item">
+            <a href="Records" class="right-arrow">
+                <p class="fz-l fw-b col-stand pa-s">对局记录</p>
+            </a>
+        </li>
+        <li class="item">
+            <a href="Records/Route" class="right-arrow">
+                <p class="fz-l fw-b col-stand pa-s">路线战</p>
+            </a>
+        </li>
+        <li class="item">
+            <a href="Records/Practice" class="right-arrow">
+                <p class="fz-l fw-b col-stand pa-s">练习成绩</p>
+            </a>
+        </li>
+        <li class="item">
+            <a href="Records/ClassMatch" class="right-arrow">
+                <p class="fz-l fw-b col-stand pa-s">段位战</p>
+            </a>
+        </li>
+    </ul>
+</div>
+
+<div class="box">
+    <ul>
+        <li class="item">
+            <a href="/" class="right-arrow">
+                <p class="fz-l fw-b col-stand pa-s">@localizer["s_back"]</p>
+            </a>
+        </li>
+    </ul>
+</div>

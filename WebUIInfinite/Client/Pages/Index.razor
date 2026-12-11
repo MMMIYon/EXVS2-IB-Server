@@ -1,5 +1,6 @@
 @page "/"
 @page "/index"
+@using WebUIInfinite.Client.Models
 @using WebUIInfinite.Shared.Dto.Response
 @inject IJSRuntime JS
 @inject HttpClient Http
@@ -32,18 +33,26 @@ else
 
 <!-- notice -->
 <div class="mx-auto mb-l w90">
-    <a class="link-important" href="#">
+    <a class="link-important" href="Mail">
         <span class="link-important-new col-danger fw-b">NEW</span>
-        <span class="link-important-text">@localizer["index_update"]</span>
+        <span class="link-important-text">
+            @localizer["index_update"]
+            @if (_unreadMail > 0)
+            {
+                <span> · 您有 @_unreadMail 封未读站内信</span>
+            }
+        </span>
         <img class="btn-base-important" src="images/common/link_important.png" alt="" />
     </a>
 </div>
 
 <!-- information -->
 <div class="box">
-    <h3><p>@localizer["s_information"]</p></h3>
+    <h3 class="official-info-head">
+        <p>@localizer["s_information"]</p>
+        <div class="official-info-lang"><WebUIInfinite.Client.Pages.ChooseLanguage /></div>
+    </h3>
     <ul class="pt-l">
-        <li class="item pa-m">@localizer["index_update"]</li>
         <li class="item pa-m">@localizer["index_warn"]</li>
     </ul>
 </div>
@@ -55,11 +64,11 @@ else
         <li><a href="Go/basic"><span class="category-icon2 setting"></span><p>@localizer["s_basic_info"]</p></a></li>
         <li><a href="Go/customize"><span class="category-icon2 custom"></span><p>@localizer["s_customize"]</p></a></li>
         <li><a href="Go/results"><span class="category-icon2 result"></span><p>@localizer["s_results"]</p></a></li>
-        <li><a href="Go/battle-records"><span class="category-icon2 result"></span><p>@localizer["s_battle_records"]</p></a></li>
+        <li><a href="Records/Menu"><span class="category-icon2 result"></span><p>@localizer["s_battle_records"]</p></a></li>
         <li><a href="Go/gamepad"><span class="category-icon2 setting"></span><p>@localizer["s_gamepad"]</p></a></li>
         <li><a href="Go/profile"><span class="category-icon2 profile"></span><p>@localizer["s_account"]</p></a></li>
         <li><a href="Ranking"><span class="category-icon2 ranking"></span><p>@localizer["s_ranking"]</p></a></li>
-        <li class="disabled"><a href="#"><span class="category-icon2 friend"></span><p>@localizer["s_friends"]</p></a></li>
+        <li><a href="Social"><span class="category-icon2 friend"></span><p>社交</p></a></li>
     </ul>
 </div>
 
@@ -72,24 +81,51 @@ else
                 @foreach (var tab in _newsTabs)
                 {
                     <label class="tab_label @(_activeTab == tab.Key ? "active" : "")"
-                           @onclick="() => _activeTab = tab.Key">
-                        <span class="label">@tab.Value</span>
+                           @onclick="() => SelectTabAsync(tab.Key)">
+                        <span class="label">@localizer[tab.ResKey]</span>
                     </label>
                 }
             </div>
         </li>
-        @if (_activeTab is "all" or "notice")
+        @if (_newsLoading)
         {
-            <li class="item">
-                <a class="right-arrow" href="#">
-                    <p class="badge 1 fz-xs cp">お知らせ</p>
-                    <p class="datetime fz-xs">@DateTime.Now.ToString("MM/dd")</p>
-                    <p>@localizer["index_update"]</p>
-                </a>
-            </li>
+            <li class="item pa-m">Loading...</li>
+        }
+        else
+        {
+            @* 「其他」分类里同时列出站内信，方便从新闻区直接看到通知 *@
+            @if (_activeTab == "other")
+            {
+                @foreach (var mail in _mailItems)
+                {
+                    <li class="item">
+                        <a class="right-arrow" href="Mail">
+                            <p class="badge official-news-badge other fz-xs">站内信</p>
+                            <p class="datetime fz-xs">@(mail.IsRead ? "已读" : "未读")</p>
+                            <p>@mail.Title</p>
+                        </a>
+                    </li>
+                }
+            }
+
+            @if (_news.Count == 0 && !(_activeTab == "other" && _mailItems.Count > 0))
+            {
+                <li class="item pa-m">@localizer["s_news_empty"]</li>
+            }
+
+            @foreach (var item in _news)
+            {
+                <li class="item">
+                    <a class="right-arrow" href="news/@item.Id">
+                        <p class="badge official-news-badge @CategoryClass(item.Category) fz-xs">@CategoryLabel(item.Category)</p>
+                        <p class="datetime fz-xs">@FormatNewsDate(item.PublishedAt)</p>
+                        <p>@item.TitleFor(_culture)</p>
+                    </a>
+                </li>
+            }
         }
         <li class="px-l py-s">
-            <a href="#" class="btn-base thin">@localizer["s_more"]</a>
+            <a href="news" class="btn-base thin">@localizer["s_more"]</a>
         </li>
     </ul>
 </div>
@@ -105,30 +141,45 @@ else
 
     private bool _loaded;
 
+    private bool _newsLoading = true;
+
     private string? _userName;
 
-    private static readonly (string Key, string Value)[] _newsTabs =
+    private string _chipId = string.Empty;
+
+    private string _accessCode = string.Empty;
+
+    private int _unreadMail;
+
+    private List<PortalMailItem> _mailItems = new();
+
+    private List<NewsArticleDto> _news = new();
+
+    private static readonly string _culture = System.Globalization.CultureInfo.CurrentCulture.Name;
+
+    private static readonly (string Key, string ResKey)[] _newsTabs =
     {
-        ("all", "全て"),
-        ("update", "アップデート"),
-        ("event", "イベント"),
-        ("notice", "お知らせ"),
-        ("other", "その他"),
+        ("all", "s_news_all"),
+        ("update", "s_news_update"),
+        ("event", "s_news_event"),
+        ("notice", "s_news_notice"),
+        ("other", "s_news_other"),
     };
 
     protected override async Task OnInitializedAsync()
     {
         try
         {
-            var accessCode = await JS.InvokeAsync<string>("accessCode.get");
+            _accessCode = await JS.InvokeAsync<string>("accessCode.get");
 
-            if (!string.IsNullOrEmpty(accessCode))
+            if (!string.IsNullOrEmpty(_accessCode))
             {
-                var cardProfile = await Http.GetFromJsonAsync<BareboneCardProfile>($"ui/card/getBy/{accessCode}");
+                var cardProfile = await Http.GetFromJsonAsync<BareboneCardProfile>($"ui/card/getBy/{_accessCode}");
 
                 if (cardProfile is not null && cardProfile.CardId > 0)
                 {
                     _userName = cardProfile.UserName;
+                    _chipId = cardProfile.ChipId;
                 }
             }
         }
@@ -138,6 +189,93 @@ else
         }
 
         _loaded = true;
+
+        await LoadNewsAsync();
+        await LoadMailsAsync();
+    }
+
+    private async Task LoadMailsAsync()
+    {
+        if (string.IsNullOrEmpty(_accessCode) || string.IsNullOrEmpty(_chipId))
+        {
+            return;
+        }
+
+        try
+        {
+            var result = await Http.GetFromJsonAsync<PortalResult<PortalMailPage>>(
+                $"ui/portal/mail/list/{Uri.EscapeDataString(_accessCode)}/{Uri.EscapeDataString(_chipId)}?page=1&pageSize=5");
+
+            if (result?.Data is { } page)
+            {
+                _unreadMail = page.Unread;
+                _mailItems = page.Items;
+            }
+        }
+        catch
+        {
+            // 站内信加载失败不影响首页
+        }
+    }
+
+    private async Task LoadNewsAsync()
+    {
+        _newsLoading = true;
+
+        try
+        {
+            var url = "ui/news/list?page=1&pageSize=3";
+            if (_activeTab != "all")
+            {
+                url += $"&category={_activeTab}";
+            }
+
+            _news = await Http.GetFromJsonAsync<List<NewsArticleDto>>(url) ?? new List<NewsArticleDto>();
+        }
+        catch
+        {
+            _news = new List<NewsArticleDto>();
+        }
+
+        _newsLoading = false;
+    }
+
+    private async Task SelectTabAsync(string tab)
+    {
+        if (_activeTab == tab)
+        {
+            return;
+        }
+
+        _activeTab = tab;
+        await LoadNewsAsync();
+    }
+
+    private string CategoryLabel(string category) => category switch
+    {
+        "update" => localizer["s_news_update"],
+        "event" => localizer["s_news_event"],
+        "notice" => localizer["s_news_notice"],
+        _ => localizer["s_news_other"]
+    };
+
+    /// <summary>与官方一致的分类配色：更新红 / 活动黄 / 公告橙 / 其他灰。</summary>
+    private static string CategoryClass(string category) => category switch
+    {
+        "update" => "update",
+        "event" => "event",
+        "notice" => "notice",
+        _ => "other"
+    };
+
+    private static string FormatNewsDate(ulong publishedAt)
+    {
+        if (publishedAt == 0)
+        {
+            return string.Empty;
+        }
+
+        return DateTimeOffset.FromUnixTimeSeconds((long) publishedAt).ToLocalTime().ToString("MM/dd");
     }
 
     private async Task Logout()

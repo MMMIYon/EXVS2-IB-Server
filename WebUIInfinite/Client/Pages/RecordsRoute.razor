@@ -1,0 +1,117 @@
+@page "/Records/Route"
+@using WebUIInfinite.Client.Models
+@using WebUIInfinite.Shared.Dto.Response
+@inject HttpClient Http
+@inject IJSRuntime JS
+
+<PageTitle>路线战成绩</PageTitle>
+
+<h2><p class="header-title"><span class="category-icon route"></span>路线战成绩</p></h2>
+
+@if (_loading)
+{
+    <div class="box"><h3><p>Loading...</p></h3><ul><li class="item pa-m">...</li></ul></div>
+}
+else if (_error is not null)
+{
+    <div class="box"><h3><p>Error</p></h3><ul><li class="item pa-m">@_error</li></ul></div>
+}
+else if (_data is null)
+{
+    <div class="box"><h3><p>路线战成绩</p></h3><ul><li class="item pa-m">还没有路线战记录。</li></ul></div>
+}
+else
+{
+    @if (_data.Progress is { } progress)
+    {
+        <div class="box">
+            <h3><p class="col-stand fw-b">继续挑战</p></h3>
+            <ul>
+                <li class="item pa-m">
+                    <dl class="official-detailline"><dt>难度</dt><dd>@progress.Difficulty</dd></dl>
+                    <dl class="official-detailline"><dt>关卡</dt><dd>第 @progress.StageNum 关</dd></dl>
+                    <dl class="official-detailline"><dt>计量表</dt><dd>@progress.CurrentGauge.ToString("N0") / @progress.MaxGauge.ToString("N0")</dd></dl>
+                    <dl class="official-detailline"><dt>使用机体</dt><dd>@progress.MstMobileSuitId</dd></dl>
+                </li>
+            </ul>
+        </div>
+    }
+
+    <div class="box">
+        <h3><p class="col-stand fw-b">各难度最佳成绩</p></h3>
+        <ul>
+            @foreach (var record in _data.Records)
+            {
+                <li class="item pa-m">
+                    <p class="fw-b">难度 @record.Difficulty</p>
+                    @if (!record.HasRecord)
+                    {
+                        <p class="official-stat-note fz-xs">暂无记录</p>
+                    }
+                    else
+                    {
+                        <p class="fz-xs">
+                            第1关 @Duration(record.ClearTime1) / @record.ClearScore1.ToString("N0")
+                            · 第2关 @Duration(record.ClearTime2) / @record.ClearScore2.ToString("N0")
+                            · 第3关 @Duration(record.ClearTime3) / @record.ClearScore3.ToString("N0")
+                        </p>
+                        <p class="fz-xs">总时间 @Duration(record.TotalClearTime) · 总分 @record.TotalClearScore.ToString("N0")</p>
+                    }
+                </li>
+            }
+        </ul>
+    </div>
+
+    <div class="box">
+        <ul>
+            <li class="item">
+                <a href="Records" class="right-arrow"><p class="fz-l fw-b col-stand pa-s">返回对局记录</p></a>
+            </li>
+        </ul>
+    </div>
+}
+
+@code {
+    private bool _loading = true;
+
+    private string? _error;
+
+    private RouteRecordResult? _data;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var accessCode = await JS.InvokeAsync<string>("accessCode.get");
+
+            if (string.IsNullOrEmpty(accessCode))
+            {
+                _error = "请先登录卡片。";
+                _loading = false;
+                return;
+            }
+
+            var card = await Http.GetFromJsonAsync<BareboneCardProfile>($"ui/card/getBy/{accessCode}");
+
+            if (card is null || string.IsNullOrEmpty(card.ChipId))
+            {
+                _error = "找不到卡片。";
+                _loading = false;
+                return;
+            }
+
+            var result = await Http.GetFromJsonAsync<PortalResult<RouteRecordResult>>(
+                $"ui/portal/battle/route/{Uri.EscapeDataString(accessCode)}/{Uri.EscapeDataString(card.ChipId)}");
+
+            _data = result?.Data;
+        }
+        catch (Exception e)
+        {
+            _error = e.Message;
+        }
+
+        _loading = false;
+    }
+
+    private static string Duration(uint seconds) => seconds == 0 ? "-" : $"{seconds / 60}:{seconds % 60:00}";
+}

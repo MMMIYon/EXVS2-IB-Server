@@ -9,111 +9,138 @@
 @inject INameService NameService
 
 <div class="box">
-    <h3><p>@localizer["training_profile"]</p></h3>
+    <h3><p class="col-stand fw-b">@localizer["training_profile"]</p></h3>
     <ul>
-        <li class="pa-m">
-            <button class="btn-base" @onclick="SaveTask">@localizer["s_save"]</button>
-        </li>
-
-        <li class="pa-m">
-            <span class="official-label">@localizer["training_profile_ms"]</span>
-            <div class="official-favms">
-                <div class="official-favms-ms">
-                    <img src="images/mobile_suits/@(CustomizeCardContext.TrainingProfile.MstMobileSuitId).webp" alt="" />
-                    <span>@NameService.GetMobileSuitName(CustomizeCardContext.TrainingProfile.MstMobileSuitId) / @NameService.GetMobileSuitPilotName(CustomizeCardContext.TrainingProfile.MstMobileSuitId)</span>
+        <li class="item pa-m">
+            <h4 class="ds-b w50 mx-auto mb-m sub-caption fz-s">@localizer["training_profile_ms"]</h4>
+            <div class="ds-fx fx-va-c">
+                <div class="w20">
+                    <img src="images/mobile_suits/@(CustomizeCardContext.TrainingProfile.MstMobileSuitId).webp" class="item-icon-img" alt="" />
                 </div>
-                <div class="official-favms-actions">
-                    <button class="btn-base thin" @onclick="() => OpenTrainingProfileMobileSuitUiDialog()">
-                        <i class="fa-solid fa-pen"></i>
-                    </button>
+                <div class="w65 prompt-area mx-ss">
+                    <p class="fz-s">@NameService.GetMobileSuitName(CustomizeCardContext.TrainingProfile.MstMobileSuitId)</p>
+                </div>
+                <div class="w15">
+                    <a href="javascript:void(0)" class="btn-base" @onclick="OpenTrainingProfileMobileSuitUiDialog">@localizer["msg_change"]</a>
                 </div>
             </div>
         </li>
 
-        <li class="pa-m">
-            <span class="official-label">@localizer["training_profile_bursttype"]</span>
-            <div class="official-choice-grid">
-                @foreach (var burstType in BurstTypeUi.ChipSelectionOrder)
-                {
-                    <button type="button"
-                            class="official-choice @(CustomizeCardContext.TrainingProfile.BurstType == burstType ? "selected" : "")"
-                            @onclick="() => CustomizeCardContext.TrainingProfile.BurstType = burstType">
-                        <BurstMark BurstType="@((int)burstType)" />
-                        <span>@burstType</span>
-                    </button>
-                }
+        <li class="item pa-m">
+            <h4 class="ds-b w50 mx-auto sub-caption fz-s mb-s">@localizer["training_profile_bursttype"]</h4>
+            <div class="ds-fx fx-va-c">
+                <div class="w85 mr-s burst-line" style="display:flex;align-items:center;justify-content:flex-start;gap:8px">
+                    <BurstMark BurstType="@((int)CustomizeCardContext.TrainingProfile.BurstType)" Class="mr-ss" />
+                    <span class="fz-m fw-b">@CustomizeCardContext.TrainingProfile.BurstType</span>
+                </div>
+                <div class="w15">
+                    <a href="javascript:void(0)" class="btn-base" @onclick="OpenBurstDialog">@localizer["msg_change"]</a>
+                </div>
             </div>
         </li>
 
-        <li class="pa-m">
-            <span class="official-label">@localizer["training_cpu_levels"]</span>
-            <select class="official-input" @bind="CustomizeCardContext.TrainingProfile.CpuLevel">
-                @foreach (var item in CpuLevels)
-                {
-                    <option value="@item.Id">@item.Value</option>
-                }
-            </select>
-        </li>
-
-        <li class="pa-m">
-            <span class="official-label">@localizer["training_ex_burst_levels"]</span>
-            <select class="official-input" @bind="CustomizeCardContext.TrainingProfile.ExBurstGauge">
-                @foreach (var item in ExBurstLevels)
-                {
-                    <option value="@item.Id">@item.Value</option>
-                }
-            </select>
-        </li>
-
-        <li class="pa-m">
-            <span class="official-label">@localizer["training_profile_command_hint"]</span>
-            <select class="official-input" @bind="CustomizeCardContext.TrainingProfile.CommandGuideDisplay">
-                @foreach (var item in CommandHintOptions)
-                {
-                    <option value="@item.Id">@item.Value</option>
-                }
-            </select>
-        </li>
-
-        <li class="pa-m">
-            <span class="official-label">@localizer["training_profile_armor"]</span>
-            <select class="official-input" @bind="CustomizeCardContext.TrainingProfile.Armor">
-                @foreach (var item in ArmorOptions)
-                {
-                    <option value="@item.Id">@item.Value</option>
-                }
-            </select>
-            <div class="official-sub">@localizer["training_profile_armor_revive_hint"]</div>
-        </li>
-
-        <li class="pa-m">
-            <div class="official-row">
-                <span>@localizer["training_profile_damage_display"]</span>
-                <input type="checkbox" class="official-check" @bind="CustomizeCardContext.TrainingProfile.DamageDisplay" />
+        <li class="item pa-m">
+            <h4 class="ds-b w50 mx-auto mb-m sub-caption fz-s">@localizer["training_cpu_levels"]</h4>
+            <div class="select-box">
+                <select @bind="CustomizeCardContext.TrainingProfile.CpuLevel">
+                    @foreach (var item in CpuLevels)
+                    {
+                        <option class="select-option" value="@item.Id">@item.Value</option>
+                    }
+                </select>
             </div>
         </li>
-        <li class="pa-m">
-            <div class="official-row">
-                <span>@localizer["training_profile_cpu_auto_guard"]</span>
-                <input type="checkbox" class="official-check" @bind="CustomizeCardContext.TrainingProfile.CpuAutoGuard" />
+
+        <li class="item pa-m">
+            <h4 class="ds-b w50 mx-auto mb-m sub-caption fz-s">@localizer["training_profile_cpu_auto_guard"]</h4>
+            <div class="select-box">
+                <select @bind="CpuAutoGuardValue">
+                    <option class="select-option" value="0">OFF</option>
+                    <option class="select-option" value="1">ON</option>
+                </select>
             </div>
         </li>
-        <li class="pa-m">
-            <div class="official-row">
-                <span>@localizer["training_profile_cpu_auto_heal"]</span>
-                <input type="checkbox" class="official-check" @bind="CustomizeCardContext.TrainingProfile.CpuAutoHeal" />
+
+        <li class="item pa-m">
+            <h4 class="ds-b w50 mx-auto mb-m sub-caption fz-s">@localizer["training_profile_cpu_auto_heal"]</h4>
+            <div class="select-box">
+                <select @bind="CpuAutoHealValue">
+                    <option class="select-option" value="0">OFF</option>
+                    <option class="select-option" value="1">ON</option>
+                </select>
             </div>
         </li>
-        <li class="pa-m">
-            <div class="official-row">
-                <span>EX Over Limit</span>
-                <input type="checkbox" class="official-check" @bind="CustomizeCardContext.TrainingProfile.ExOverLimit" />
+
+        <li class="item pa-m">
+            <h4 class="ds-b w50 mx-auto mb-m sub-caption fz-s">@localizer["training_ex_burst_levels"]</h4>
+            <div class="select-box">
+                <select @bind="CustomizeCardContext.TrainingProfile.ExBurstGauge">
+                    @foreach (var item in ExBurstLevels)
+                    {
+                        <option class="select-option" value="@item.Id">@item.Value</option>
+                    }
+                </select>
             </div>
         </li>
-        <li class="pa-m">
-            <div class="official-row">
-                <span>@localizer["training_profile_fast_reload"]</span>
-                <input type="checkbox" class="official-check" @bind="CustomizeCardContext.TrainingProfile.FastReload" />
+
+        <li class="item pa-m">
+            <h4 class="ds-b w50 mx-auto mb-m sub-caption fz-s">EX OVER LIMIT</h4>
+            <div class="select-box">
+                <select @bind="ExOverLimitValue">
+                    <option class="select-option" value="0">OFF</option>
+                    <option class="select-option" value="1">ON</option>
+                </select>
+            </div>
+        </li>
+
+        <li class="item pa-m">
+            <h4 class="ds-b w50 mx-auto mb-m sub-caption fz-s">@localizer["training_profile_armor"]</h4>
+            <div class="select-box">
+                <select @bind="CustomizeCardContext.TrainingProfile.Armor">
+                    @foreach (var item in ArmorOptions)
+                    {
+                        <option class="select-option" value="@item.Id">@item.Value</option>
+                    }
+                </select>
+            </div>
+        </li>
+
+        <li class="item pa-m">
+            <h4 class="ds-b w50 mx-auto mb-m sub-caption fz-s">@localizer["training_profile_damage_display"]</h4>
+            <div class="select-box">
+                <select @bind="DamageDisplayValue">
+                    <option class="select-option" value="0">OFF</option>
+                    <option class="select-option" value="1">ON</option>
+                </select>
+            </div>
+        </li>
+
+        <li class="item pa-m">
+            <h4 class="ds-b w50 mx-auto mb-m sub-caption fz-s">@localizer["training_profile_command_hint"]</h4>
+            <div class="select-box">
+                <select @bind="CustomizeCardContext.TrainingProfile.CommandGuideDisplay">
+                    @foreach (var item in CommandHintOptions)
+                    {
+                        <option class="select-option" value="@item.Id">@item.Value</option>
+                    }
+                </select>
+            </div>
+        </li>
+
+        <li class="item pa-m">
+            <h4 class="ds-b w50 mx-auto mb-m sub-caption fz-s">@localizer["training_profile_fast_reload"]</h4>
+            <div class="select-box">
+                <select @bind="FastReloadValue">
+                    <option class="select-option" value="0">OFF</option>
+                    <option class="select-option" value="1">ON</option>
+                </select>
+            </div>
+        </li>
+
+        <li class="item pa-m">
+            <div class="ds-fx fx-va-c pa-m">
+                <a href="javascript:void(0)" class="btn-base mr-s" @onclick="SaveTask">@localizer["s_save"]</a>
+                <a href="javascript:void(0)" class="btn-base denial" @onclick="ResetToDefaults">@localizer["msg_reset"]</a>
             </div>
         </li>
     </ul>
@@ -185,5 +212,66 @@
         return CustomizeCardContext.AggregetedMobileSuits
             .Where(ms => ms.Id < 50001)
             .ToList();
+    }
+
+    private async Task OpenBurstDialog()
+    {
+        var parameters = new DialogParameters
+        {
+            { "Data", CustomizeCardContext.TrainingProfile.BurstType }
+        };
+
+        var dialog = await DialogService.ShowAsync<ChangeTrainingBurstDialog>(localizer["training_profile_bursttype"], parameters, OPTIONS);
+        var result = await dialog.Result;
+
+        if (!result.Canceled && result.Data is BurstType burstType)
+        {
+            CustomizeCardContext.TrainingProfile.BurstType = burstType;
+            StateHasChanged();
+        }
+    }
+
+    private void ResetToDefaults()
+    {
+        CustomizeCardContext.TrainingProfile.CpuLevel = 0;
+        CustomizeCardContext.TrainingProfile.ExBurstGauge = 0;
+        CustomizeCardContext.TrainingProfile.CpuAutoGuard = true;
+        CustomizeCardContext.TrainingProfile.CpuAutoHeal = false;
+        CustomizeCardContext.TrainingProfile.ExOverLimit = false;
+        CustomizeCardContext.TrainingProfile.Armor = 0;
+        CustomizeCardContext.TrainingProfile.DamageDisplay = true;
+        CustomizeCardContext.TrainingProfile.CommandGuideDisplay = 0;
+        CustomizeCardContext.TrainingProfile.FastReload = false;
+        StateHasChanged();
+    }
+
+    private string CpuAutoGuardValue
+    {
+        get => CustomizeCardContext.TrainingProfile.CpuAutoGuard ? "1" : "0";
+        set => CustomizeCardContext.TrainingProfile.CpuAutoGuard = value == "1";
+    }
+
+    private string CpuAutoHealValue
+    {
+        get => CustomizeCardContext.TrainingProfile.CpuAutoHeal ? "1" : "0";
+        set => CustomizeCardContext.TrainingProfile.CpuAutoHeal = value == "1";
+    }
+
+    private string ExOverLimitValue
+    {
+        get => CustomizeCardContext.TrainingProfile.ExOverLimit ? "1" : "0";
+        set => CustomizeCardContext.TrainingProfile.ExOverLimit = value == "1";
+    }
+
+    private string DamageDisplayValue
+    {
+        get => CustomizeCardContext.TrainingProfile.DamageDisplay ? "1" : "0";
+        set => CustomizeCardContext.TrainingProfile.DamageDisplay = value == "1";
+    }
+
+    private string FastReloadValue
+    {
+        get => CustomizeCardContext.TrainingProfile.FastReload ? "1" : "0";
+        set => CustomizeCardContext.TrainingProfile.FastReload = value == "1";
     }
 }

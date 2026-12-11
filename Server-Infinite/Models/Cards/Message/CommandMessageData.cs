@@ -9,13 +9,13 @@ namespace ServerInfinite.Models.Cards.Message;
 /// New client-aligned per-mode command message storage.
 /// Each CardProfile/MessageSetting owns 3 rows (one per CommandMessageMode),
 /// and each row stores 6 directional slots (start/up/down/left/right/end) of {Id, Text}.
-/// Replaces the legacy 6×4 layout (Opening/Playing/Result × Normal/OnlineShuffle)
+/// Replaces the legacy 6脳4 layout (Opening/Playing/Result 脳 Normal/OnlineShuffle)
 /// per Q2=A (client semantics first).
 /// </summary>
 [Table("exvs2ob_command_message_data")]
 [Index(nameof(Id))]
 [Index(nameof(MessageSettingId))]
-[Index(nameof(MessageSettingId), nameof(Mode), IsUnique = true)]
+[Index(nameof(MessageSettingId), nameof(Mode), nameof(SetIndex), IsUnique = true)]
 public class CommandMessageData : BaseEntity
 {
     [Key]
@@ -27,6 +27,10 @@ public class CommandMessageData : BaseEntity
 
     [Required]
     public CommandMessageMode Mode { get; set; } = CommandMessageMode.Solo;
+
+    /// <summary>套组编号 0..2（官方セット1/2/3），每个模式可保存三套。</summary>
+    [Required]
+    public int SetIndex { get; set; } = 0;
 
     public string StartMessageText { get; set; } = string.Empty;
 
@@ -60,3 +64,4 @@ public class CommandMessageData : BaseEntity
 
     public virtual MessageSetting MessageSetting { get; set; } = null!;
 }
+

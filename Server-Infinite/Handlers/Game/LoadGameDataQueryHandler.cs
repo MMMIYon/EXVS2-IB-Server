@@ -1,4 +1,5 @@
 using MediatR;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using nue.protocol.exvs;
 using ServerInfinite.Commands.LoadGameData;
@@ -11,10 +12,12 @@ public record LoadGameDataQuery(Request Request) : IRequest<Response>;
 public class LoadGameDataQueryHandler : IRequestHandler<LoadGameDataQuery, Response>
 {
     private readonly CardServerConfig _config;
+    private readonly ILogger<LoadGameDataQueryHandler> _logger;
     
-    public LoadGameDataQueryHandler(IOptions<CardServerConfig> options)
+    public LoadGameDataQueryHandler(IOptions<CardServerConfig> options, ILogger<LoadGameDataQueryHandler> logger)
     {
         _config = options.Value;
+        _logger = logger;
     }
     
     public Task<Response> Handle(LoadGameDataQuery query, CancellationToken cancellationToken)
@@ -43,10 +46,19 @@ public class LoadGameDataQueryHandler : IRequestHandler<LoadGameDataQuery, Respo
             new TriadWantedDataCommand(_config),
             new FesDataCommand(_config),
             new FreeMatchDataCommand(),
-            new RouteBattleSettingCommand(_config)
+            new RouteBattleSettingCommand(_config),
+            new PlayerPointBonusCommand(_config)
         };
         
         loadGameDataCommands.ForEach(command => command.Fill(loadGameData));
+
+        _logger.LogInformation(
+            "LoadGameData player point: Vs={Vs}, Cpu={Cpu}, PointBonus={Bonus}, BonusWindow={Start}~{End}",
+            loadGameData.VsPlayerLevelPoint,
+            loadGameData.CpuPlayerLevelPoint,
+            loadGameData.PlayerPointBonusSetting?.PointBonus ?? 0,
+            loadGameData.PlayerPointBonusSetting?.StartDate ?? 0,
+            loadGameData.PlayerPointBonusSetting?.EndDate ?? 0);
         
         var response = new Response
         {

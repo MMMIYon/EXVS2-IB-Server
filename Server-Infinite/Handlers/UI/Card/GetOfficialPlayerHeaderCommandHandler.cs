@@ -59,7 +59,8 @@ public class GetOfficialPlayerHeaderCommandHandler
 
         var favourite = _context.FavouriteMobileSuitDbSet
             .AsNoTracking()
-            .Where(x => x.CardId == cardId)
+            // MstMobileSuitId == 0 是网站槽位对齐用的占位记录，不能当成主展示机体。
+            .Where(x => x.CardId == cardId && x.MstMobileSuitId != 0)
             .OrderBy(x => x.Id)
             .FirstOrDefault();
 

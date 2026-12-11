@@ -11,13 +11,15 @@ namespace ServerInfinite.Handlers.UI.Message;
 public record GetCustomMessageGroupSettingCommand(string AccessCode, string ChipId) : IRequest<CustomMessageGroupSetting>;
 
 /// <summary>
-/// Reads the per-card command message setting from the new client-aligned 3×6 table (Q2=A).
-/// Missing rows are materialised on-the-fly with default values so older cards keep working
-/// even before they reach SaveChanges.
+/// Reads the per-card command message setting from the client-aligned table (Q2=A).
+/// Each mode owns up to three sets (official セット1/2/3); the active set is mirrored into
+/// the legacy single-group fields so older callers keep working.
 /// </summary>
 public class GetCustomMessageGroupSettingCommandHandler
     : IRequestHandler<GetCustomMessageGroupSettingCommand, CustomMessageGroupSetting>
 {
+    public const int SetCount = 3;
+
     private readonly ServerDbContext _context;
 
     public GetCustomMessageGroupSettingCommandHandler(ServerDbContext context)
@@ -40,25 +42,55 @@ public class GetCustomMessageGroupSettingCommandHandler
             .Include(x => x.CommandMessageDatas)
             .First(x => x.CardId == cardProfile.Id);
 
+        var soloSets = BuildSets(messageSetting, CommandMessageMode.Solo);
+        var teamSets = BuildSets(messageSetting, CommandMessageMode.Team);
+        var instantSets = BuildSets(messageSetting, CommandMessageMode.InstantTeam);
+
+        var soloIndex = Clamp(messageSetting.SoloActiveSet);
+        var teamIndex = Clamp(messageSetting.TeamActiveSet);
+        var instantIndex = Clamp(messageSetting.InstantTeamActiveSet);
+
         return Task.FromResult(new CustomMessageGroupSetting
         {
-            MessagePosition = (MessagePosition)messageSetting.MessagePosition,
+            MessagePosition = (MessagePosition) messageSetting.MessagePosition,
             AllowReceiveMessage = messageSetting.AllowReceiveMessage,
             CommandMessageAutoFlag = messageSetting.CommandMessageAutoFlag,
-            SoloGroup = ToCustomMessageGroup(FindOrDefault(messageSetting, CommandMessageMode.Solo)),
-            TeamGroup = ToCustomMessageGroup(FindOrDefault(messageSetting, CommandMessageMode.Team)),
-            InstantTeamGroup = ToCustomMessageGroup(FindOrDefault(messageSetting, CommandMessageMode.InstantTeam)),
+            PlayingStampFlag = messageSetting.PlayingStampFlag,
+            SoloSets = soloSets,
+            TeamSets = teamSets,
+            InstantTeamSets = instantSets,
+            SoloSetIndex = soloIndex,
+            TeamSetIndex = teamIndex,
+            InstantTeamSetIndex = instantIndex,
+            SoloGroup = soloSets[soloIndex],
+            TeamGroup = teamSets[teamIndex],
+            InstantTeamGroup = instantSets[instantIndex],
         });
     }
 
-    private static CommandMessageData FindOrDefault(Models.Cards.Settings.MessageSetting messageSetting,
+    public static int Clamp(int index) => index < 0 ? 0 : index >= SetCount ? SetCount - 1 : index;
+
+    public static List<CustomMessageGroup> BuildSets(Models.Cards.Settings.MessageSetting messageSetting,
         CommandMessageMode mode)
     {
-        return messageSetting.CommandMessageDatas.FirstOrDefault(x => x.Mode == mode)
-               ?? new CommandMessageData { Mode = mode };
+        var rows = messageSetting.CommandMessageDatas
+            .Where(x => x.Mode == mode)
+            .GroupBy(x => x.SetIndex)
+            .ToDictionary(g => g.Key, g => g.OrderBy(x => x.Id).First());
+
+        var sets = new List<CustomMessageGroup>(SetCount);
+
+        for (var i = 0; i < SetCount; i++)
+        {
+            sets.Add(rows.TryGetValue(i, out var row)
+                ? ToCustomMessageGroup(row)
+                : new CustomMessageGroup());
+        }
+
+        return sets;
     }
 
-    private static CustomMessageGroup ToCustomMessageGroup(CommandMessageData data)
+    public static CustomMessageGroup ToCustomMessageGroup(CommandMessageData data)
     {
         return new CustomMessageGroup
         {

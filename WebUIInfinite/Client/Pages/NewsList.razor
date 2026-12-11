@@ -1,0 +1,189 @@
+@page "/news"
+@using System.Globalization
+@using WebUIInfinite.Shared.Dto.Response
+@inject HttpClient Http
+@inject NavigationManager Nav
+
+<PageTitle>@localizer["s_news"]</PageTitle>
+
+<h2><p class="header-title"><span class="category-icon2 result"></span>@localizer["s_news"]</p></h2>
+
+<div class="box">
+    <ul>
+        <li class="item pa-m">
+            <div class="segment-box fz-xs">
+                @foreach (var tab in Tabs)
+                {
+                    <label class="tab_label @(_activeTab == tab.Key ? "active" : "")"
+                           @onclick="() => SelectTabAsync(tab.Key)">
+                        <span class="label">@localizer[tab.ResKey]</span>
+                    </label>
+                }
+            </div>
+        </li>
+    </ul>
+</div>
+
+<div class="box">
+    <ul>
+        @if (_loading)
+        {
+            <li class="item pa-m">Loading...</li>
+        }
+        else if (_items.Count == 0)
+        {
+            <li class="item pa-m">@localizer["s_news_empty"]</li>
+        }
+        else
+        {
+            @foreach (var item in _items)
+            {
+                <li class="item">
+                    <a class="right-arrow" href="news/@item.Id">
+                        <p class="badge official-news-badge @CategoryClass(item.Category) fz-xs">@CategoryLabel(item.Category)</p>
+                        <p class="datetime fz-xs">@FormatDate(item.PublishedAt)</p>
+                        <p>@item.TitleFor(Culture)</p>
+                    </a>
+                </li>
+            }
+        }
+    </ul>
+
+    @if (_pageCount > 1)
+    {
+        <div class="official-pager">
+            <button class="btn-base thin" disabled="@(_page <= 1)" @onclick="PrevPageAsync">‹</button>
+            <span class="official-pager-info">@_page / @_pageCount</span>
+            <button class="btn-base thin" disabled="@(_page >= _pageCount)" @onclick="NextPageAsync">›</button>
+        </div>
+    }
+</div>
+
+<div class="box">
+    <ul>
+        <li class="item">
+            <a href="/" class="right-arrow">
+                <p class="fz-l fw-b col-stand pa-s">@localizer["s_back"]</p>
+            </a>
+        </li>
+    </ul>
+</div>
+
+@code {
+    private const int PageSize = 8;
+
+    private static readonly (string Key, string ResKey)[] Tabs =
+    [
+        ("all", "s_news_all"),
+        ("update", "s_news_update"),
+        ("event", "s_news_event"),
+        ("notice", "s_news_notice"),
+        ("other", "s_news_other")
+    ];
+
+    private string _activeTab = "all";
+
+    private int _page = 1;
+
+    private int _pageCount = 1;
+
+    private bool _loading = true;
+
+    private List<NewsArticleDto> _items = new();
+
+    private static string Culture => CultureInfo.CurrentCulture.Name;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+
+        try
+        {
+            var url = $"ui/news/list?page={_page}&pageSize={PageSize}";
+            if (_activeTab != "all")
+            {
+                url += $"&category={_activeTab}";
+            }
+
+            var items = await Http.GetFromJsonAsync<List<NewsArticleDto>>(url) ?? new List<NewsArticleDto>();
+            _items = items;
+            // 多取一条用于判断是否还有下一页
+            var probeUrl = url.Replace($"page={_page}", $"page={_page + 1}");
+            var next = await Http.GetFromJsonAsync<List<NewsArticleDto>>(probeUrl) ?? new List<NewsArticleDto>();
+            _pageCount = Math.Max(_page, next.Count > 0 ? _page + 1 : _page);
+        }
+        catch (Exception e)
+        {
+            _items = new List<NewsArticleDto>();
+            Console.WriteLine(e.Message);
+        }
+
+        _loading = false;
+    }
+
+    private async Task SelectTabAsync(string tab)
+    {
+        if (_activeTab == tab)
+        {
+            return;
+        }
+
+        _activeTab = tab;
+        _page = 1;
+        await LoadAsync();
+    }
+
+    private async Task PrevPageAsync()
+    {
+        if (_page <= 1)
+        {
+            return;
+        }
+
+        _page--;
+        await LoadAsync();
+    }
+
+    private async Task NextPageAsync()
+    {
+        if (_page >= _pageCount)
+        {
+            return;
+        }
+
+        _page++;
+        await LoadAsync();
+    }
+
+    private string CategoryLabel(string category) => category switch
+    {
+        "update" => localizer["s_news_update"],
+        "event" => localizer["s_news_event"],
+        "notice" => localizer["s_news_notice"],
+        _ => localizer["s_news_other"]
+    };
+
+    /// <summary>与官方一致的分类配色：更新红 / 活动黄 / 公告橙 / 其他灰。</summary>
+    private static string CategoryClass(string category) => category switch
+    {
+        "update" => "update",
+        "event" => "event",
+        "notice" => "notice",
+        _ => "other"
+    };
+
+    private static string FormatDate(ulong publishedAt)
+    {
+        if (publishedAt == 0)
+        {
+            return string.Empty;
+        }
+
+        return DateTimeOffset.FromUnixTimeSeconds((long) publishedAt).ToLocalTime().ToString("MM/dd");
+    }
+}

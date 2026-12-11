@@ -104,6 +104,26 @@ public static partial class VsmResultMapper
         new[] { nameof(BattleResultContext.BattleStatisticDomain), nameof(BattleResultContext.BattleStatisticDomain.NoDamageFlag) }
     )]
     [MapProperty(
+        new[] { nameof(Request.SaveVsmResult.PlayResultGroup.DownedNum) },
+        new[] { nameof(BattleResultContext.BattleStatisticDomain), nameof(BattleResultContext.BattleStatisticDomain.DownedNum) }
+    )]
+    [MapProperty(
+        new[] { nameof(Request.SaveVsmResult.PlayResultGroup.CompleteDownFlag) },
+        new[] { nameof(BattleResultContext.BattleStatisticDomain), nameof(BattleResultContext.BattleStatisticDomain.CompleteDownFlag) }
+    )]
+    [MapProperty(
+        new[] { nameof(Request.SaveVsmResult.PlayResultGroup.PerfectWinFlag) },
+        new[] { nameof(BattleResultContext.BattleStatisticDomain), nameof(BattleResultContext.BattleStatisticDomain.PerfectWinFlag) }
+    )]
+    [MapProperty(
+        new[] { nameof(Request.SaveVsmResult.PlayResultGroup.GreatWinFlag) },
+        new[] { nameof(BattleResultContext.BattleStatisticDomain), nameof(BattleResultContext.BattleStatisticDomain.GreatWinFlag) }
+    )]
+    [MapProperty(
+        new[] { nameof(Request.SaveVsmResult.PlayResultGroup.CompleteDefeatFlag) },
+        new[] { nameof(BattleResultContext.BattleStatisticDomain), nameof(BattleResultContext.BattleStatisticDomain.CompleteDefeatFlag) }
+    )]
+    [MapProperty(
         new[] { nameof(Request.SaveVsmResult.PlayResultGroup.BurstGivenDamage) },
         new[] { nameof(BattleResultContext.BattleStatisticDomain), nameof(BattleResultContext.BattleStatisticDomain.TotalExBurstDamage) }
     )]

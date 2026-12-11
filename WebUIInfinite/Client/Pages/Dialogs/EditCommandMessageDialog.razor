@@ -1,0 +1,59 @@
+@using WebUIInfinite.Shared.Dto.Message
+
+<MudDialog>
+    <DialogContent>
+        <div class="official-dialog-body">
+            <div class="select-box mt-s">
+                <select @bind="_templateValue" @bind:after="ApplyTemplate">
+                    <option value="">—</option>
+                    @foreach (var template in Templates)
+                    {
+                        <option value="@template">@template</option>
+                    }
+                </select>
+            </div>
+            <textarea class="input-txt mt-m"
+                      rows="3"
+                      maxlength="40"
+                      style="width:100%"
+                      @bind="_text"
+                      @bind:event="oninput"></textarea>
+        </div>
+    </DialogContent>
+    <DialogActions>
+        <button class="btn-base" @onclick="Cancel">Cancel</button>
+        <button class="btn-base strong" @onclick="Submit">@localizer["s_save"]</button>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter]
+    IMudDialogInstance MudDialog { get; set; } = null!;
+
+    [Parameter]
+    public string MessageText { get; set; } = string.Empty;
+
+    [Parameter]
+    public string[] Templates { get; set; } = Array.Empty<string>();
+
+    private string _text = string.Empty;
+
+    private string _templateValue = string.Empty;
+
+    protected override void OnInitialized()
+    {
+        _text = MessageText;
+    }
+
+    private void ApplyTemplate()
+    {
+        if (!string.IsNullOrEmpty(_templateValue))
+        {
+            _text = _templateValue;
+        }
+    }
+
+    private void Submit() => MudDialog.Close(DialogResult.Ok(_text));
+
+    private void Cancel() => MudDialog.Cancel();
+}

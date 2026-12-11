@@ -1,0 +1,122 @@
+@page "/Records/ClassMatch"
+@using WebUIInfinite.Client.Models
+@using WebUIInfinite.Shared.Dto.Response
+@inject HttpClient Http
+@inject IJSRuntime JS
+
+<PageTitle>段位战记录</PageTitle>
+
+<h2><p class="header-title"><span class="category-icon ranking"></span>段位战记录</p></h2>
+
+<div class="box">
+    <h3><p class="col-stand fw-b">@(_team ? "组队段位" : "单人段位")</p></h3>
+    <ul>
+        <li class="item pa-m">
+            <div class="record-battle-row">
+                <button class="btn-base thin @(_team ? "" : "strong")" @onclick="() => SwitchAsync(false)">单人</button>
+                <button class="btn-base thin @(_team ? "strong" : "")" @onclick="() => SwitchAsync(true)">组队</button>
+            </div>
+        </li>
+        @if (_record is null)
+        {
+            <li class="item pa-m">还没有段位战记录。</li>
+        }
+        else
+        {
+            <li class="item pa-m">
+                <dl class="official-detailline"><dt>段位</dt><dd>Class @_record.ClassId · Grade @_record.Grade</dd></dl>
+                <dl class="official-detailline"><dt>积分</dt><dd>@_record.Rate.ToString("N2")</dd></dl>
+            </li>
+            <li class="item pa-m">
+                <p class="fw-b fz-s">近 30 日</p>
+                @if (_record.Daily.Count == 0)
+                {
+                    <p class="official-stat-note fz-xs">近 30 日没有段位战对局。</p>
+                }
+                @foreach (var day in _record.Daily)
+                {
+                    <p class="fz-xs">
+                        @day.Date ·
+                        <span class="record-win">@day.Wins 胜</span> /
+                        <span class="record-lose">@day.Loses 负</span>
+                        · 共 @day.Battles 场
+                    </p>
+                }
+            </li>
+        }
+    </ul>
+</div>
+
+<div class="box">
+    <ul>
+        <li class="item">
+            <a href="Records" class="right-arrow"><p class="fz-l fw-b col-stand pa-s">返回对局记录</p></a>
+        </li>
+    </ul>
+</div>
+
+@code {
+    private bool _loading = true;
+
+    private string? _error;
+
+    private bool _team;
+
+    private ClassRecordView? _record;
+
+    private string _accessCode = string.Empty;
+
+    private string _chipId = string.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _accessCode = await JS.InvokeAsync<string>("accessCode.get");
+
+        if (string.IsNullOrEmpty(_accessCode))
+        {
+            _error = "请先登录卡片。";
+            _loading = false;
+            return;
+        }
+
+        var card = await Http.GetFromJsonAsync<BareboneCardProfile>($"ui/card/getBy/{_accessCode}");
+
+        if (card is null || string.IsNullOrEmpty(card.ChipId))
+        {
+            _error = "找不到卡片。";
+            _loading = false;
+            return;
+        }
+
+        _chipId = card.ChipId;
+
+        await LoadAsync();
+    }
+
+    private async Task SwitchAsync(bool team)
+    {
+        if (_team == team) return;
+
+        _team = team;
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        try
+        {
+            var side = _team ? "team" : "solo";
+
+            var result = await Http.GetFromJsonAsync<PortalResult<ClassRecordView>>(
+                $"ui/portal/battle/class/{Uri.EscapeDataString(_accessCode)}/{Uri.EscapeDataString(_chipId)}?side={side}");
+
+            _record = result is { Success: true } ? result.Data : null;
+        }
+        catch (Exception e)
+        {
+            _error = e.Message;
+        }
+
+        _loading = false;
+    }
+}

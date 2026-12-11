@@ -1,56 +1,15 @@
 @using WebUIInfinite.Shared.Dto.Common
-@using WebUIInfinite.Client.Services.Name
-@using WebUIInfinite.Client.Services.Mastery
-@inject ILogger<ChangeMobileSuitDialog> Logger
-@inject IFamiliarityDataService FamiliarityDataService
-@inject ISnackbar Snackbar
-@inject INameService NameService;
 
 <MudDialog>
     <DialogContent>
-        <div class="official-dialog-body">
-            <input class="official-input" placeholder="Search" @bind="_searchString" @bind:event="oninput" />
-
-            <div class="official-pick-list">
-                @foreach (var ms in FilteredMobileSuits)
-                {
-                    var isSelected = _selectedMobileSuit?.Id == ms.Id;
-                    var pilotName = NameService.GetMobileSuitPilotName(ms.Id);
-                    var showPilotImage = pilotName != "-" && pilotName != "?" && pilotName != "/";
-
-                    <button type="button"
-                            class="official-pick-row @(isSelected ? "selected" : "")"
-                            @onclick="() => Select(ms)">
-                        <span class="official-pick-id">@ms.Id</span>
-                        <WebUIInfinite.Client.Pages.Components.ImageZoomButton Class="official-pick-img" Src="@($"images/mobile_suits/{ms.Id}.webp")" />
-                        <span class="official-pick-name">@NameService.GetMobileSuitName(ms.Id)</span>
-                        @if (showPilotImage)
-                        {
-                            <WebUIInfinite.Client.Pages.Components.ImageZoomButton Class="official-pick-img" Src="@($"images/pilots/{ms.Id}_0.webp")" />
-                        }
-                        <span class="official-pick-clue">@pilotName</span>
-                        <span class="official-pick-clue">@NameService.GetMobileSuitSeriesName(ms.Id)</span>
-                        <span class="official-pick-cat">COST @(ms.Id == 0 ? "ALL" : ms.Cost.ToString())</span>
-                        @if (ms.Id > 0 && ms.MasteryPoint >= 0)
-                        {
-                            <WebUIInfinite.Client.Pages.Components.ImageZoomButton Class="official-pick-img" Src="@($"images/mastery/mobile_suit/{ResolveMsMastery(ms).Id}.webp")" />
-                        }
-                        @if (Mode == "IncludePose")
-                        {
-                            <span class="official-pick-clue">@GetPoseStatus(ms)</span>
-                        }
-                    </button>
-                }
-            </div>
-
-            <div class="official-sub">
-                <b>Selected Mobile Suit:</b> @_selectedMobileSuit?.Value | @_selectedMobileSuit?.ValueJP | @_selectedMobileSuit?.ValueCN
-            </div>
-        </div>
+        <WebUIInfinite.Client.Pages.Components.OfficialMobileSuitList
+            MobileSuits="@AggregatedMobileSuits"
+            SelectedMsId="@Data"
+            Mode="@Mode"
+            OnSelect="HandleSelect" />
     </DialogContent>
     <DialogActions>
-        <button class="btn-base" @onclick="Cancel">Cancel</button>
-        <button class="btn-base strong" @onclick="Submit">Ok</button>
+        <button type="button" class="btn-base denial" @onclick="Cancel">关闭</button>
     </DialogActions>
 </MudDialog>
 
@@ -67,71 +26,11 @@
     [Parameter]
     public string Mode { get; set; } = "Normal";
 
-    private MobileSuit? _selectedMobileSuit;
-
-    private IReadOnlyList<MobileSuit> _mobileSuits = new List<MobileSuit>();
-
-    private string _searchString = string.Empty;
-
-    private IEnumerable<MobileSuit> FilteredMobileSuits => _mobileSuits.Where(Filter);
-
-    protected override async Task OnInitializedAsync()
+    private void HandleSelect(uint msId)
     {
-        await base.OnInitializedAsync();
-        _mobileSuits = AggregatedMobileSuits.Where(ms => ms.Id is >= 1 and <= 1000).ToList();
-        _selectedMobileSuit = _mobileSuits.FirstOrDefault(ms => ms.Id == Data);
-    }
-
-    private void Select(MobileSuit mobileSuit)
-    {
-        _selectedMobileSuit = mobileSuit;
-    }
-
-    private bool Filter(MobileSuit? mobileSuit)
-    {
-        if (mobileSuit is null)
-        {
-            return false;
-        }
-        var aggregate = $"{mobileSuit.Value}{mobileSuit.ValueJP}{mobileSuit.ValueCN}{mobileSuit.ValueTC}{mobileSuit.ValueTC2}{mobileSuit.Pilot}{mobileSuit.PilotJP}{mobileSuit.PilotCN}{mobileSuit.PilotTC}{mobileSuit.PilotTC2}{mobileSuit.PilotSeiyuu}{mobileSuit.PilotSeiyuuJP}{mobileSuit.PilotSeiyuuCN}{mobileSuit.PilotSeiyuuTC}{mobileSuit.PilotSeiyuuTC2}{mobileSuit.Series}{mobileSuit.SeriesJP}{mobileSuit.SeriesCN}{mobileSuit.SeriesTC}{mobileSuit.SeriesTC2}";
-
-        return string.IsNullOrEmpty(_searchString) || aggregate.Contains(_searchString, StringComparison.OrdinalIgnoreCase);
-    }
-
-    private void Submit()
-    {
-        if (_selectedMobileSuit is null)
-        {
-            return;
-        }
-
-        Data = _selectedMobileSuit.Id;
-        MudDialog.Close(DialogResult.Ok(Data));
+        Data = msId;
+        MudDialog.Close(DialogResult.Ok(msId));
     }
 
     private void Cancel() => MudDialog.Cancel();
-
-    private Familiarity ResolveMsMastery(MobileSuit mobileSuit)
-    {
-        return FamiliarityDataService.GetMsFamiliaritySortedById()
-            .Reverse()
-            .First(msFamiliarity => mobileSuit.MasteryPoint >= msFamiliarity.MinimumPoint);
-    }
-
-    private string GetPoseStatus(MobileSuit mobileSuit)
-    {
-        var poses = mobileSuit.Poses;
-
-        if (poses is null)
-        {
-            return localizer["has_no_pose"];
-        }
-
-        if (poses.Count is 0)
-        {
-            return localizer["has_no_pose"];
-        }
-
-        return localizer["has_pose"];
-    }
 }

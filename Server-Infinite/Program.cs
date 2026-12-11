@@ -40,6 +40,13 @@ try
         .AddJsonFile($"{configurationsDirectory}/log.json", optional: false)
         .AddJsonFile($"{configurationsDirectory}/server.json", optional: false);
 
+    // 网站侧接口服务（战队 / 邀请码 / 站内信 / 统计 / 素材 / 对局记录 / 标签）
+    builder.Services.AddScoped<ServerInfinite.Portal.PortalSocialService>();
+    builder.Services.AddScoped<ServerInfinite.Portal.PortalStatsService>();
+    builder.Services.AddScoped<ServerInfinite.Portal.PortalCatalogService>();
+    builder.Services.AddScoped<ServerInfinite.Portal.PortalRecordService>();
+    builder.Services.AddScoped<ServerInfinite.Portal.PortalTrackerService>();
+
     builder.Services.AddOptions<CardServerConfig>()
         .Bind(builder.Configuration.GetSection(CardServerConfig.CARD_SERVER_SECTION))
         .ValidateMiniValidation()
@@ -103,6 +110,9 @@ try
         SchemaCompatibilityUpgrade.Apply(db, app.Logger);
 
         db.Database.Migrate();
+
+        // 首次启动时写入初始新闻（表为空才会插入）。
+        NewsSeed.Apply(db, app.Logger);
     }
     catch (Exception ex)
     {

@@ -28,6 +28,15 @@ public class MsSkillGroupAggregator : ICustomizeCardContextFiller
         msSkillGroup.ThrowIfNull();
 
         customizeCardContext.MsSkillGroups = msSkillGroup;
+
+        // 机体维度的战/胜/胜率来自游戏累计统计（exvs2ob_ms_pvp_stat），
+        // 偏好机体详情页和“全机体一览”都直接用这份数据。
+        var battleSummary = await _httpClient.GetFromJsonAsync<CardBattleSummary>($"/ui/card/getBattleSummary/{customizeCardContext.AccessCode}");
+
+        var battleRecords = battleSummary?.MobileSuits?
+            .GroupBy(x => x.MstMobileSuitId)
+            .ToDictionary(g => g.Key, g => g.First())
+            ?? new Dictionary<uint, MobileSuitBattleRecord>();
         
         customizeCardContext.AggregetedMobileSuits = new();
         
@@ -41,6 +50,13 @@ public class MsSkillGroupAggregator : ICustomizeCardContextFiller
                 {
                     mobileSuit.MasteryPoint = -1;
                     return;
+                }
+
+                if (battleRecords.TryGetValue(mobileSuit.Id, out var battleRecord))
+                {
+                    mobileSuit.TotalBattleCount = battleRecord.BattleCount;
+                    mobileSuit.WinCount = battleRecord.WinCount;
+                    mobileSuit.WinRate = battleRecord.WinRate;
                 }
                     
                 var msData = customizeCardContext.MsSkillGroups

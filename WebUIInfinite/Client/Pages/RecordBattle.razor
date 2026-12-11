@@ -1,0 +1,308 @@
+@page "/Records/Battle/{Id:int}"
+@using WebUIInfinite.Client.Models
+@using WebUIInfinite.Shared.Dto.Response
+@inject HttpClient Http
+@inject IJSRuntime JS
+
+<PageTitle>对局详情</PageTitle>
+
+@if (_loading)
+{
+    <div class="box"><h3><p>Loading...</p></h3><ul><li class="item pa-m">...</li></ul></div>
+}
+else if (_error is not null)
+{
+    <div class="box"><h3><p>Error</p></h3><ul><li class="item pa-m">@_error</li></ul></div>
+}
+else if (_detail is null)
+{
+    <div class="box"><h3><p>对局详情</p></h3><ul><li class="item pa-m">找不到这场对局。</li></ul></div>
+}
+else
+{
+    <h2>
+        <p class="header-title">
+            <span class="category-icon result"></span>
+            @(_detail.IsWin ? "WIN" : "LOSE")
+            <span class="fz-s">@ModeLabel(_detail.BattleMode)</span>
+        </p>
+    </h2>
+
+    <div class="box">
+        <h3><p class="col-stand fw-b">对局信息</p></h3>
+        <ul>
+            <li class="item pa-m">
+                <dl class="official-detailline"><dt>时间</dt><dd>@PlayedAtText</dd></dl>
+                <dl class="official-detailline"><dt>时长</dt><dd>@Duration(_detail.ElapsedSeconds)</dd></dl>
+                <dl class="official-detailline"><dt>得分</dt><dd>@_detail.Score.ToString("N0")（第 @_detail.ScoreRank 名）</dd></dl>
+                <dl class="official-detailline"><dt>输出 / 受伤</dt><dd>@_detail.GivenDamage.ToString("N0") / @_detail.TakenDamage.ToString("N0")</dd></dl>
+                <dl class="official-detailline"><dt>连段伤害</dt><dd>@_detail.ComboGivenDamage.ToString("N0")</dd></dl>
+                <dl class="official-detailline"><dt>觉醒 / 过热</dt><dd>@BurstLabel(_detail.BurstType) · @_detail.BurstCount 次 / @_detail.OverheatCount 次</dd></dl>
+                <dl class="official-detailline"><dt>觉醒输出</dt><dd>@_detail.TotalExBurstDamage.ToString("N0")</dd></dl>
+            </li>
+            @if (Flags.Count > 0)
+            {
+                <li class="item pa-m">
+                    <div class="battle-flag-list">
+                        @foreach (var flag in Flags)
+                        {
+                            <span class="battle-flag">@flag</span>
+                        }
+                    </div>
+                </li>
+            }
+        </ul>
+    </div>
+
+    <div class="box">
+        <h3><p class="col-stand fw-b">参战玩家</p></h3>
+        <ul>
+            <li class="item pa-m">
+                <div class="battle-players">
+                    @foreach (var player in Players)
+                    {
+                        <div class="battle-player slot-@player.PlayerSlot">
+                            <p class="battle-player-name">
+                                <span class="battle-player-slot">@SlotLabel(player.PlayerSlot)</span>@player.PlayerName
+                            </p>
+                            <p class="fz-xs">机体 @player.MobileSuitId · 等级 @player.LevelId · 段位 @player.ClassId</p>
+                            <p class="fz-xs">击坠 @player.KillNum / 被击坠 @player.DownNum</p>
+                        </div>
+                    }
+                </div>
+            </li>
+        </ul>
+    </div>
+
+    <div class="box">
+        <h3><p class="col-stand fw-b">时间轴</p></h3>
+        <ul>
+            <li class="item pa-m">
+                @if (Lanes.Count == 0)
+                {
+                    <p class="official-stat-note">这场对局没有行动日志。</p>
+                }
+                else
+                {
+                    <div class="battle-timeline">
+                        <div class="battle-timeline-legend">
+                            @foreach (var lane in Lanes)
+                            {
+                                <span><i class="slot-@lane.Slot"></i>@lane.Label</span>
+                            }
+                        </div>
+                        @foreach (var lane in Lanes)
+                        {
+                            <div class="battle-timeline-track">
+                                <span class="battle-timeline-track-label">@lane.ShortLabel</span>
+                                @foreach (var action in lane.Actions)
+                                {
+                                    <span class="battle-timeline-item slot-@lane.Slot"
+                                          style="left:@Pct(action.FrameTime)"
+                                          title="@FrameText(action.FrameTime) · @ActionLabel(action.ActionType)"></span>
+                                }
+                            </div>
+                        }
+                        <div class="battle-timeline-axis">
+                            @foreach (var tick in Ticks)
+                            {
+                                <span class="battle-timeline-tick-label" style="left:@Pct(tick * 60)">@Clock(tick)</span>
+                            }
+                        </div>
+                    </div>
+                }
+            </li>
+        </ul>
+    </div>
+
+    <div class="box">
+        <ul>
+            <li class="item">
+                <a href="Records" class="right-arrow">
+                    <p class="fz-l fw-b col-stand pa-s">返回对局记录</p>
+                </a>
+            </li>
+        </ul>
+    </div>
+}
+
+@code {
+    private const int FramesPerSecond = 60;
+
+    [Parameter]
+    public int Id { get; set; }
+
+    private bool _loading = true;
+
+    private string? _error;
+
+    private BattleDetailView? _detail;
+
+    private double _totalFrames = 7200;
+
+    private List<Lane> _lanes = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var accessCode = await JS.InvokeAsync<string>("accessCode.get");
+
+            if (string.IsNullOrEmpty(accessCode))
+            {
+                _error = "请先登录卡片。";
+                _loading = false;
+                return;
+            }
+
+            var card = await Http.GetFromJsonAsync<BareboneCardProfile>($"ui/card/getBy/{accessCode}");
+
+            if (card is null || string.IsNullOrEmpty(card.ChipId))
+            {
+                _error = "找不到卡片。";
+                _loading = false;
+                return;
+            }
+
+            var result = await Http.GetFromJsonAsync<PortalResult<BattleDetailView>>(
+                $"ui/portal/battle/{Uri.EscapeDataString(accessCode)}/{Uri.EscapeDataString(card.ChipId)}/{Id}");
+
+            _detail = result?.Data;
+
+            if (_detail is not null)
+            {
+                BuildLanes();
+            }
+        }
+        catch (Exception e)
+        {
+            _error = e.Message;
+        }
+
+        _loading = false;
+    }
+
+    private List<BattlePlayerView> Players
+    {
+        get
+        {
+            var players = new List<BattlePlayerView>();
+
+            if (_detail?.Self is not null) players.Add(_detail.Self);
+            if (_detail?.Ally is not null) players.Add(_detail.Ally);
+            players.AddRange(_detail?.Targets ?? new List<BattlePlayerView>());
+
+            return players.OrderBy(x => x.PlayerSlot).ToList();
+        }
+    }
+
+    private List<string> Flags
+    {
+        get
+        {
+            var flags = new List<string>();
+
+            if (_detail is null) return flags;
+
+            if (_detail.NoDamageFlag) flags.Add("无伤");
+            if (_detail.PerfectWinFlag) flags.Add("完胜");
+            if (_detail.GreatWinFlag) flags.Add("大胜");
+            if (_detail.CompleteDownFlag) flags.Add("完全击坠");
+            if (_detail.CompleteDefeatFlag) flags.Add("完败");
+
+            return flags;
+        }
+    }
+
+    private List<Lane> Lanes => _lanes;
+
+    /// <summary>每 30 秒一个刻度。</summary>
+    private IEnumerable<int> Ticks
+    {
+        get
+        {
+            var total = (int) (_totalFrames / FramesPerSecond);
+            for (var second = 30; second < total; second += 30) yield return second;
+        }
+    }
+
+    private void BuildLanes()
+    {
+        if (_detail is null) return;
+
+        var maxFrame = _detail.Actions.Count == 0 ? 0 : _detail.Actions.Max(x => x.FrameTime);
+        _totalFrames = Math.Max(Math.Max(_detail.ElapsedSeconds * FramesPerSecond, maxFrame), FramesPerSecond);
+
+        var lanes = new List<Lane>();
+
+        foreach (var player in Players)
+        {
+            var actions = _detail.Actions
+                .Where(x => x.PlayerSlot == player.PlayerSlot)
+                .OrderBy(x => x.FrameTime)
+                .ToList();
+
+            lanes.Add(new Lane(player.PlayerSlot, $"{SlotLabel(player.PlayerSlot)} {player.PlayerName}",
+                SlotLabel(player.PlayerSlot), actions));
+        }
+
+        _lanes = lanes;
+    }
+
+    private string Pct(double frameTime)
+    {
+        if (_totalFrames <= 0) return "0%";
+
+        var pct = Math.Clamp(frameTime / _totalFrames * 100d, 0d, 100d);
+        return pct.ToString("0.##") + "%";
+    }
+
+    private static string Clock(int seconds) => $"{seconds / 60}:{seconds % 60:00}";
+
+    private static string FrameText(uint frame) => Clock((int) (frame / FramesPerSecond));
+
+    private static string Duration(uint seconds) => $"{seconds / 60}:{seconds % 60:00}";
+
+    private string PlayedAtText => _detail is null
+        ? string.Empty
+        : DateTimeOffset.FromUnixTimeSeconds((long) _detail.PlayedAt).ToLocalTime().ToString("yyyy-MM-dd HH:mm");
+
+    private static string SlotLabel(int slot) => slot switch
+    {
+        1 => "1P",
+        2 => "2P",
+        3 => "敌1",
+        4 => "敌2",
+        _ => "-"
+    };
+
+    private static string BurstLabel(uint burstType) => burstType switch
+    {
+        0 => "Extend",
+        1 => "Fighting",
+        2 => "Shooting",
+        _ => burstType.ToString()
+    };
+
+    private static string ActionLabel(uint actionType) => actionType switch
+    {
+        1 => "击坠",
+        2 => "被击坠",
+        _ => $"动作 {actionType}"
+    };
+
+    private static string ModeLabel(string mode) => mode switch
+    {
+        "OfflineSolo" => "单人",
+        "OfflineTeam" => "组队",
+        "ClassMatchSolo" => "排位单人",
+        "ClassMatchTeam" => "排位组队",
+        "FesSolo" => "庆典单人",
+        "FesTeam" => "庆典组队",
+        "FreeSolo" => "自由单人",
+        "FreeTeam" => "自由组队",
+        _ => mode
+    };
+
+    private sealed record Lane(int Slot, string Label, string ShortLabel, List<BattleActionView> Actions);
+}

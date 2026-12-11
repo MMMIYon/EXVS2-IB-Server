@@ -140,8 +140,8 @@
   <data name="s_communication" xml:space="preserve"><value>Communication Settings</value></data>
   <data name="s_training" xml:space="preserve"><value>Training Mode Settings</value></data>
   <data name="s_quickstart" xml:space="preserve"><value>Quick Start</value></data>
-  <data name="s_radar" xml:space="preserve"><value>Radar Display Settings</value></data>
-  <data name="s_marker" xml:space="preserve"><value>Lock-on Marker Color</value></data>
+  <data name="s_radar" xml:space="preserve"><value>Radar Display</value></data>
+  <data name="s_marker" xml:space="preserve"><value>Lock-On Marker Style</value></data>
   <data name="s_gameui" xml:space="preserve"><value>Game UI</value></data>
   <data name="s_title" xml:space="preserve"><value>Title</value></data>
   <data name="s_navigator" xml:space="preserve"><value>Navigator</value></data>
@@ -293,5 +293,188 @@
   </data>
   <data name="battle_records_damage_title" xml:space="preserve">
     <value>Damage</value>
+  </data>
+  <data name="s_language" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="s_news_all" xml:space="preserve">
+    <value>All</value>
+  </data>
+  <data name="s_news_update" xml:space="preserve">
+    <value>Update</value>
+  </data>
+  <data name="s_news_event" xml:space="preserve">
+    <value>Event</value>
+  </data>
+  <data name="s_news_notice" xml:space="preserve">
+    <value>Notice</value>
+  </data>
+  <data name="s_news_other" xml:space="preserve">
+    <value>Other</value>
+  </data>
+  <data name="s_news_empty" xml:space="preserve">
+    <value>No news yet.</value>
+  </data>
+  <data name="playername_title" xml:space="preserve">
+    <value>Player Name</value>
+  </data>
+  <data name="playername_current" xml:space="preserve">
+    <value>Current Player Name</value>
+  </data>
+  <data name="player_id" xml:space="preserve">
+    <value>Player ID</value>
+  </data>
+  <data name="player_id_copy" xml:space="preserve">
+    <value>Copy Player ID to clipboard</value>
+  </data>
+  <data name="playername_apply" xml:space="preserve">
+    <value>Player Name Request</value>
+  </data>
+  <data name="playername_apply_hint" xml:space="preserve">
+    <value>Enter a new player name if you wish to request one.</value>
+  </data>
+  <data name="playername_placeholder" xml:space="preserve">
+    <value>Enter player name</value>
+  </data>
+  <data name="playername_rule" xml:space="preserve">
+    <value>Up to 12 characters using full-width hiragana, full-width katakana, alphanumerics, kanji or symbols.</value>
+  </data>
+  <data name="playername_submit" xml:space="preserve">
+    <value>Submit</value>
+  </data>
+  <data name="player_id_copied" xml:space="preserve">
+    <value>Player ID copied to clipboard.</value>
+  </data>
+  <data name="player_id_empty" xml:space="preserve">
+    <value>Player ID is empty.</value>
+  </data>
+  <data name="player_id_copy_failed" xml:space="preserve">
+    <value>Copy failed. Player ID: {0}</value>
+  </data>
+  <data name="playerlevel_section" xml:space="preserve">
+    <value>Player Level Display</value>
+  </data>
+  <data name="msg_display_title" xml:space="preserve">
+    <value>Screen Display</value>
+  </data>
+  <data name="msg_send_title" xml:space="preserve">
+    <value>Send Mode</value>
+  </data>
+  <data name="msg_stamp_title" xml:space="preserve">
+    <value>Stamp Communication in Battle</value>
+  </data>
+  <data name="msg_edit_title" xml:space="preserve">
+    <value>Edit Communication Messages</value>
+  </data>
+  <data name="msg_on" xml:space="preserve">
+    <value>Display</value>
+  </data>
+  <data name="msg_off" xml:space="preserve">
+    <value>Hide</value>
+  </data>
+  <data name="msg_send_auto" xml:space="preserve">
+    <value>Auto</value>
+  </data>
+  <data name="msg_send_manual" xml:space="preserve">
+    <value>Manual</value>
+  </data>
+  <data name="msg_title" xml:space="preserve">
+    <value>Communication Messages</value>
+  </data>
+  <data name="msg_tab_auto" xml:space="preserve">
+    <value>Auto Communication</value>
+  </data>
+  <data name="msg_tab_manual" xml:space="preserve">
+    <value>Manual Communication</value>
+  </data>
+  <data name="msg_change" xml:space="preserve">
+    <value>Change</value>
+  </data>
+  <data name="msg_durability" xml:space="preserve">
+    <value>Durability Message</value>
+  </data>
+  <data name="msg_note_auto_battle" xml:space="preserve">
+    <value>Battle messages cannot be changed while auto communication is on.</value>
+  </data>
+  <data name="msg_note_defeat" xml:space="preserve">
+    <value>The default message is sent when you lose.</value>
+  </data>
+  <data name="msg_note_manual_start" xml:space="preserve">
+    <value>The start message configured in auto communication is used.</value>
+  </data>
+  <data name="msg_note_neutral" xml:space="preserve">
+    <value>With the stick neutral the durability message is always sent.</value>
+  </data>
+    <data name="msg_set_label" xml:space="preserve">
+    <value>Set</value>
+  </data>
+  <data name="msg_set_apply" xml:space="preserve">
+    <value>Use this set</value>
+  </data>
+  <data name="msg_decide" xml:space="preserve">
+    <value>Decide</value>
+  </data>
+  <data name="msg_revert" xml:space="preserve">
+    <value>Revert</value>
+  </data>
+  <data name="msg_reset" xml:space="preserve">
+    <value>Reset</value>
+  </data>
+  <data name="msg_template" xml:space="preserve">
+    <value>Template</value>
+  </data>
+  <data name="msg_direct_input" xml:space="preserve">
+    <value>Direct input</value>
+  </data>
+  <data name="msg_stamp" xml:space="preserve">
+    <value>Stamp</value>
+  </data>
+  <data name="msg_stamp_disable" xml:space="preserve">
+    <value>Off</value>
+  </data>
+  <data name="msg_stamp_custom" xml:space="preserve">
+    <value>Custom text</value>
+  </data>
+  <data name="msg_pick" xml:space="preserve">
+    <value>Select</value>
+  </data>
+  <data name="msg_filter" xml:space="preserve">
+    <value>Filter</value>
+  </data>
+  <data name="quickstart_settings" xml:space="preserve">
+    <value>Quick Start Settings</value>
+  </data>
+  <data name="qs_use" xml:space="preserve">
+    <value>On</value>
+  </data>
+  <data name="qs_unused" xml:space="preserve">
+    <value>Off</value>
+  </data>
+  <data name="radar_display_settings" xml:space="preserve">
+    <value>Radar Display</value>
+  </data>
+  <data name="radar_rotate" xml:space="preserve">
+    <value>Rotating</value>
+  </data>
+  <data name="radar_fixed" xml:space="preserve">
+    <value>Fixed</value>
+  </data>
+  <data name="marker_style_settings" xml:space="preserve">
+    <value>Lock-On Marker Style</value>
+  </data>
+  <data name="marker_style_intro" xml:space="preserve">
+    <value>4 styles are available.</value>
+  </data>
+  <data name="marker_style_note" xml:space="preserve">
+    <value>* Style settings do not apply to tutorials, LM live streams or replay playback.</value>
+  </data>
+  <data name="marker_set" xml:space="preserve">
+    <value>Set</value>
+  </data>
+  <data name="marker_selected" xml:space="preserve">
+    <value>Selected</value>
+  </data>
+  <data name="marker_default_name" xml:space="preserve">
+    <value>Default</value>
   </data>
 </root>

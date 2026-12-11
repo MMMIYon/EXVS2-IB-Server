@@ -93,7 +93,8 @@ else
                 CustomizeCardContext="@_customizeCardContext"
                 ProgressContext="@_progressContext"
                 SaveTask="() => _favouriteMobileSuitSaver.Save(_customizeCardContext, _progressContext, Snackbar, StateHasChanged)"
-                EnableImagePreview="@EnableImagePreview" />
+                EnableImagePreview="@EnableImagePreview"
+                OnSubViewChanged="@(hidden => _hideSectionBack = hidden)" />
             break;
 
         case "message":
@@ -101,7 +102,8 @@ else
                 CustomizeCardContext="@_customizeCardContext"
                 ProgressContext="@_progressContext"
                 SaveTask="() => _customMessageGroupSaver.Save(_customizeCardContext, _progressContext, Snackbar, StateHasChanged)"
-                EnableImagePreview="@EnableImagePreview" />
+                EnableImagePreview="@EnableImagePreview"
+                OnSubViewChanged="@(hidden => _hideSectionBack = hidden)" />
             break;
 
         case "training":
@@ -164,20 +166,31 @@ else
             break;
     }
 
-    <div class="box">
-        <ul>
-            <li class="item">
-                <a href="@BackHref" class="right-arrow">
-                    <p class="fz-l fw-b col-stand pa-s">@localizer["s_back"]</p>
-                </a>
-            </li>
-        </ul>
-    </div>
+    @if (!_hideSectionBack)
+    {
+        <div class="box">
+            <ul>
+                <li class="item">
+                    <a href="@BackHref" class="right-arrow">
+                        <p class="fz-l fw-b col-stand pa-s">@localizer["s_back"]</p>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    }
 }
 
 @code {
     [Parameter]
     public string Section { get; set; } = string.Empty;
+
+    private bool _hideSectionBack;
+
+    protected override void OnParametersSet()
+    {
+        base.OnParametersSet();
+        _hideSectionBack = false;
+    }
 
     private static readonly HashSet<string> _basicSections = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -192,7 +205,7 @@ else
 
     private string SectionTitle => Section switch
     {
-        "name" => localizer["s_username"],
+        "name" => localizer["playername_title"],
         "favms" => localizer["s_favorite"],
         "message" => localizer["s_communication"],
         "training" => localizer["s_training"],

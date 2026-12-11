@@ -34,13 +34,12 @@ public class CustomMessageGroupSaver : ICustomizeCardContentSaver
         var customMessageGroupSetting = customizeCardContext.CustomMessageGroupSetting;
 
         // Q2=A: new client-aligned 3 modes × 6 directions structure.
-        var allMessageValid = AllMessageValid(customMessageGroupSetting.SoloGroup)
-                              && AllMessageValid(customMessageGroupSetting.TeamGroup)
-                              && AllMessageValid(customMessageGroupSetting.InstantTeamGroup);
-        
-        if (!allMessageValid)
+        var invalid = FindInvalid(customMessageGroupSetting);
+
+        if (invalid is not null)
         {
-            _responseSnackService.ShowBasicResponseSnack(snackbar, new BasicResponse { Success = false }, _localizer["save_hint_commconfig"]);
+            _responseSnackService.ShowBasicResponseSnack(snackbar, new BasicResponse { Success = false },
+                _localizer["save_hint_commconfig"]);
             return;
         }
         
@@ -77,6 +76,48 @@ public class CustomMessageGroupSaver : ICustomizeCardContentSaver
     /// <summary>
     /// Only wire id 1 (customize text) validates MessageText. Id 0 = disable, id &gt; 1 = stamp image.
     /// </summary>
+    private string? FindInvalid(CustomMessageGroupSetting setting)
+    {
+        var groups = new List<(string Name, CustomMessageGroup Group)>();
+        void AddRange(string prefix, List<CustomMessageGroup>? sets, CustomMessageGroup? fallback)
+        {
+            if (sets is { Count: > 0 })
+            {
+                for (var i = 0; i < sets.Count; i++) groups.Add(($"{prefix}[{i}]", sets[i]));
+            }
+            else if (fallback is not null)
+            {
+                groups.Add((prefix, fallback));
+            }
+        }
+
+        AddRange("soloSets", setting.SoloSets, setting.SoloGroup);
+        AddRange("teamSets", setting.TeamSets, setting.TeamGroup);
+        AddRange("instantSets", setting.InstantTeamSets, setting.InstantTeamGroup);
+
+        foreach (var (name, group) in groups)
+        {
+            foreach (var (slot, message) in Slots(group))
+            {
+                if (!SlotTextValid(message))
+                {
+                    return $"{name}.{slot} id={message.UniqueMessageId} len={(message.MessageText ?? string.Empty).Length}";
+                }
+            }
+        }
+
+        return null;
+    }
+
+    private static IEnumerable<(string, CustomMessage)> Slots(CustomMessageGroup group)
+    {
+        yield return ("Start", group.StartMessage);
+        yield return ("Up", group.UpMessage);
+        yield return ("Down", group.DownMessage);
+        yield return ("Left", group.LeftMessage);
+        yield return ("Right", group.RightMessage);
+        yield return ("End", group.EndMessage);
+    }
     bool SlotTextValid(CustomMessage message)
     {
         if (!CommunicationMessageStampIds.AllowsCustomText(message.UniqueMessageId))

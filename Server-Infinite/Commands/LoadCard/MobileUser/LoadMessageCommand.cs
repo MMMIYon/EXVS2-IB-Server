@@ -1,4 +1,4 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using nue.protocol.exvs;
 using ServerInfinite.Models.Cards;
 using ServerInfinite.Models.Cards.Message;
@@ -7,8 +7,8 @@ using ServerInfinite.Persistence;
 namespace ServerInfinite.Commands.LoadCard.MobileUser;
 
 /// <summary>
-/// Fills LoadCard.MobileUserGroup with the client-aligned 3×6 command message structure
-/// (tags 31–33). Reads from the dedicated CommandMessageData table (Solo / Team / InstantTeam).
+/// Fills LoadCard.MobileUserGroup with the client-aligned 3脳6 command message structure
+/// (tags 31鈥?3). Reads from the dedicated CommandMessageData table (Solo / Team / InstantTeam).
 /// </summary>
 public class LoadMessageCommand : ILoadCardMobileUserCommand
 {
@@ -28,16 +28,17 @@ public class LoadMessageCommand : ILoadCardMobileUserCommand
         mobileUserGroup.MuteFlag = messageSetting.AllowReceiveMessage;
         mobileUserGroup.MessagePosition = (CommandMessagePostion)messageSetting.MessagePosition;
         mobileUserGroup.CommandMessageAutoFlag = messageSetting.CommandMessageAutoFlag;
+        mobileUserGroup.PlayingStampFlag = messageSetting.PlayingStampFlag;
 
-        mobileUserGroup.SoloCommandMessages = ToProto(FindOrDefault(messageSetting, CommandMessageMode.Solo));
-        mobileUserGroup.TeamCommandMessages = ToProto(FindOrDefault(messageSetting, CommandMessageMode.Team));
-        mobileUserGroup.InstantTeamCommandMessages = ToProto(FindOrDefault(messageSetting, CommandMessageMode.InstantTeam));
+        mobileUserGroup.SoloCommandMessages = ToProto(FindOrDefault(messageSetting, CommandMessageMode.Solo, messageSetting.SoloActiveSet));
+        mobileUserGroup.TeamCommandMessages = ToProto(FindOrDefault(messageSetting, CommandMessageMode.Team, messageSetting.TeamActiveSet));
+        mobileUserGroup.InstantTeamCommandMessages = ToProto(FindOrDefault(messageSetting, CommandMessageMode.InstantTeam, messageSetting.InstantTeamActiveSet));
     }
 
     private static CommandMessageData FindOrDefault(Models.Cards.Settings.MessageSetting setting,
-        CommandMessageMode mode)
+        CommandMessageMode mode, int setIndex)
     {
-        return setting.CommandMessageDatas.FirstOrDefault(x => x.Mode == mode)
+        return setting.CommandMessageDatas.FirstOrDefault(x => x.Mode == mode && x.SetIndex == setIndex)
                ?? new CommandMessageData { Mode = mode };
     }
 
@@ -60,3 +61,5 @@ public class LoadMessageCommand : ILoadCardMobileUserCommand
         };
     }
 }
+
+

@@ -44,13 +44,28 @@ public class GetMobileSuitBattleStatsCommandHandler
                         PlayedAt = history.PlayedAt,
                         IsWin = history.IsWin,
                         BurstType = history.BurstType,
-                        BattleMode = history.BattleMode
+                        BattleMode = history.BattleMode,
+                        TakenDamage = history.TakenDamage,
+                        OverheatCount = history.OverheatCount,
+                        PerfectWinFlag = history.PerfectWinFlag,
+                        DownNum = self.DownNum
                     }).ToList();
 
         var now = DateTimeOffset.UtcNow;
         var sinceToday = (ulong) now.AddDays(-1).ToUnixTimeSeconds();
         var sinceWeek = (ulong) now.AddDays(-7).ToUnixTimeSeconds();
         var sinceMonth = (ulong) now.AddDays(-30).ToUnixTimeSeconds();
+
+        var suitStatistic = _context.MobileSuitPvPStatisticDbSet.AsNoTracking()
+            .FirstOrDefault(x => x.CardId == cardProfile.Id && x.MstMobileSuitId == request.MobileSuitId);
+
+        var usages = _context.MobileSuitUsageDbSet.AsNoTracking()
+            .Where(x => x.CardId == cardProfile.Id)
+            .Select(x => new { x.MstMobileSuitId, x.MsUsedNum })
+            .ToList();
+
+        var usedNum = usages.FirstOrDefault(x => x.MstMobileSuitId == request.MobileSuitId)?.MsUsedNum ?? 0;
+        var usedTotal = usages.Sum(x => (long) x.MsUsedNum);
 
         var dto = new MobileSuitBattleStatsDto
         {
@@ -63,7 +78,15 @@ public class GetMobileSuitBattleStatsCommandHandler
                 Today = BuildWindow(rows, sinceToday),
                 Week = BuildWindow(rows, sinceWeek),
                 Month = BuildWindow(rows, sinceMonth)
-            }
+            },
+            MsUsedNum = usedNum,
+            MsUsedRank = usedNum == 0 ? 0 : 1 + usages.Count(x => x.MsUsedNum > usedNum),
+            MsUsedRate = usedTotal <= 0 ? 0 : Math.Round(usedNum * 100.0 / usedTotal, 2),
+            TotalGivenDamage = suitStatistic?.TotalGivenDamage ?? 0,
+            TotalEnemyDefeatedCount = suitStatistic?.TotalEnemyDefeatedCount ?? 0,
+            TotalClassMatchTenConsecutiveWinCount = suitStatistic?.TotalClassMatchTenConsecutiveWinCount ?? 0,
+            TotalNoDamageBattleCount = suitStatistic?.TotalNoDamageBattleCount ?? 0,
+            TotalExBurstDamage = suitStatistic?.TotalExBurstDamage ?? 0
         };
 
         foreach (var row in rows)
@@ -80,6 +103,16 @@ public class GetMobileSuitBattleStatsCommandHandler
                 case 2:
                     dto.ShootingBattleCount++;
                     break;
+            }
+
+            dto.TotalTakenDamage += row.TakenDamage;
+            dto.TotalOverheatCount += row.OverheatCount;
+            dto.TotalDownedCount += row.DownNum;
+
+            // 新记录用客户端自己判定的完胜标记；老记录没有标记，回落到"获胜且未受伤"。
+            if (row.PerfectWinFlag || (row.IsWin && row.TakenDamage == 0))
+            {
+                dto.TotalPerfectWinCount++;
             }
 
             if (IsTeamMode(row.BattleMode))
@@ -101,6 +134,17 @@ public class GetMobileSuitBattleStatsCommandHandler
                 }
             }
         }
+
+        dto.Modes = rows
+            .GroupBy(x => x.BattleMode)
+            .OrderByDescending(g => g.Count())
+            .Select(g => new MobileSuitModeStats
+            {
+                BattleMode = g.Key,
+                BattleCount = (uint) g.Count(),
+                WinCount = (uint) g.Count(x => x.IsWin)
+            })
+            .ToList();
 
         return Task.FromResult(dto);
     }
@@ -147,5 +191,13 @@ public class GetMobileSuitBattleStatsCommandHandler
         public uint BurstType { get; init; }
 
         public string BattleMode { get; init; } = string.Empty;
+
+        public uint TakenDamage { get; init; }
+
+        public uint OverheatCount { get; init; }
+
+        public bool PerfectWinFlag { get; init; }
+
+        public uint DownNum { get; init; }
     }
 }

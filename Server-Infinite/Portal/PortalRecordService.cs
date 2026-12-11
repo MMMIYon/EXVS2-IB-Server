@@ -1,0 +1,480 @@
+using Microsoft.EntityFrameworkCore;
+using ServerInfinite.Models.Cards.Battle;
+using ServerInfinite.Models.Cards.Battle.History;
+using ServerInfinite.Persistence;
+
+namespace ServerInfinite.Portal;
+
+/// <summary>
+/// 对局记录 + B 组（资料公开 / 收纳 / 随机姿势 / 练习成绩）后端实现。
+/// 说明：区分本服/外服玩家的身份规则暂缓，这里统一按 CardId 关联，ChipId 仅作为快照回传。
+/// </summary>
+public class PortalRecordService
+{
+    private readonly ServerDbContext _context;
+
+    public PortalRecordService(ServerDbContext context)
+    {
+        _context = context;
+    }
+
+    // ---------------------------------------------------------------- 单场详情
+
+    public async Task<BattleDetailView?> BattleDetail(int cardId, int battleHistoryId)
+    {
+        var history = await _context.BattleHistoryDbSet.AsNoTracking()
+            .Include(x => x.BattleSelf)
+            .Include(x => x.Ally)
+            .Include(x => x.Targets)
+            .Include(x => x.ActionLogs)
+            .FirstOrDefaultAsync(x => x.Id == battleHistoryId && x.CardId == cardId);
+
+        if (history is null) return null;
+
+        return new BattleDetailView(
+            history.Id,
+            history.BattleMode,
+            history.IsWin,
+            history.PlayedAt,
+            history.ElapsedSeconds,
+            history.StageId,
+            history.Score,
+            history.ScoreRank,
+            history.BurstType,
+            history.BurstCount,
+            history.TotalExBurstDamage,
+            history.GivenDamage,
+            history.TakenDamage,
+            history.ComboGivenDamage,
+            history.OverheatCount,
+            history.ConsecutiveWinCount,
+            history.NoDamageFlag,
+            history.PerfectWinFlag,
+            history.GreatWinFlag,
+            history.CompleteDownFlag,
+            history.CompleteDefeatFlag,
+            ToPlayer(history.BattleSelf),
+            history.Ally is null ? null : ToPlayer(history.Ally),
+            history.Targets.OrderBy(x => x.Id).Select(ToPlayer).ToList(),
+            history.ActionLogs.OrderBy(x => x.FrameTime)
+                .Select(x => new BattleActionView(x.FrameTime, x.CardId, x.PlayerSlot, x.PlayerName, x.ActionType))
+                .ToList());
+    }
+
+    private static BattlePlayerView? ToPlayer(BattlePerson? person)
+    {
+        if (person is null) return null;
+
+        return new BattlePlayerView(
+            (int) person.CardId,
+            person.ChipId,
+            person.PlayerName,
+            person.ClassId,
+            person.PrestigeId,
+            person.LevelId,
+            person.MobileSuitId,
+            person.SkinId,
+            person.Mastery,
+            person.BurstType,
+            person.DownNum,
+            person.KillNum,
+            person.PlayerSlot);
+    }
+
+    // ---------------------------------------------------------------- 按日历史
+
+    /// <summary>按本地日期分组，返回每天的场次/胜负，用于"按日历史"列表。</summary>
+    public async Task<List<BattleDayView>> BattleDays(int cardId, string? mode, ulong fromUnix, ulong toUnix)
+    {
+        // SQLite 无法翻译 ulong 比较，先取回再在内存里过滤
+        var rows = await _context.BattleHistoryDbSet.AsNoTracking()
+            .Where(x => x.CardId == cardId)
+            .Select(x => new { x.PlayedAt, x.IsWin, x.BattleMode })
+            .ToListAsync();
+
+        rows = rows.Where(x => x.PlayedAt >= fromUnix && x.PlayedAt <= toUnix).ToList();
+
+        if (!string.IsNullOrWhiteSpace(mode) && mode != "all")
+        {
+            rows = rows.Where(x => x.BattleMode == mode).ToList();
+        }
+
+        return rows
+            .GroupBy(x => DateTimeOffset.FromUnixTimeSeconds((long) x.PlayedAt).ToLocalTime().ToString("yyyy-MM-dd"))
+            .OrderByDescending(g => g.Key)
+            .Select(g => new BattleDayView(
+                g.Key,
+                g.Count(),
+                g.Count(x => x.IsWin),
+                g.Count(x => !x.IsWin)))
+            .ToList();
+    }
+
+    /// <summary>某一天的战斗列表（用于点进某天）。</summary>
+    public async Task<List<BattleDayItemView>> BattleDayItems(int cardId, DateTime day)
+    {
+        var start = new DateTimeOffset(day.Date).ToUnixTimeSeconds();
+        var end = new DateTimeOffset(day.Date.AddDays(1)).ToUnixTimeSeconds();
+
+        var rows = await _context.BattleHistoryDbSet.AsNoTracking()
+            .Where(x => x.CardId == cardId)
+            .Select(x => new BattleDayItemView(x.Id, x.PlayedAt, x.BattleMode, x.IsWin, x.Score, x.ElapsedSeconds))
+            .ToListAsync();
+
+        return rows
+            .Where(x => x.PlayedAt >= (ulong) start && x.PlayedAt < (ulong) end)
+            .OrderByDescending(x => x.PlayedAt)
+            .ToList();
+    }
+
+    // ---------------------------------------------------------------- 段位战记录
+
+    public async Task<ClassRecordView?> ClassRecord(int cardId, bool team)
+    {
+        uint classId;
+        int grade;
+        float rate;
+
+        if (team)
+        {
+            var record = await _context.TeamClassMatchRecordDbSet.AsNoTracking().FirstOrDefaultAsync(x => x.CardId == cardId);
+            if (record is null) return null;
+
+            classId = record.ClassId;
+            grade = record.Grade;
+            rate = record.Rate;
+        }
+        else
+        {
+            var record = await _context.SoloClassMatchRecordDbSet.AsNoTracking().FirstOrDefaultAsync(x => x.CardId == cardId);
+            if (record is null) return null;
+
+            classId = record.ClassId;
+            grade = record.Grade;
+            rate = record.Rate;
+        }
+
+        var tier = Math.Clamp((int) classId, 1, 4);
+        if (team && tier < 2) tier = 2;
+
+        grade = Math.Clamp(grade <= 0 ? 10 : grade, 1, 11);
+        if (tier < 4 && grade > 10) grade = 10;
+
+        // 近 30 日的段位战对局（按日聚合）
+        var from = (ulong) DateTimeOffset.UtcNow.AddDays(-30).ToUnixTimeSeconds();
+        var classModes = team
+            ? new[] { "ClassMatchTeam", "FesTeam", "FreeTeam" }
+            : new[] { "ClassMatchSolo", "FesSolo", "FreeSolo" };
+
+        var battles = await _context.BattleHistoryDbSet.AsNoTracking()
+            .Where(x => x.CardId == cardId)
+            .Select(x => new { x.PlayedAt, x.IsWin, x.BattleMode })
+            .ToListAsync();
+
+        battles = battles.Where(x => x.PlayedAt >= from).ToList();
+
+        var daily = battles
+            .Where(x => classModes.Contains(x.BattleMode))
+            .GroupBy(x => DateTimeOffset.FromUnixTimeSeconds((long) x.PlayedAt).ToLocalTime().ToString("MM/dd"))
+            .OrderBy(g => g.Key)
+            .Select(g => new ClassDailyView(g.Key, g.Count(), g.Count(x => x.IsWin), g.Count(x => !x.IsWin)))
+            .ToList();
+
+        return new ClassRecordView(team, tier, grade, Math.Round(rate, 2), daily);
+    }
+
+    // ---------------------------------------------------------------- 路线战成绩
+
+    /// <summary>路线战难度数量：1 到 9，与 LoadCard 的 high_score_info 一一对应。</summary>
+    public const int RouteDifficultyCount = 9;
+
+    /// <summary>9 个难度的最佳成绩（没打过的难度返回空记录），外加当前"继续挑战"的存档进度。</summary>
+    public async Task<RouteRecordResult> RouteRecords(int cardId)
+    {
+        var rows = await _context.RouteBattleHighScoreDbSet.AsNoTracking()
+            .Where(x => x.CardId == cardId)
+            .ToListAsync();
+
+        var byDifficulty = rows
+            .GroupBy(x => x.Difficulty)
+            .ToDictionary(g => g.Key, g => g.OrderBy(x => x.Id).Last());
+
+        var records = Enumerable.Range(1, RouteDifficultyCount)
+            .Select(i =>
+            {
+                var difficulty = (uint) i;
+                return byDifficulty.TryGetValue(difficulty, out var row)
+                    ? ToRouteView(row)
+                    : new RouteRecordView(difficulty, 0, 0, 0, 0, 0, 0, 0, 0, false);
+            })
+            .ToList();
+
+        var save = await _context.StageSaveDataDbSet.AsNoTracking().FirstOrDefaultAsync(x => x.CardId == cardId);
+
+        var progress = save is null
+            ? null
+            : new RouteProgressView(
+                save.Difficulty,
+                save.StageNum,
+                save.PatternId,
+                save.BossId1,
+                save.BossId2,
+                save.CurrentGauge,
+                save.MaxGauge,
+                save.MstMobileSuitId,
+                Split(save.CustomChipIds));
+
+        return new RouteRecordResult(RouteDifficultyCount, records, progress);
+    }
+
+    /// <summary>单个难度的最佳成绩；难度超出 1 到 9 时返回 null。</summary>
+    public async Task<RouteRecordView?> RouteRecord(int cardId, uint difficulty)
+    {
+        if (difficulty is < 1 or > RouteDifficultyCount) return null;
+
+        var row = await _context.RouteBattleHighScoreDbSet.AsNoTracking()
+            .Where(x => x.CardId == cardId && x.Difficulty == difficulty)
+            .OrderBy(x => x.Id)
+            .LastOrDefaultAsync();
+
+        return row is null
+            ? new RouteRecordView(difficulty, 0, 0, 0, 0, 0, 0, 0, 0, false)
+            : ToRouteView(row);
+    }
+
+    private static RouteRecordView ToRouteView(RouteBattleHighScore row)
+    {
+        return new RouteRecordView(
+            row.Difficulty,
+            row.ClearTime1,
+            row.ClearScore1,
+            row.ClearTime2,
+            row.ClearScore2,
+            row.ClearTime3,
+            row.ClearScore3,
+            row.TotalClearTime,
+            row.TotalClearScore,
+            true);
+    }
+
+    // ---------------------------------------------------------------- 练习成绩
+
+    public async Task<List<PracticeRecordView>> PracticeRecords(int cardId)
+    {
+        return await _context.PortalPracticeRecordDbSet.AsNoTracking()
+            .Where(x => x.CardId == cardId)
+            .OrderBy(x => x.CourseId)
+            .Select(x => new PracticeRecordView(x.CourseId, x.BestScore, x.BestTimeSeconds, x.ClearCount))
+            .ToListAsync();
+    }
+
+    public async Task UpsertPractice(int cardId, PracticeUpsert update)
+    {
+        var row = await _context.PortalPracticeRecordDbSet
+            .FirstOrDefaultAsync(x => x.CardId == cardId && x.CourseId == update.CourseId);
+
+        if (row is null)
+        {
+            row = new ServerInfinite.Models.Portal.PortalPracticeRecord { CardId = cardId, CourseId = update.CourseId };
+            _context.PortalPracticeRecordDbSet.Add(row);
+        }
+
+        if (update.Score is not null && update.Score.Value > row.BestScore) row.BestScore = update.Score.Value;
+        if (update.TimeSeconds is not null && (row.BestTimeSeconds == 0 || update.TimeSeconds.Value < row.BestTimeSeconds))
+            row.BestTimeSeconds = update.TimeSeconds.Value;
+
+        row.ClearCount++;
+        row.UpdateTime = DateTime.Now;
+
+        await _context.SaveChangesAsync();
+    }
+
+    // ---------------------------------------------------------------- B 组：资料 / 收纳 / 姿势
+
+    public async Task<PrivacyView?> GetPrivacy(int cardId)
+    {
+        var profile = await _context.PlayerProfileDbSet.AsNoTracking().FirstOrDefaultAsync(x => x.CardId == cardId);
+        if (profile is null) return null;
+
+        return new PrivacyView(
+            profile.ContactQq,
+            profile.OpenEmailInfo,
+            profile.OpenGroupInfo,
+            profile.OpenSkillPointInfo,
+            profile.OpenRecord == 1,
+            profile.OpenEchelon == 1,
+            profile.RandomStickerPose,
+            Split(profile.HiddenStickerBackgrounds),
+            Split(profile.HiddenStickerEffects));
+    }
+
+    public async Task<(bool Ok, string Message)> SavePrivacy(int cardId, PrivacyUpdate update)
+    {
+        var profile = await _context.PlayerProfileDbSet.FirstOrDefaultAsync(x => x.CardId == cardId);
+        if (profile is null) return (false, "找不到该卡片的资料。");
+
+        if (update.ContactQq is not null)
+        {
+            var qq = update.ContactQq.Trim();
+            if (qq.Length > 20) return (false, "QQ 号过长。");
+            profile.ContactQq = qq;
+        }
+
+        if (update.OpenEmailInfo is not null) profile.OpenEmailInfo = update.OpenEmailInfo.Value;
+        if (update.OpenGroupInfo is not null) profile.OpenGroupInfo = update.OpenGroupInfo.Value;
+        if (update.OpenSkillPointInfo is not null) profile.OpenSkillPointInfo = update.OpenSkillPointInfo.Value;
+        if (update.OpenRecord is not null) profile.OpenRecord = update.OpenRecord.Value ? 1u : 0u;
+        if (update.OpenEchelon is not null) profile.OpenEchelon = update.OpenEchelon.Value ? 1u : 0u;
+        if (update.RandomStickerPose is not null) profile.RandomStickerPose = update.RandomStickerPose.Value;
+
+        profile.UpdateTime = DateTime.Now;
+        await _context.SaveChangesAsync();
+
+        return (true, "已保存。");
+    }
+
+    public async Task<(bool Ok, string Message)> SaveArchive(int cardId, string kind, IEnumerable<uint> ids)
+    {
+        var profile = await _context.PlayerProfileDbSet.FirstOrDefaultAsync(x => x.CardId == cardId);
+        if (profile is null) return (false, "找不到该卡片的资料。");
+
+        var text = string.Join(',', ids.Distinct().OrderBy(x => x));
+
+        if (kind.Equals("background", StringComparison.OrdinalIgnoreCase)) profile.HiddenStickerBackgrounds = text;
+        else if (kind.Equals("effect", StringComparison.OrdinalIgnoreCase)) profile.HiddenStickerEffects = text;
+        else return (false, "未知的收纳类型。");
+
+        profile.UpdateTime = DateTime.Now;
+        await _context.SaveChangesAsync();
+
+        return (true, "已保存。");
+    }
+
+    private static List<uint> Split(string text)
+    {
+        if (string.IsNullOrWhiteSpace(text)) return new List<uint>();
+
+        return text.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Select(x => uint.TryParse(x, out var value) ? value : 0u)
+            .Where(x => x > 0)
+            .ToList();
+    }
+}
+
+// ---------------------------------------------------------------- 视图模型
+
+public record BattlePlayerView(
+    int CardId,
+    string ChipId,
+    string PlayerName,
+    uint ClassId,
+    uint PrestigeId,
+    uint LevelId,
+    uint MobileSuitId,
+    uint SkinId,
+    uint Mastery,
+    uint BurstType,
+    uint DownNum,
+    uint KillNum,
+    int PlayerSlot);
+
+public record BattleActionView(uint FrameTime, int CardId, int PlayerSlot, string PlayerName, uint ActionType);
+
+public record BattleDetailView(
+    int BattleHistoryId,
+    string BattleMode,
+    bool IsWin,
+    ulong PlayedAt,
+    uint ElapsedSeconds,
+    uint StageId,
+    uint Score,
+    uint ScoreRank,
+    uint BurstType,
+    uint BurstCount,
+    uint TotalExBurstDamage,
+    uint GivenDamage,
+    uint TakenDamage,
+    uint ComboGivenDamage,
+    uint OverheatCount,
+    uint ConsecutiveWinCount,
+    bool NoDamageFlag,
+    bool PerfectWinFlag,
+    bool GreatWinFlag,
+    bool CompleteDownFlag,
+    bool CompleteDefeatFlag,
+    BattlePlayerView? Self,
+    BattlePlayerView? Ally,
+    List<BattlePlayerView> Targets,
+    List<BattleActionView> Actions);
+
+public record BattleDayView(string Date, int Battles, int Wins, int Loses);
+
+public record BattleDayItemView(int BattleHistoryId, ulong PlayedAt, string BattleMode, bool IsWin, uint Score, uint ElapsedSeconds);
+
+public record ClassDailyView(string Date, int Battles, int Wins, int Loses);
+
+public record ClassRecordView(bool Team, int ClassId, int Grade, double Rate, List<ClassDailyView> Daily);
+
+public record PracticeRecordView(uint CourseId, uint BestScore, uint BestTimeSeconds, uint ClearCount);
+
+public record RouteRecordView(
+    uint Difficulty,
+    uint ClearTime1,
+    uint ClearScore1,
+    uint ClearTime2,
+    uint ClearScore2,
+    uint ClearTime3,
+    uint ClearScore3,
+    uint TotalClearTime,
+    uint TotalClearScore,
+    bool HasRecord);
+
+public record RouteProgressView(
+    uint Difficulty,
+    uint StageNum,
+    uint PatternId,
+    uint BossId1,
+    uint? BossId2,
+    uint CurrentGauge,
+    uint MaxGauge,
+    uint MstMobileSuitId,
+    List<uint> CustomChipIds);
+
+public record RouteRecordResult(int DifficultyCount, List<RouteRecordView> Records, RouteProgressView? Progress);
+
+public class PracticeUpsert
+{
+    public uint CourseId { get; set; }
+
+    public uint? Score { get; set; }
+
+    public uint? TimeSeconds { get; set; }
+}
+
+public record PrivacyView(
+    string ContactQq,
+    bool OpenEmailInfo,
+    bool OpenGroupInfo,
+    bool OpenSkillPointInfo,
+    bool OpenRecord,
+    bool OpenEchelon,
+    bool RandomStickerPose,
+    List<uint> HiddenStickerBackgrounds,
+    List<uint> HiddenStickerEffects);
+
+public class PrivacyUpdate
+{
+    public string? ContactQq { get; set; }
+
+    public bool? OpenEmailInfo { get; set; }
+
+    public bool? OpenGroupInfo { get; set; }
+
+    public bool? OpenSkillPointInfo { get; set; }
+
+    public bool? OpenRecord { get; set; }
+
+    public bool? OpenEchelon { get; set; }
+
+    public bool? RandomStickerPose { get; set; }
+}

@@ -1,0 +1,179 @@
+@page "/Mail"
+@using WebUIInfinite.Client.Models
+@using WebUIInfinite.Shared.Dto.Response
+@inject HttpClient Http
+@inject IJSRuntime JS
+
+<PageTitle>站内信</PageTitle>
+
+<h2><p class="header-title"><span class="category-icon mail"></span>站内信</p></h2>
+
+@if (_loading)
+{
+    <div class="box"><h3><p>Loading...</p></h3><ul><li class="item pa-m">...</li></ul></div>
+}
+else if (_error is not null)
+{
+    <div class="box"><h3><p>Error</p></h3><ul><li class="item pa-m">@_error</li></ul></div>
+}
+else
+{
+    <div class="box">
+        <h3><p class="col-stand fw-b">收件箱（未读 @_unread / 共 @_total）</p></h3>
+        <ul>
+            @if (_items.Count == 0)
+            {
+                <li class="item pa-m">没有站内信。</li>
+            }
+            @foreach (var mail in _items)
+            {
+                <li class="item">
+                    <a href="javascript:void(0)" class="right-arrow" @onclick="() => ToggleAsync(mail)">
+                        <p class="datetime fz-xs">
+                            @KindLabel(mail.Kind)
+                            @if (!mail.IsRead)
+                            {
+                                <span class="battle-flag">未读</span>
+                            }
+                        </p>
+                        <p class="fw-b">@mail.Title</p>
+                        @if (_openId == mail.Id)
+                        {
+                            <p class="fz-s">@mail.Body</p>
+                        }
+                    </a>
+                </li>
+            }
+        </ul>
+    </div>
+
+    <div class="box">
+        <ul>
+            <li class="item">
+                <a href="Records" class="right-arrow"><p class="fz-l fw-b col-stand pa-s">返回对局记录</p></a>
+            </li>
+        </ul>
+    </div>
+}
+
+@code {
+    private bool _loading = true;
+
+    private string? _error;
+
+    private string _accessCode = string.Empty;
+
+    private string _chipId = string.Empty;
+
+    private List<MailItem> _items = new();
+
+    private int _total;
+
+    private int _unread;
+
+    private int? _openId;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _accessCode = await JS.InvokeAsync<string>("accessCode.get");
+
+        if (string.IsNullOrEmpty(_accessCode))
+        {
+            _error = "请先登录卡片。";
+            _loading = false;
+            return;
+        }
+
+        try
+        {
+            var card = await Http.GetFromJsonAsync<BareboneCardProfile>($"ui/card/getBy/{_accessCode}");
+
+            if (card is null || string.IsNullOrEmpty(card.ChipId))
+            {
+                _error = "找不到卡片。";
+                _loading = false;
+                return;
+            }
+
+            _chipId = card.ChipId;
+            await LoadAsync();
+        }
+        catch (Exception e)
+        {
+            _error = e.Message;
+        }
+
+        _loading = false;
+    }
+
+    private async Task LoadAsync()
+    {
+        var result = await Http.GetFromJsonAsync<PortalResult<MailPage>>(
+            $"ui/portal/mail/list/{Uri.EscapeDataString(_accessCode)}/{Uri.EscapeDataString(_chipId)}?page=1&pageSize=50");
+
+        if (result?.Data is { } page)
+        {
+            _items = page.Items;
+            _total = page.Total;
+            _unread = page.Unread;
+        }
+    }
+
+    private async Task ToggleAsync(MailItem mail)
+    {
+        _openId = _openId == mail.Id ? null : mail.Id;
+
+        if (_openId is null || mail.IsRead) return;
+
+        try
+        {
+            await Http.PostAsJsonAsync("ui/portal/mail/read", new
+            {
+                accessCode = _accessCode,
+                chipId = _chipId,
+                mailId = mail.Id
+            });
+
+            await LoadAsync();
+        }
+        catch
+        {
+            // 已读失败不影响阅读
+        }
+    }
+
+    private static string KindLabel(string kind) => kind switch
+    {
+        "group" => "战队",
+        "partner" => "搭档",
+        _ => "系统"
+    };
+
+    public class MailPage
+    {
+        public List<MailItem> Items { get; set; } = new();
+
+        public int Total { get; set; }
+
+        public int Unread { get; set; }
+
+        public int Page { get; set; }
+
+        public int PageSize { get; set; }
+    }
+
+    public class MailItem
+    {
+        public int Id { get; set; }
+
+        public string Kind { get; set; } = string.Empty;
+
+        public string Title { get; set; } = string.Empty;
+
+        public string Body { get; set; } = string.Empty;
+
+        public bool IsRead { get; set; }
+
+        public int RelatedGroupId { get; set; }
+    }
+}

@@ -1,0 +1,66 @@
+@page "/Social"
+@using WebUIInfinite.Client.Models
+@using WebUIInfinite.Shared.Dto.Response
+@inject HttpClient Http
+@inject IJSRuntime JS
+
+<PageTitle>社交</PageTitle>
+
+<h2><p class="header-title"><span class="category-icon friend"></span>社交</p></h2>
+
+<div class="box">
+    <ul>
+        <li class="item">
+            <a href="Group" class="right-arrow">
+                <p class="fz-l fw-b col-stand pa-s">战队</p>
+            </a>
+        </li>
+        <li class="item disabled">
+            <a href="javascript:void(0)" class="right-arrow">
+                <p class="fz-l fw-b col-stand pa-s">好友（准备中）</p>
+            </a>
+        </li>
+        <li class="item">
+            <a href="Mail" class="right-arrow">
+                <p class="fz-l fw-b col-stand pa-s">站内信@(_unread > 0 ? $"（{_unread}）" : "")</p>
+            </a>
+        </li>
+    </ul>
+</div>
+
+<div class="box">
+    <ul>
+        <li class="item">
+            <a href="/" class="right-arrow">
+                <p class="fz-l fw-b col-stand pa-s">@localizer["s_back"]</p>
+            </a>
+        </li>
+    </ul>
+</div>
+
+@code {
+    private int _unread;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var accessCode = await JS.InvokeAsync<string>("accessCode.get");
+
+            if (string.IsNullOrEmpty(accessCode)) return;
+
+            var card = await Http.GetFromJsonAsync<BareboneCardProfile>($"ui/card/getBy/{accessCode}");
+
+            if (card is null || string.IsNullOrEmpty(card.ChipId)) return;
+
+            var result = await Http.GetFromJsonAsync<PortalResult<PortalMailPage>>(
+                $"ui/portal/mail/list/{Uri.EscapeDataString(accessCode)}/{Uri.EscapeDataString(card.ChipId)}?page=1&pageSize=1");
+
+            _unread = result?.Data?.Unread ?? 0;
+        }
+        catch
+        {
+            // 未读数量失败不影响菜单
+        }
+    }
+}

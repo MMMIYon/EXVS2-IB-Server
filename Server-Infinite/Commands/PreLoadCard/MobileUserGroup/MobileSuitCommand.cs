@@ -20,7 +20,8 @@ public class MobileSuitCommand : IPreLoadMobileUserGroupCommand
     public void Fill(CardProfile cardProfile, Response.PreLoadCard.MobileUserGroup mobileUserGroup)
     {
         var favouriteMobileSuits = _context.FavouriteMobileSuitDbSet
-            .Where(x => x.CardProfile == cardProfile)
+            // MstMobileSuitId == 0 是网站为了让 18 个槽位保持对齐而补的占位记录，不下发给游戏。
+            .Where(x => x.CardProfile == cardProfile && x.MstMobileSuitId != 0)
             .Include(x => x.MobileSuitDefaultTitle)
             .Include(x => x.MobileSuitTriadTitle)
             .Include(x => x.MobileSuitClassMatchTitle)

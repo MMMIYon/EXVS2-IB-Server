@@ -64,7 +64,7 @@ public class SaveVscResultCommandHandler : IRequestHandler<SaveVscResultCommand,
             // Common Commands
             new SaveGpCommand(_context),
             new SavePlayerLevelCommand(_context),
-            new SaveNaviCommand(_context),
+            new SaveNaviCommand(_context, _config.NaviFamiliarityBoost),
             new SaveMobileSuitMasteryCommand(_context),
             new SaveTeamCommand(_context),
         };

@@ -1,6 +1,7 @@
 using System.Reflection;
 using Microsoft.EntityFrameworkCore;
 using ServerInfinite.Models;
+using ServerInfinite.Models.Portal;
 using ServerInfinite.Models.Boot;
 using ServerInfinite.Models.Cards;
 using ServerInfinite.Models.Cards.Battle;
@@ -16,6 +17,7 @@ using ServerInfinite.Models.Cards.Team;
 using ServerInfinite.Models.Cards.Titles.User;
 using ServerInfinite.Models.Cards.Triad;
 using ServerInfinite.Models.Cards.Triad.Ranking;
+using ServerInfinite.Models.News;
 using ServerInfinite.Views.Battle;
 using ServerInfinite.Views.ClassMatch.Percentile;
 using ServerInfinite.Views.Triad;
@@ -109,6 +111,19 @@ namespace ServerInfinite.Persistence
         
         // Challenge Profile
         public DbSet<ChallengeMissionProfile> ChallengeMissionProfileDbSet { get; set; }
+
+        // 站点新闻 / 公告
+        public DbSet<NewsArticle> NewsArticleDbSet { get; set; }
+
+    public DbSet<PortalGroup> PortalGroupDbSet { get; set; }
+
+    public DbSet<PortalGroupMember> PortalGroupMemberDbSet { get; set; }
+
+    public DbSet<PortalMail> PortalMailDbSet { get; set; }
+
+    public DbSet<PortalToken> PortalTokenDbSet { get; set; }
+
+    public DbSet<PortalPracticeRecord> PortalPracticeRecordDbSet { get; set; }
         
         
         // Online Class Match Percentile Views

@@ -1,0 +1,362 @@
+@using WebUIInfinite.Shared.Dto.Common
+@using WebUIInfinite.Client.Services.Name
+@inject INameService NameService
+
+@{
+    var filtered = GetFilteredAndSorted();
+    var totalPages = Math.Max(1, (int)Math.Ceiling(filtered.Count / (double)PageSize));
+    var currentPage = Math.Clamp(_currentPage, 1, totalPages);
+    var pageItems = filtered.Skip((currentPage - 1) * PageSize).Take(PageSize).ToList();
+    const int window = 5;
+    var startPage = Math.Max(1, Math.Min(currentPage - 2, totalPages - window + 1));
+    var endPage = Math.Min(totalPages, startPage + window - 1);
+}
+
+<div class="system_mslistbox box">
+    <h3 class="box-caption">
+        <p class="col-stand fw-b">全机体一览</p>
+    </h3>
+    <ul>
+        <li class="item pa-m">
+            <div class="ds-fx">
+                <div class="w35 mr-s">
+                    <button type="button" class="btn-base popup-modal mr-s" @onclick="OpenFilterModal">
+                        筛选<span class="popup-icon"></span>
+                    </button>
+                </div>
+                <div class="w65 select-box">
+                    <select @bind="_sortMode" @bind:after="ResetPage">
+                        <option class="select-option" value="1">排序</option>
+                        <option class="select-option" value="2">对战数 降序</option>
+                        <option class="select-option" value="3">对战数 升序</option>
+                        <option class="select-option" value="4">胜率 降序</option>
+                        <option class="select-option" value="5">胜率 升序</option>
+                    </select>
+                </div>
+            </div>
+        </li>
+
+        @if (filtered.Count == 0)
+        {
+            <li class="item pa-m">
+                <div class="no-results pa-m ta-c">无匹配机体</div>
+            </li>
+        }
+        else
+        {
+            @foreach (var ms in pageItems)
+            {
+                var msId = ms.Id;
+                var isCurrent = SelectedMsId == msId;
+                <li class="item pa-m ms-detail magic-box">
+                    <div class="ds-fx fx-va-c">
+                        <div class="w20">
+                            <img src="@($"images/mobile_suits/{msId}.webp")"
+                                 alt="@NameService.GetMobileSuitName(msId)"
+                                 class="item-icon-img" />
+                            <span class="mastery @GetMasteryClass(ms.MasteryPoint)"></span>
+                        </div>
+                        <div class="w65 mx-ss">
+                            <div class="ds-ib va-m @GetCostClass(ms.Cost)"></div>
+                            <div class="prompt-area">
+                                <p>@NameService.GetMobileSuitName(msId)</p>
+                            </div>
+                            @if (Mode == "IncludePose")
+                            {
+                                <div class="fz-xs col-sub mt-ss">@GetPoseStatus(ms)</div>
+                            }
+                            <div class="ta-r fz-m">
+                                @(((int)ms.TotalBattleCount).ToString("N0"))<span class="col-sub fz-ss">战</span>@(((int)ms.WinCount).ToString("N0"))<span class="col-sub fz-ss">胜</span>@FormatWinRate(ms)<span class="col-sub fz-ss">％</span>
+                            </div>
+                        </div>
+                        <div class="w15">
+                            <button type="button"
+                                    class="btn-base @(isCurrent ? "disabled" : "")"
+                                    disabled="@isCurrent"
+                                    @onclick="() => OnSelect.InvokeAsync(msId)">选择</button>
+                        </div>
+                    </div>
+                </li>
+            }
+        }
+
+        @if (totalPages > 1)
+        {
+            <li class="item pt-m pb-s">
+                <div class="block control" style="width:100%;">
+                    <div class="page-send">
+                        <ul class="clearfix">
+                            <li><a href="" @onclick:preventDefault="true" class="@(currentPage <= 1 ? "disabled" : "")" @onclick="() => GoToPage(1)">&lt;&lt;</a></li>
+                            <li><a href="" @onclick:preventDefault="true" class="@(currentPage <= 1 ? "disabled" : "")" @onclick="() => GoToPage(currentPage - 1)">&lt;</a></li>
+                            @for (var p = startPage; p <= endPage; p++)
+                            {
+                                var pageNum = p;
+                                <li><a href="" @onclick:preventDefault="true" class="@(pageNum == currentPage ? "active" : "")" @onclick="() => GoToPage(pageNum)">@pageNum</a></li>
+                            }
+                            <li><a href="" @onclick:preventDefault="true" class="@(currentPage >= totalPages ? "disabled" : "")" @onclick="() => GoToPage(currentPage + 1)">&gt;</a></li>
+                            <li><a href="" @onclick:preventDefault="true" class="@(currentPage >= totalPages ? "disabled" : "")" @onclick="() => GoToPage(totalPages)">&gt;&gt;</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </li>
+        }
+    </ul>
+</div>
+
+@if (_showFilterModal)
+{
+    var availableSeries = GetAvailableSeries();
+
+    <div class="snow-modal-backdrop" @onclick="CloseFilterModal">
+        <div class="snow-modal-panel" @onclick:stopPropagation="true">
+            <div class="box">
+                <h3 class="col-stand fw-b"><p>筛选</p></h3>
+                <ul>
+                    <li class="item pt-ll pb-m px-m">
+                        <div class="mb-ll">
+                            <h4 class="ds-b w50 mx-auto sub-caption fz-s mb-m">COST选择</h4>
+                            <div class="official-filter-cost-grid">
+                                @foreach (var cost in _allCosts)
+                                {
+                                    var c = cost;
+                                    var selected = _draftCosts.Contains(c);
+                                    <button type="button"
+                                            class="official-filter-tile @(selected ? "selected" : "")"
+                                            @onclick="() => ToggleDraftCost(c)">
+                                        <div class="ds-ib va-m @GetCostClass(c)"></div>
+                                    </button>
+                                }
+                            </div>
+                        </div>
+
+                        <div class="mb-ll">
+                            <h4 class="ds-b w50 mx-auto sub-caption fz-s mb-m">系列选择</h4>
+                            <div class="official-filter-series-grid">
+                                @foreach (var series in availableSeries)
+                                {
+                                    var s = series;
+                                    var selected = _draftSeries.Contains(s);
+                                    <button type="button"
+                                            class="official-filter-tile @(selected ? "selected" : "")"
+                                            @onclick="() => ToggleDraftSeries(s)">
+                                        <span>@s</span>
+                                    </button>
+                                }
+                            </div>
+                        </div>
+
+                        <div class="mb-m">
+                            <input type="text"
+                                   class="input-txt"
+                                   placeholder="输入机体 / 机师 / 系列关键字..."
+                                   @bind="_draftKeyword"
+                                   @bind:event="oninput" />
+                        </div>
+
+                        <div class="pr-s mb-m">
+                            <button type="button" class="btn-base thin" @onclick="() => ToggleSelectAllFilter(availableSeries)">
+                                @(HasAnyDraftFilter ? "清空筛选（全部显示）" : "全选全部COST与系列")
+                            </button>
+                        </div>
+
+                        <div class="magic-box ds-fx fx-va-c pa-m">
+                            <button type="button" class="btn-base mr-s" @onclick="ApplyFilter">确定</button>
+                            <button type="button" class="btn-base denial ml-s" @onclick="CloseFilterModal">取消</button>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter]
+    public List<MobileSuit> MobileSuits { get; set; } = new();
+
+    [Parameter]
+    public uint SelectedMsId { get; set; }
+
+    [Parameter]
+    public EventCallback<uint> OnSelect { get; set; }
+
+    [Parameter]
+    public string Mode { get; set; } = "Normal";
+
+    [Parameter]
+    public int PageSize { get; set; } = 10;
+
+    private static readonly uint[] _allCosts = [1500, 2000, 2500, 3000];
+
+    private int _sortMode = 1;
+    private int _currentPage = 1;
+
+    private HashSet<uint> _selectedCosts = new();
+    private HashSet<string> _selectedSeries = new(StringComparer.OrdinalIgnoreCase);
+    private string _keyword = string.Empty;
+
+    private bool _showFilterModal = false;
+    private HashSet<uint> _draftCosts = new();
+    private HashSet<string> _draftSeries = new(StringComparer.OrdinalIgnoreCase);
+    private string _draftKeyword = string.Empty;
+
+    private bool HasAnyDraftFilter =>
+        _draftCosts.Count > 0 ||
+        _draftSeries.Count > 0 ||
+        !string.IsNullOrWhiteSpace(_draftKeyword);
+
+    private IEnumerable<MobileSuit> SourcePool =>
+        (MobileSuits ?? Enumerable.Empty<MobileSuit>())
+        .Where(ms => ms is not null && ms.Id is >= 1 and <= 1000);
+
+    private List<string> GetAvailableSeries() =>
+        SourcePool
+            .Select(ms => NameService.GetMobileSuitSeriesName(ms.Id))
+            .Where(s => !string.IsNullOrWhiteSpace(s) && s != "-" && s != "?")
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
+
+    private List<MobileSuit> GetFilteredAndSorted()
+    {
+        var query = SourcePool;
+
+        if (_selectedCosts.Count > 0)
+        {
+            query = query.Where(ms => _selectedCosts.Contains(ms.Cost));
+        }
+
+        if (_selectedSeries.Count > 0)
+        {
+            query = query.Where(ms => _selectedSeries.Contains(NameService.GetMobileSuitSeriesName(ms.Id)));
+        }
+
+        var kw = _keyword.Trim();
+        if (!string.IsNullOrEmpty(kw))
+        {
+            query = query.Where(ms => MatchesKeyword(ms, kw));
+        }
+
+        return _sortMode switch
+        {
+            2 => query.OrderByDescending(m => m.TotalBattleCount).ThenBy(m => m.Id).ToList(),
+            3 => query.OrderBy(m => m.TotalBattleCount).ThenBy(m => m.Id).ToList(),
+            4 => query.OrderByDescending(GetWinRateValue).ThenByDescending(m => m.TotalBattleCount).ThenBy(m => m.Id).ToList(),
+            5 => query.OrderBy(GetWinRateValue).ThenBy(m => m.TotalBattleCount).ThenBy(m => m.Id).ToList(),
+            _ => query.ToList()
+        };
+    }
+
+    private bool MatchesKeyword(MobileSuit ms, string kw)
+    {
+        var localizedName = NameService.GetMobileSuitName(ms.Id);
+        var localizedSeries = NameService.GetMobileSuitSeriesName(ms.Id);
+        var localizedPilot = NameService.GetMobileSuitPilotName(ms.Id);
+        var aggregate = $"{ms.Id} {ms.Cost} {localizedName} {localizedSeries} {localizedPilot} {ms.Value} {ms.ValueJP} {ms.ValueCN} {ms.ValueTC} {ms.ValueTC2} {ms.Pilot} {ms.PilotJP} {ms.PilotCN} {ms.PilotTC} {ms.PilotTC2} {ms.PilotSeiyuu} {ms.PilotSeiyuuJP} {ms.PilotSeiyuuCN} {ms.PilotSeiyuuTC} {ms.PilotSeiyuuTC2} {ms.Series} {ms.SeriesJP} {ms.SeriesCN} {ms.SeriesTC} {ms.SeriesTC2}";
+        return aggregate.Contains(kw, StringComparison.OrdinalIgnoreCase);
+    }
+
+    private void ResetPage() => _currentPage = 1;
+
+    private void GoToPage(int page) => _currentPage = Math.Max(1, page);
+
+    private void OpenFilterModal()
+    {
+        _draftCosts = new HashSet<uint>(_selectedCosts);
+        _draftSeries = new HashSet<string>(_selectedSeries, StringComparer.OrdinalIgnoreCase);
+        _draftKeyword = _keyword;
+        _showFilterModal = true;
+    }
+
+    private void CloseFilterModal() => _showFilterModal = false;
+
+    private void ToggleDraftCost(uint cost)
+    {
+        if (!_draftCosts.Add(cost))
+        {
+            _draftCosts.Remove(cost);
+        }
+    }
+
+    private void ToggleDraftSeries(string series)
+    {
+        if (!_draftSeries.Add(series))
+        {
+            _draftSeries.Remove(series);
+        }
+    }
+
+    private void ToggleSelectAllFilter(List<string> availableSeries)
+    {
+        if (HasAnyDraftFilter)
+        {
+            _draftCosts.Clear();
+            _draftSeries.Clear();
+            _draftKeyword = string.Empty;
+        }
+        else
+        {
+            foreach (var c in _allCosts) _draftCosts.Add(c);
+            foreach (var s in availableSeries) _draftSeries.Add(s);
+        }
+    }
+
+    private void ApplyFilter()
+    {
+        _selectedCosts = new HashSet<uint>(_draftCosts);
+        _selectedSeries = new HashSet<string>(_draftSeries, StringComparer.OrdinalIgnoreCase);
+        _keyword = _draftKeyword;
+        _currentPage = 1;
+        _showFilterModal = false;
+    }
+
+    private string GetPoseStatus(MobileSuit ms)
+    {
+        if (ms.Poses is null || ms.Poses.Count == 0)
+        {
+            return localizer["has_no_pose"];
+        }
+        return localizer["has_pose"];
+    }
+
+    private static double GetWinRateValue(MobileSuit ms) =>
+        ms.TotalBattleCount <= 0 ? 0.0 : ms.WinCount / ms.TotalBattleCount * 100.0;
+
+    public static string FormatWinRate(MobileSuit ms) =>
+        GetWinRateValue(ms).ToString("0.0");
+
+    public static string GetCostClass(uint cost) => cost switch
+    {
+        1500 => "cost15",
+        2000 => "cost20",
+        2500 => "cost25",
+        3000 => "cost30",
+        _ => ""
+    };
+
+    public static string GetMasteryClass(int points)
+    {
+        if (points >= 10000) return "legend";
+        if (points >= 6000) return "master";
+        if (points >= 5000) return "gold5";
+        if (points >= 4500) return "gold4";
+        if (points >= 4000) return "gold3";
+        if (points >= 3500) return "gold2";
+        if (points >= 3000) return "gold1";
+        if (points >= 2500) return "silver5";
+        if (points >= 2100) return "silver4";
+        if (points >= 1800) return "silver3";
+        if (points >= 1500) return "silver2";
+        if (points >= 1250) return "silver1";
+        if (points >= 1000) return "bronze5";
+        if (points >= 750) return "bronze4";
+        if (points >= 550) return "bronze3";
+        if (points >= 400) return "bronze2";
+        if (points >= 300) return "bronze1";
+        if (points >= 200) return "blue5";
+        if (points >= 100) return "blue4";
+        if (points >= 50) return "blue3";
+        if (points >= 10) return "blue2";
+        if (points >= 1) return "blue1";
+        return "blue0";
+    }
+}

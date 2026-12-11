@@ -1,0 +1,96 @@
+@page "/news/{Id:int}"
+@using System.Globalization
+@using WebUIInfinite.Shared.Dto.Response
+@inject HttpClient Http
+
+<PageTitle>@localizer["s_news"]</PageTitle>
+
+@if (_loading)
+{
+    <div class="box">
+        <h3><p>Loading...</p></h3>
+    </div>
+}
+else if (_article is null)
+{
+    <div class="box">
+        <h3><p>@localizer["s_news_empty"]</p></h3>
+    </div>
+}
+else
+{
+    <h2><p class="header-title"><span class="category-icon2 result"></span>@localizer["s_news"]</p></h2>
+
+    <div class="box">
+        <h3><p class="col-stand fw-b">@_article.TitleFor(Culture)</p></h3>
+        <ul class="pt-l">
+            <li class="item pa-m ds-fx fx-va-c fx-hz-sb">
+                <span class="badge official-news-badge @CategoryClass(_article.Category) fz-xs">@CategoryLabel(_article.Category)</span>
+                <span class="datetime fz-xs">@FormatDate(_article.PublishedAt)</span>
+            </li>
+            <li class="item pa-m official-news-body">@_article.BodyFor(Culture)</li>
+        </ul>
+    </div>
+
+    <div class="box">
+        <ul>
+            <li class="item">
+                <a href="news" class="right-arrow">
+                    <p class="fz-l fw-b col-stand pa-s">@localizer["s_back"]</p>
+                </a>
+            </li>
+        </ul>
+    </div>
+}
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    private NewsArticleDto? _article;
+
+    private bool _loading = true;
+
+    private static string Culture => CultureInfo.CurrentCulture.Name;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _article = await Http.GetFromJsonAsync<NewsArticleDto>($"ui/news/{Id}");
+        }
+        catch
+        {
+            _article = null;
+        }
+
+        _loading = false;
+    }
+
+    private string CategoryLabel(string category) => category switch
+    {
+        "update" => localizer["s_news_update"],
+        "event" => localizer["s_news_event"],
+        "notice" => localizer["s_news_notice"],
+        _ => localizer["s_news_other"]
+    };
+
+    /// <summary>与官方一致的分类配色：更新红 / 活动黄 / 公告橙 / 其他灰。</summary>
+    private static string CategoryClass(string category) => category switch
+    {
+        "update" => "update",
+        "event" => "event",
+        "notice" => "notice",
+        _ => "other"
+    };
+
+    private static string FormatDate(ulong publishedAt)
+    {
+        if (publishedAt == 0)
+        {
+            return string.Empty;
+        }
+
+        return DateTimeOffset.FromUnixTimeSeconds((long) publishedAt).ToLocalTime().ToString("yyyy/MM/dd HH:mm");
+    }
+}

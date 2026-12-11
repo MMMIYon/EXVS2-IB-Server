@@ -65,7 +65,7 @@ public class CardController : BaseController<CardController>
         var response = await _mediator.Send(new PostCardAuthorizationCommand(request));
         return response;
     }
-    
+
     [HttpGet("getBasicDisplayProfile/{accessCode}/{chipId}")]
     [Produces("application/json")]
     public async Task<ActionResult<BasicDisplayProfile>> GetBasicDisplayProfile(String accessCode, String chipId)

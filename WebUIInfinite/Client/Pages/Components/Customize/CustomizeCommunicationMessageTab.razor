@@ -1,86 +1,612 @@
 @inherits BasicCustomizeComponent
 @using WebUIInfinite.Shared.Dto.Enum
 @using WebUIInfinite.Client.Services.CustomMessage
+@using WebUIInfinite.Client.Services.Stamp
+@using WebUIInfinite.Shared.Dto.Message
+@using WebUIInfinite.Shared.Dto.Common
+@using WebUIInfinite.Client.Pages.Dialogs
 
 @inject ICustomMessageTemplateService CustomMessageTemplateService
+@inject IStampDataService StampDataService
+@inject IDialogService DialogService
+@inject IJSRuntime JS
 
-<div class="box">
-    <h3><p>@localizer["communicationmessage"]</p></h3>
-    <ul>
-        <li class="pa-m">
-            <button class="btn-base" @onclick="SaveTask">@localizer["s_save"]</button>
-        </li>
+@if (_view == CommunicationView.Top)
+{
+    @* 与万代官方「プレイヤー設定 → 通信」一致：四个下拉 + 三个编辑入口 *@
+    <div class="box">
+        <h3 class="col-stand fw-b">@localizer["communicationmessage_position"]</h3>
+        <ul>
+            <li class="item pa-m">
+                <div class="select-box mt-s">
+                    <select @bind="CustomizeCardContext.CustomMessageGroupSetting.MessagePosition">
+                        @foreach (var item in Enum.GetValues<MessagePosition>())
+                        {
+                            <option value="@item">@ConvertMessagePosition(item)</option>
+                        }
+                    </select>
+                </div>
+            </li>
+        </ul>
+    </div>
 
-        <li class="pa-m">
-            <span class="official-label">@localizer["communicationmessage_position"]</span>
-            <select class="official-input" @bind="CustomizeCardContext.CustomMessageGroupSetting.MessagePosition">
-                @foreach (var item in Enum.GetValues<MessagePosition>())
+    <div class="box">
+        <h3 class="col-stand fw-b">@localizer["msg_display_title"]</h3>
+        <ul>
+            <li class="item pa-m">
+                <div class="select-box mt-s">
+                    <select @bind="DisplayValue">
+                        <option value="1">@localizer["msg_on"]</option>
+                        <option value="0">@localizer["msg_off"]</option>
+                    </select>
+                </div>
+            </li>
+        </ul>
+    </div>
+
+    <div class="box">
+        <h3 class="col-stand fw-b">@localizer["msg_send_title"]</h3>
+        <ul>
+            <li class="item pa-m">
+                <div class="select-box mt-s">
+                    <select @bind="SendValue">
+                        <option value="1">@localizer["msg_send_auto"]</option>
+                        <option value="0">@localizer["msg_send_manual"]</option>
+                    </select>
+                </div>
+            </li>
+        </ul>
+    </div>
+
+    <div class="box">
+        <h3 class="col-stand fw-b">@localizer["msg_stamp_title"]</h3>
+        <ul>
+            <li class="item pa-m">
+                <div class="select-box mt-s">
+                    <select @bind="StampValue">
+                        <option value="1">@localizer["msg_on"]</option>
+                        <option value="0">@localizer["msg_off"]</option>
+                    </select>
+                </div>
+            </li>
+        </ul>
+    </div>
+
+    <div class="box">
+        <h3 class="col-stand fw-b">@localizer["msg_edit_title"]</h3>
+        <ul>
+            <li class="item">
+                <a href="javascript:void(0)" class="right-arrow" @onclick="() => SwitchToAsync(CommunicationView.Team)">
+                    @localizer["communicationmessage_team"]
+                </a>
+            </li>
+            <li class="item">
+                <a href="javascript:void(0)" class="right-arrow" @onclick="() => SwitchToAsync(CommunicationView.Instant)">
+                    @localizer["communicationmessage_instant_team"]
+                </a>
+            </li>
+            <li class="item">
+                <a href="javascript:void(0)" class="right-arrow" @onclick="() => SwitchToAsync(CommunicationView.Solo)">
+                    @localizer["communicationmessage_solo"]
+                </a>
+            </li>
+        </ul>
+    </div>
+
+    <div class="box">
+        <ul>
+            <li class="item pa-m">
+                <button class="btn-base" @onclick="SaveTask">@localizer["s_save"]</button>
+            </li>
+        </ul>
+    </div>
+}
+else if (_view == CommunicationView.Detail)
+{
+    @* 方向/战前/战后 的编辑页（对应官方 detail 页） *@
+    <div class="box">
+        <h3>
+            <p class="col-stand fw-b">@localizer["msg_title"]</p>
+            <div class="ds-fx fx-hz-c py-mc mx-auto">
+                <p class="status-badge px-m mr-m fz-ss">@(_manualTab ? localizer["msg_tab_manual"] : localizer["msg_tab_auto"])</p>
+                <p class="fz-s">@CurrentGroupTitle</p>
+            </div>
+        </h3>
+        <ul class="system_set_box">
+            <li class="item pa-m">
+                <div class="ds-fx fx-hz-c py-mc mx-auto">
+                    @if (_detailKind == DetailKind.Directions)
+                    {
+                        <p class="status-badge px-m mr-m fz-ss">@SetLabel</p>
+                    }
+                    <p class="status-badge px-m mr-m fz-ss">@DetailKindLabel</p>
+                </div>
+            </li>
+            @if (_detailKind == DetailKind.Directions)
+            {
+                <li class="item pa-m">
+                    <div class="ds-fx fx-va-c">
+                        <div class="w5 fz-ll fw-b ta-c col-sub">N</div>
+                        <p class="w95 pa-s prompt-area ml-m">@localizer["msg_durability"]</p>
+                    </div>
+                    <p class="pt-s col-danger fz-s">@localizer["msg_note_neutral"]</p>
+                </li>
+
+                @foreach (var direction in Directions)
                 {
-                    <option value="@item">@ConvertMessagePosition(item)</option>
+                    <li class="item pa-m ds-fx fx-va-c">
+                        <div class="w10"><span class="drc-arrow @direction.Css"></span></div>
+                        <div class="w90">
+                            <div class="stamp-inline @(direction.Message.UniqueMessageId > 1 ? "has-stamp" : "") @(_focused == direction.Command ? "focused" : "")">
+                                @if (direction.Message.UniqueMessageId > 1)
+                                {
+                                    <img class="stamp-inline-img" src="@($"/images/stamps/{direction.Message.UniqueMessageId}.webp")" alt="" />
+                                }
+                                <input class="stamp-inline-input"
+                                       type="text"
+                                       maxlength="40"
+                                       readonly
+                                       value="@direction.Message.MessageText"
+                                       @onfocus="() => _focused = direction.Command" />
+                            </div>
+                        </div>
+                    </li>
                 }
-            </select>
-        </li>
+            }
+            else
+            {
+                <li class="item pa-m">
+                    <div class="py-m ds-fx fx-va-c">
+                        <div class="stamp-inline w100 @(DetailMessage.UniqueMessageId > 1 ? "has-stamp" : "")">
+                            @if (DetailMessage.UniqueMessageId > 1)
+                            {
+                                <img class="stamp-inline-img" src="@($"/images/stamps/{DetailMessage.UniqueMessageId}.webp")" alt="" />
+                            }
+                            <input class="stamp-inline-input"
+                                   type="text"
+                                   maxlength="40"
+                                   readonly
+                                   value="@DetailMessage.MessageText" />
+                        </div>
+                    </div>
+                </li>
+            }
+        </ul>
 
-        <li class="pa-m">
-            <div class="official-row">
-                <span>@localizer["communicationmessage_allow_receive_message"]</span>
-                <input type="checkbox" class="official-check"
-                       @bind="CustomizeCardContext.CustomMessageGroupSetting.AllowReceiveMessage" />
+        <ul>
+            <li class="item pa-m">
+                <button class="btn-base" @onclick="DecideAsync">@localizer["msg_decide"]</button>
+            </li>
+            <li class="item pa-m ds-fx">
+                <div class="w50 pr-s">
+                    <button class="btn-base" @onclick="RevertAsync">@localizer["msg_revert"]</button>
+                </div>
+                <div class="w50 pl-s">
+                    <button class="btn-base" @onclick="ResetAsync">@localizer["msg_reset"]</button>
+                </div>
+            </li>
+        </ul>
+    </div>
+
+    <div class="tab_wrap mb-m">
+        <div class="w95 mx-auto segment-box fz-ss">
+            <label class="tab_label @(_detailTab == 0 ? "active" : "")" @onclick="() => _detailTab = 0">
+                <span class="label">@localizer["msg_template"]</span>
+            </label>
+            <label class="tab_label @(_detailTab == 1 ? "active" : "")" @onclick="() => _detailTab = 1">
+                <span class="label">@localizer["msg_direct_input"]</span>
+            </label>
+            <label class="tab_label @(_detailTab == 2 ? "active" : "")" @onclick="() => _detailTab = 2">
+                <span class="label">@localizer["msg_stamp"]</span>
+            </label>
+        </div>
+    </div>
+
+    @if (_detailTab == 0)
+    {
+        <div class="box">
+            <ul class="system_set_box">
+                @foreach (var template in SelectableTemplates)
+                {
+                    <li class="item">
+                        <a href="javascript:void(0)" class="right-arrow" @onclick="() => ApplyTemplate(template)">
+                            <p class="pa-s">@template</p>
+                        </a>
+                    </li>
+                }
+            </ul>
+        </div>
+    }
+    else if (_detailTab == 1)
+    {
+        <div class="box">
+            <ul class="system_set_box">
+                <li class="item pa-m">
+                    <input class="input-txt"
+                           type="text"
+                           maxlength="40"
+                           @bind="_directText"
+                           @bind:event="oninput" />
+                    <div class="py-s">
+                        <button class="btn-base" @onclick="ApplyDirectText">@localizer["msg_change"]</button>
+                    </div>
+                </li>
+            </ul>
+        </div>
+    }
+    else
+    {
+        <div class="box">
+            <ul class="system_set_box">
+                <li class="item pa-m">
+                    <input class="input-txt" type="text" placeholder="@localizer["msg_filter"]"
+                           @bind="_stampFilter" @bind:event="oninput" @bind:after="ResetStampPage" />
+                </li>
+                @foreach (var stamp in PagedStamps)
+                {
+                    var stampId = stamp.Id;
+                    <li class="item pa-m stamp-list @(FocusedMessage.UniqueMessageId == stampId ? "selected" : "")">
+                        <div class="ds-fx fx-va-c">
+                            <p class="w100 fz-s pa-ss prompt-area"><span class="message-text">@stamp.Value</span></p>
+                        </div>
+                        <div class="ds-fx fx-va-c">
+                            <div class="w85 normal-title-img">
+                                <img src="@($"/images/stamps/{stampId}.webp")" alt="" />
+                            </div>
+                            <div class="w15 fx-item-c mt-m">
+                                <a href="javascript:void(0)" class="btn-base select-message my-s" @onclick="() => ApplyStamp(stampId)">@localizer["msg_pick"]</a>
+                            </div>
+                        </div>
+                    </li>
+                }
+            </ul>
+
+            <div class="page-send">
+                <ul class="clearfix">
+                    <li><a href="javascript:void(0)" class="@(_stampPage <= 1 ? "disabled" : "")" @onclick="() => GoStampPage(1)">&lt;&lt;</a></li>
+                    <li><a href="javascript:void(0)" class="@(_stampPage <= 1 ? "disabled" : "")" @onclick="() => GoStampPage(_stampPage - 1)">&lt;</a></li>
+                    @foreach (var page in StampPageWindow)
+                    {
+                        var current = page;
+                        <li><a href="javascript:void(0)" class="@(_stampPage == current ? "active" : "")" @onclick="() => GoStampPage(current)">@(current)</a></li>
+                    }
+                    <li><a href="javascript:void(0)" class="@(_stampPage >= StampPageCount ? "disabled" : "")" @onclick="() => GoStampPage(_stampPage + 1)">&gt;</a></li>
+                    <li><a href="javascript:void(0)" class="@(_stampPage >= StampPageCount ? "disabled" : "")" @onclick="() => GoStampPage(StampPageCount)">&gt;&gt;</a></li>
+                </ul>
             </div>
-        </li>
+        </div>
+    }
 
-        <li class="pa-m">
-            <div class="official-row">
-                <div>
-                    <div>@localizer["communicationmessage_command_auto_flag"]</div>
-                    <div class="official-sub">@localizer["communicationmessage_command_auto_flag_hint"]</div>
-                </div>
-                <input type="checkbox" class="official-check"
-                       @bind="CustomizeCardContext.CustomMessageGroupSetting.CommandMessageAutoFlag" />
-            </div>
-        </li>
+    <div class="box">
+        <ul>
+            <li class="item">
+                <a href="javascript:void(0)" class="left-arrow" @onclick="() => SwitchToAsync(_modeView)">
+                    @localizer["s_back"]
+                </a>
+            </li>
+        </ul>
+    </div>
 
-        <li class="pa-m">
-            <details class="official-details">
-                <summary>@localizer["communicationmessage_solo"]</summary>
-                <div class="official-details-body">
-                    <WebUIInfinite.Client.Pages.Components.Customize.Inner.CommunicationMessageGroup
-                        CustomMessageGroup="@CustomizeCardContext.CustomMessageGroupSetting.SoloGroup"
-                        EnableImagePreview="@EnableImagePreview"
-                        Templates="@CombinedTemplates" />
-                </div>
-            </details>
-        </li>
+}
+else
+{
+    <div class="tab_wrap mb-m">
+        <div class="w95 mx-auto segment-box fz-ss">
+            <label class="tab_label @(_manualTab ? "" : "active")" @onclick="() => _manualTab = false">
+                <span class="label">@localizer["msg_tab_auto"]</span>
+            </label>
+            <label class="tab_label @(_manualTab ? "active" : "")" @onclick="() => _manualTab = true">
+                <span class="label">@localizer["msg_tab_manual"]</span>
+            </label>
+        </div>
+    </div>
 
-        <li class="pa-m">
-            <details class="official-details">
-                <summary>@localizer["communicationmessage_team"]</summary>
-                <div class="official-details-body">
-                    <WebUIInfinite.Client.Pages.Components.Customize.Inner.CommunicationMessageGroup
-                        CustomMessageGroup="@CustomizeCardContext.CustomMessageGroupSetting.TeamGroup"
-                        EnableImagePreview="@EnableImagePreview"
-                        Templates="@CombinedTemplates" />
+    @if (!_manualTab)
+    {
+        <div class="box">
+            <h3>
+                <p class="col-stand fw-b">@localizer["msg_title"]</p>
+                <div class="ds-fx fx-hz-c py-mc mx-auto">
+                    <p class="status-badge px-m mr-m fz-ss">@localizer["msg_tab_auto"]</p>
+                    <p class="fz-s">@CurrentGroupTitle</p>
                 </div>
-            </details>
-        </li>
+            </h3>
+            <ul class="system_set_box">
+                <li class="item pa-m">
+                    <h4 class="ds-b w50 mx-auto sub-caption fz-s mb-s">@localizer["communicationmessage_prebattle"]</h4>
+                    <div class="py-m ds-fx fx-va-c">
+                        <div class="w90 stamp-inline @(CurrentGroup.StartMessage.UniqueMessageId > 1 ? "has-stamp" : "")">
+                            @if (CurrentGroup.StartMessage.UniqueMessageId > 1)
+                            {
+                                <img class="stamp-inline-img" src="@($"/images/stamps/{CurrentGroup.StartMessage.UniqueMessageId}.webp")" alt="" />
+                            }
+                            else
+                            {
+                                <span class="stamp-inline-text">@TextOrDash(CurrentGroup.StartMessage.MessageText)</span>
+                            }
+                        </div>
+                        <div class="w25 pl-m">
+                            <button class="btn-base" @onclick="() => OpenDetailAsync(DetailKind.Start)">@localizer["msg_change"]</button>
+                        </div>
+                    </div>
+                </li>
+                <li class="item pa-m">
+                    <h4 class="ds-b w50 mx-auto sub-caption fz-s mb-s">@localizer["communicationmessage_inbattle"]</h4>
+                    <div class="py-m ds-fx fx-va-c">
+                        <div class="w100 stamp-inline">
+                            <span class="stamp-inline-text">@localizer["msg_durability"]</span>
+                        </div>
+                    </div>
+                    <p class="fz-s col-danger">@localizer["msg_note_auto_battle"]</p>
+                </li>
+                <li class="item pa-m">
+                    <h4 class="ds-b w50 mx-auto sub-caption fz-s mb-s">@localizer["communicationmessage_postbattle"]</h4>
+                    <div class="py-m ds-fx fx-va-c">
+                        <div class="w90 stamp-inline @(CurrentGroup.EndMessage.UniqueMessageId > 1 ? "has-stamp" : "")">
+                            @if (CurrentGroup.EndMessage.UniqueMessageId > 1)
+                            {
+                                <img class="stamp-inline-img" src="@($"/images/stamps/{CurrentGroup.EndMessage.UniqueMessageId}.webp")" alt="" />
+                            }
+                            else
+                            {
+                                <span class="stamp-inline-text">@TextOrDash(CurrentGroup.EndMessage.MessageText)</span>
+                            }
+                        </div>
+                        <div class="w25 pl-m">
+                            <button class="btn-base" @onclick="() => OpenDetailAsync(DetailKind.End)">@localizer["msg_change"]</button>
+                        </div>
+                    </div>
+                    <p class="fz-s col-danger">@localizer["msg_note_defeat"]</p>
+                </li>
+            </ul>
+        </div>
+    }
+    else
+    {
+        <div class="box">
+            <h3>
+                <p class="col-stand fw-b">@localizer["msg_title"]</p>
+                <div class="ds-fx fx-hz-c py-mc mx-auto">
+                    <p class="status-badge px-m mr-m fz-ss">@localizer["msg_tab_manual"]</p>
+                    <p class="fz-s">@CurrentGroupTitle</p>
+                </div>
+            </h3>
+            <ul class="system_set_box">
+                <li class="item pa-m">
+                    <h4 class="ds-b w50 mx-auto sub-caption mb-l">@localizer["communicationmessage_prebattle"]</h4>
+                </li>
+                <li class="item pa-m">
+                    <div class="w90 mx-auto stamp-inline @(CurrentGroup.StartMessage.UniqueMessageId > 1 ? "has-stamp" : "")">
+                        @if (CurrentGroup.StartMessage.UniqueMessageId > 1)
+                        {
+                            <img class="stamp-inline-img" src="@($"/images/stamps/{CurrentGroup.StartMessage.UniqueMessageId}.webp")" alt="" />
+                        }
+                        else
+                        {
+                            <span class="stamp-inline-text">@TextOrDash(CurrentGroup.StartMessage.MessageText)</span>
+                        }
+                    </div>
+                    <p class="pt-s col-danger fz-s">@localizer["msg_note_manual_start"]</p>
+                </li>
+            </ul>
+        </div>
 
-        <li class="pa-m">
-            <details class="official-details">
-                <summary>@localizer["communicationmessage_instant_team"]</summary>
-                <div class="official-details-body">
-                    <WebUIInfinite.Client.Pages.Components.Customize.Inner.CommunicationMessageGroup
-                        CustomMessageGroup="@CustomizeCardContext.CustomMessageGroupSetting.InstantTeamGroup"
-                        EnableImagePreview="@EnableImagePreview"
-                        Templates="@CombinedTemplates" />
-                </div>
-            </details>
-        </li>
-    </ul>
-</div>
+        <div class="box">
+            <ul class="system_set_box">
+                <li class="item pa-m">
+                    <h4 class="ds-b w50 mx-auto sub-caption fz-s mb-s">@localizer["communicationmessage_inbattle"]</h4>
+                    <div class="ds-fx fx-va-c fx-hz-c">
+                        <div class="w55 select-box mx-ss">
+                            <select @bind="_setIndex">
+                                @for (var i = 0; i < SetCount; i++)
+                                {
+                                    var index = i;
+                                    <option value="@index">@localizer["msg_set_label"] @(index + 1)</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="w45">
+                            <button class="btn-base" @onclick="ApplyActiveSet">@localizer["msg_set_apply"]</button>
+                        </div>
+                    </div>
+                </li>
+                <li class="item pa-m">
+                    <div class="ds-fx fx-va-c">
+                        <div class="w5 fz-ll fw-b ta-c col-sub">N</div>
+                        <p class="w95 pa-s prompt-area ml-m">@localizer["msg_durability"]</p>
+                    </div>
+                    <p class="pt-s col-danger fz-s">@localizer["msg_note_neutral"]</p>
+                </li>
+
+                @foreach (var direction in Directions)
+                {
+                    <li class="item pa-m ds-fx fx-va-c">
+                        <div class="w10"><span class="drc-arrow @direction.Css"></span></div>
+                        <div class="w90 stamp-inline @(direction.Message.UniqueMessageId > 1 ? "has-stamp" : "")">
+                            @if (direction.Message.UniqueMessageId > 1)
+                            {
+                                <img class="stamp-inline-img" src="@($"/images/stamps/{direction.Message.UniqueMessageId}.webp")" alt="" />
+                            }
+                            else
+                            {
+                                <span class="stamp-inline-text">@TextOrDash(direction.Message.MessageText)</span>
+                            }
+                        </div>
+                        <div class="w25 pl-m">
+                            <button class="btn-base" @onclick="() => OpenDetailAsync(direction.Command)">@localizer["msg_change"]</button>
+                        </div>
+                    </li>
+                }
+            </ul>
+        </div>
+    }
+
+    <div class="box">
+        <ul>
+            <li class="item pa-m">
+                <button class="btn-base" @onclick="SaveTask">@localizer["s_save"]</button>
+            </li>
+        </ul>
+    </div>
+
+    <div class="box">
+        <ul>
+            <li class="item">
+                <a href="javascript:void(0)" class="left-arrow" @onclick="() => SwitchToAsync(CommunicationView.Top)">
+                    @localizer["s_back"]
+                </a>
+            </li>
+        </ul>
+    </div>
+}
 
 @code{
     [Parameter]
     public bool EnableImagePreview { get; set; } = true;
+
+    /// <summary>进入子页面时通知外层隐藏通用「返回」，避免两个返回按钮叠在一起。</summary>
+    [Parameter]
+    public EventCallback<bool> OnSubViewChanged { get; set; }
+
+    private const int SetCount = 3;
+
+    private enum CommunicationView
+    {
+        Top,
+        Team,
+        Instant,
+        Solo,
+        Detail
+    }
+
+    private CommunicationView _view = CommunicationView.Top;
+
+    private enum DetailKind
+    {
+        Directions,
+        Start,
+        End
+    }
+
+    private DetailKind _detailKind = DetailKind.Directions;
+
+    private string _stampFilter = string.Empty;
+
+    private int _stampPage = 1;
+
+    private const int StampPageSize = 20;
+
+    private CommunicationView _modeView = CommunicationView.Team;
+
+    private bool _manualTab;
+
+    private int _setIndex;
+
+    private int _detailTab;
+
+    private Command _focused = Command.Up;
+
+    private string _directText = string.Empty;
+
+    private List<(uint Id, string Text)> _snapshot = new();
+
+    private sealed record DirectionRow(string Css, Command Command, CustomMessage Message);
+
+    private List<DirectionRow> Directions => new()
+    {
+        new("up", Command.Up, CurrentGroup.UpMessage),
+        new("down", Command.Down, CurrentGroup.DownMessage),
+        new("left", Command.Left, CurrentGroup.LeftMessage),
+        new("right", Command.Right, CurrentGroup.RightMessage),
+    };
+
+    private CustomMessageGroupSetting Setting => CustomizeCardContext.CustomMessageGroupSetting;
+
+    private List<CustomMessageGroup> CurrentSets => _modeView switch
+    {
+        CommunicationView.Team => Setting.TeamSets,
+        CommunicationView.Instant => Setting.InstantTeamSets,
+        _ => Setting.SoloSets
+    };
+
+    private int ActiveSetIndex
+    {
+        get => _modeView switch
+        {
+            CommunicationView.Team => Setting.TeamSetIndex,
+            CommunicationView.Instant => Setting.InstantTeamSetIndex,
+            _ => Setting.SoloSetIndex
+        };
+        set
+        {
+            switch (_modeView)
+            {
+                case CommunicationView.Team: Setting.TeamSetIndex = value; break;
+                case CommunicationView.Instant: Setting.InstantTeamSetIndex = value; break;
+                default: Setting.SoloSetIndex = value; break;
+            }
+        }
+    }
+
+    private CustomMessageGroup CurrentGroup
+    {
+        get
+        {
+            var sets = CurrentSets;
+            if (sets.Count == 0) return new CustomMessageGroup();
+            var index = Math.Clamp(_setIndex, 0, sets.Count - 1);
+            return sets[index];
+        }
+    }
+
+    private string CurrentGroupTitle => (_view == CommunicationView.Detail ? _modeView : _view) switch
+    {
+        CommunicationView.Team => localizer["communicationmessage_team"],
+        CommunicationView.Instant => localizer["communicationmessage_instant_team"],
+        _ => localizer["communicationmessage_solo"]
+    };
+
+    private string SetLabel => $"{localizer["msg_set_label"]} {_setIndex + 1}";
+
+    private string FocusedLabel => _focused switch
+    {
+        Command.Up => "↑",
+        Command.Down => "↓",
+        Command.Left => "←",
+        Command.Right => "→",
+        _ => _focused.ToString()
+    };
+
+    private CustomMessage TargetMessage => _detailKind == DetailKind.Directions ? FocusedMessage : DetailMessage;
+
+    private CustomMessage FocusedMessage => _focused switch
+    {
+        Command.Down => CurrentGroup.DownMessage,
+        Command.Left => CurrentGroup.LeftMessage,
+        Command.Right => CurrentGroup.RightMessage,
+        _ => CurrentGroup.UpMessage
+    };
+
+    private IReadOnlyList<GeneralPreview> StampPicker =>
+        StampDataService.BuildCommunicationStampPickerList(localizer["msg_stamp_disable"], localizer["msg_stamp_custom"]);
+
+    private string DisplayValue
+    {
+        get => Setting.AllowReceiveMessage ? "1" : "0";
+        set => Setting.AllowReceiveMessage = value == "1";
+    }
+
+    private string SendValue
+    {
+        get => Setting.CommandMessageAutoFlag ? "1" : "0";
+        set => Setting.CommandMessageAutoFlag = value == "1";
+    }
+
+    private string StampValue
+    {
+        get => Setting.PlayingStampFlag ? "1" : "0";
+        set => Setting.PlayingStampFlag = value == "1";
+    }
 
     private string[] CombinedTemplates =>
         CustomMessageTemplateService.GetMessageTemplates().OpenTemplates
@@ -88,6 +614,176 @@
             .Concat(CustomMessageTemplateService.GetMessageTemplates().ResultTemplates)
             .Distinct()
             .ToArray();
+
+    protected override async Task OnInitializedAsync()
+    {
+        await StampDataService.InitializeAsync();
+    }
+
+    private async Task SwitchToAsync(CommunicationView view)
+    {
+        if (view is CommunicationView.Team or CommunicationView.Instant or CommunicationView.Solo)
+        {
+            _modeView = view;
+            _setIndex = ActiveSetIndex;
+        }
+
+        _view = view;
+        _detailTab = 0;
+
+        await OnSubViewChanged.InvokeAsync(view != CommunicationView.Top);
+        await JS.InvokeVoidAsync("window.scrollTo", 0, 0);
+    }
+
+    private async Task OpenDetailAsync(Command command)
+    {
+        _focused = command;
+        _detailKind = DetailKind.Directions;
+        _directText = FocusedMessage.MessageText;
+        _snapshot = ScopeMessages.Select(x => (x.UniqueMessageId, x.MessageText)).ToList();
+        await SwitchToAsync(CommunicationView.Detail);
+    }
+
+    private async Task OpenDetailAsync(DetailKind kind)
+    {
+        _detailKind = kind;
+        _detailTab = 0;
+        _directText = DetailMessage.MessageText;
+        _snapshot = ScopeMessages.Select(x => (x.UniqueMessageId, x.MessageText)).ToList();
+        await SwitchToAsync(CommunicationView.Detail);
+    }
+
+    private List<CustomMessage> ScopeMessages => _detailKind switch
+    {
+        DetailKind.Start => new List<CustomMessage> { CurrentGroup.StartMessage },
+        DetailKind.End => new List<CustomMessage> { CurrentGroup.EndMessage },
+        _ => Directions.Select(x => x.Message).ToList()
+    };
+
+    private CustomMessage DetailMessage => _detailKind == DetailKind.End
+        ? CurrentGroup.EndMessage
+        : CurrentGroup.StartMessage;
+
+    private string DetailKindLabel => _detailKind switch
+    {
+        DetailKind.Start => localizer["communicationmessage_prebattle"],
+        DetailKind.End => localizer["communicationmessage_postbattle"],
+        _ => localizer["communicationmessage_inbattle"]
+    };
+
+    private IEnumerable<string> SelectableTemplates => CombinedTemplates
+        .Where(t => !string.IsNullOrWhiteSpace(t) && !t.Contains("自定义通讯") && !t.Contains("自定义文本"));
+
+    private List<GeneralPreview> FilteredStamps => StampPicker
+        .Where(s => s.Id > 1)
+        .Where(s => string.IsNullOrWhiteSpace(_stampFilter)
+                    || (s.Value ?? string.Empty).Contains(_stampFilter, StringComparison.OrdinalIgnoreCase)
+                    || s.Id.ToString().Contains(_stampFilter))
+        .ToList();
+
+    private int StampPageCount => Math.Max(1, (int)Math.Ceiling(FilteredStamps.Count / (double)StampPageSize));
+
+    private List<int> StampPageWindow
+    {
+        get
+        {
+            var total = StampPageCount;
+            var start = Math.Max(1, _stampPage - 2);
+            var end = Math.Min(total, start + 4);
+            start = Math.Max(1, end - 4);
+            return Enumerable.Range(start, end - start + 1).ToList();
+        }
+    }
+
+    private IEnumerable<GeneralPreview> PagedStamps =>
+        FilteredStamps.Skip((_stampPage - 1) * StampPageSize).Take(StampPageSize);
+
+    private void ResetStampPage() => _stampPage = 1;
+
+    private void GoStampPage(int page) => _stampPage = Math.Clamp(page, 1, StampPageCount);
+
+    private async Task DecideAsync()
+    {
+        await SwitchToAsync(_modeView);
+    }
+
+    private Task RevertAsync()
+    {
+        var messages = ScopeMessages;
+        for (var i = 0; i < messages.Count && i < _snapshot.Count; i++)
+        {
+            messages[i].UniqueMessageId = _snapshot[i].Id;
+            messages[i].MessageText = _snapshot[i].Text;
+        }
+
+        StateHasChanged();
+        return Task.CompletedTask;
+    }
+
+    private Task ResetAsync()
+    {
+        foreach (var message in ScopeMessages)
+        {
+            message.UniqueMessageId = 0;
+            message.MessageText = string.Empty;
+        }
+
+        StateHasChanged();
+        return Task.CompletedTask;
+    }
+
+    private void SetText(CustomMessage message, string? value)
+    {
+        message.MessageText = value ?? string.Empty;
+    }
+
+    private void ApplyTemplate(string template)
+    {
+        TargetMessage.MessageText = template;
+        TargetMessage.UniqueMessageId = 1;
+        StateHasChanged();
+    }
+
+    private void ApplyDirectText()
+    {
+        TargetMessage.MessageText = _directText;
+        TargetMessage.UniqueMessageId = 1;
+        StateHasChanged();
+    }
+
+    private void ApplyStamp(uint stampId)
+    {
+        TargetMessage.UniqueMessageId = stampId;
+        if (stampId <= 1) TargetMessage.MessageText = _directText;
+        else TargetMessage.MessageText = string.Empty;
+        StateHasChanged();
+    }
+
+    private void ApplyActiveSet()
+    {
+        ActiveSetIndex = _setIndex;
+        StateHasChanged();
+    }
+
+    private async Task EditAsync(CustomMessage message)
+    {
+        var parameters = new DialogParameters
+        {
+            { "MessageText", message.MessageText },
+            { "Templates", CombinedTemplates }
+        };
+
+        var dialog = await DialogService.ShowAsync<EditCommandMessageDialog>(localizer["msg_edit_title"], parameters, OPTIONS);
+        var result = await dialog.Result;
+
+        if (!result.Canceled && result.Data is string text)
+        {
+            message.MessageText = text;
+            StateHasChanged();
+        }
+    }
+
+    private static string TextOrDash(string? text) => string.IsNullOrWhiteSpace(text) ? "—" : text;
 
     string ConvertMessagePosition(MessagePosition messagePosition)
     {

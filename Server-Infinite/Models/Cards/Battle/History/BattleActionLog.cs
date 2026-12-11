@@ -19,6 +19,9 @@ public class BattleActionLog : BaseEntity
     
     [Required]
     public int CardId { get; set; }
+
+    /// <summary>动作所属的对局内槽位（1 = 自己，2 = 队友，3/4 = 敌方），与 BattlePerson.PlayerSlot 对应。</summary>
+    public int PlayerSlot { get; set; } = 0;
     
     [Required]
     public uint FrameTime { get; set; }

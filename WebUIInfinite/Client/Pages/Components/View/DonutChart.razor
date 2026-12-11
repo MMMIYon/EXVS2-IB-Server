@@ -35,8 +35,8 @@
         get
         {
             var style = new System.Text.StringBuilder();
-            style.Append("width:").Append(Size.ToString("0.#")).Append("px;");
-            style.Append("height:").Append(Size.ToString("0.#")).Append("px;");
+            // 宽高交给 CSS（100% + aspect-ratio），这里只限制上限，窄屏才能跟着缩。
+            style.Append("max-width:").Append(Size.ToString("0.#")).Append("px;");
             style.Append("background:").Append(Gradient()).Append(';');
             return style.ToString();
         }

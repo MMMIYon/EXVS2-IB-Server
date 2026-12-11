@@ -34,7 +34,8 @@ public class GetAllFavouriteMsCommandHandler : IRequestHandler<GetAllFavouriteMs
             .Include(x => x.MobileSuitDefaultTitle)
             .Include(x => x.MobileSuitTriadTitle)
             .Include(x => x.MobileSuitClassMatchTitle)
-            .Where(x => x.CardProfile == cardProfile)
+            // MstMobileSuitId == 0 是网站为了让 18 个槽位保持对齐而补的占位记录，不显示成一条收藏。
+            .Where(x => x.CardProfile == cardProfile && x.MstMobileSuitId != 0)
             .OrderBy(favouriteMs => favouriteMs.Id)
             .ToList()
             .Select(favouriteMs => new FavouriteMs
