@@ -4,30 +4,20 @@
 
 @inject IStickerService StickerService
 
-<div class="box">
-    <h3><p>@localizer["default_sticker"]</p></h3>
-    <ul>
-        <li class="pa-m">
-            <button class="btn-base" @onclick="SaveTask">@localizer["s_save"]</button>
-        </li>
-        <li class="pa-m">
-            <WebUIInfinite.Client.Pages.Components.Customize.Inner.StickerImageDisplaySettings
-                StickerDto="@CustomizeCardContext.DefaultStickerSetting"
-                EnableImagePreview="@EnableImagePreview"
-                ShowCostumePool="false"
-                ShowCutinImageUse="true"
-                UsePaperWrapper="true" />
-        </li>
-        <li class="pa-m">
-            <WebUIInfinite.Client.Pages.Components.Customize.Inner.StickerComponent
-                StickerDto="@CustomizeCardContext.DefaultStickerSetting"
-                EnableImagePreview="@EnableImagePreview"
-                Scope="DefaultSticker" />
-        </li>
-    </ul>
-</div>
+@* 预设贴纸：预览 + 姿势/背景/特效/服装/副背景/标签 入口 + 保存/取消/重置 *@
+<WebUIInfinite.Client.Pages.Components.Customize.Inner.StickerEditor
+    Sticker="@CustomizeCardContext.DefaultStickerSetting"
+    IsCommon="true"
+    CustomizeCardContext="@CustomizeCardContext"
+    EnableImagePreview="@EnableImagePreview"
+    SaveTask="SaveTask"
+    OnSubViewChanged="OnSubViewChanged" />
 
 @code{
     [Parameter]
     public bool EnableImagePreview { get; set; } = false;
+
+    /// <summary>进入子页时通知外层隐藏通用「返回」。</summary>
+    [Parameter]
+    public EventCallback<bool> OnSubViewChanged { get; set; }
 }

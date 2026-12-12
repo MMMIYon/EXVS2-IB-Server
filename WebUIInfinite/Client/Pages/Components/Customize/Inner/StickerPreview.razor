@@ -1,0 +1,264 @@
+@using WebUIInfinite.Shared.Dto.Common
+@using WebUIInfinite.Shared.Dto.Response
+@using WebUIInfinite.Client.Services.Name
+@using WebUIInfinite.Client.Services.MS
+@using WebUIInfinite.Client.Services.Sticker
+
+@inject IStickerService StickerService
+@inject INameService NameService
+@inject IMobileSuitDataService MobileSuitDataService
+
+@* 贴纸合成预览：普通尺寸与大图共用同一套图层 *@
+<div class="player-sticker-002 sticker-preview-box @LayoutClass @(TrackerIds.Count > 0 ? "has-trackers" : "") @(Large ? "is-large" : "")">
+    <div class="sticker-canvas">
+        <img class="sp-bg" src="@BackgroundPath" alt="" />
+        @if (LayoutIndex != 0)
+        {
+            <div class="sp-subbg-wrap">
+                <img class="sp-subbg" src="@SubBackgroundPath" alt=""
+                     onerror="this.onerror=null;this.style.display='none';" />
+            </div>
+        }
+        @if (IsMachinePart)
+        {
+            <div class="sp-pose-wrap">
+                <img class="sp-pose" src="@PosePath" alt=""
+                     onerror="this.onerror=null;this.src='@PoseFallbackPath';this.style.display='';" />
+            </div>
+        }
+        @if (IsMachinePart && LayoutIndex != 0)
+        {
+            <div class="sp-pilot-wrap">
+                <img class="sp-pilot" src="@PilotPath" alt=""
+                     onerror="this.onerror=null;this.src='@PilotFallbackPath';this.style.display='';" />
+            </div>
+        }
+        @if (Sticker.StickerEffectId > 0)
+        {
+            <img class="sp-effect" src="@EffectDisplayPath" alt="" />
+        }
+
+        <img class="sp-frame" src="@BorderPath" alt="" />
+
+        <img class="sp-name-bg" src="images/sticker/border/sticker_name_base.png" alt="" />
+        <div class="sp-name">@PlayerName</div>
+
+        @if (IsMachinePart)
+        {
+            <img class="sp-msname-bg" src="images/sticker/border/sticker_ms_name_base.png" alt="" />
+            <div class="sp-msbar">
+                <span class="mastery @MasteryClass"></span>
+                <span class="sp-msname">@MobileSuitName</span>
+            </div>
+        }
+
+        @if (TrackerIds.Count > 0)
+        {
+            <div class="sp-trackers">
+                @for (var i = 0; i < TrackerIds.Count; i++)
+                {
+                    var trackerId = TrackerIds[i];
+                    var kind = TrackerKindOf(trackerId);
+                    <div class="sp-tracker">
+                        @if (kind == TrackerKind.Title)
+                        {
+                            <img class="sp-tracker-bg" src="images/sticker/border/sticker_title_back.png" alt="" />
+                            var title = TitleForTracker(trackerId);
+                            <div class="sp-tracker-title">
+                                @if (title is not null && !string.IsNullOrWhiteSpace(title.CustomText))
+                                {
+                                    <span class="sp-tracker-title-text">@title.CustomText</span>
+                                }
+                                else
+                                {
+                                    <img class="sp-tracker-title-img" src="@($"images/title/texts/{title?.TextId ?? 0}.webp")" alt="" />
+                                }
+                            </div>
+                        }
+                        else if (kind == TrackerKind.PlayerLevel)
+                        {
+                            <img class="sp-tracker-level" src="@LevelPlatePath" alt="" />
+                            @if (BadgeId > 0)
+                            {
+                                <img class="sp-tracker-badge" src="@($"images/badge/{BadgeId}.webp")" alt="" />
+                            }
+                        }
+                        else if (kind == TrackerKind.ClassMatch)
+                        {
+                            @* 排位积分：只显示 class 图标，不要背景 *@
+                            <img class="sp-tracker-class" src="@ClassIconPath(trackerId)" alt="" />
+                        }
+                        else
+                        {
+                            <img class="sp-tracker-bg" src="images/sticker/border/sticker_number_back.png" alt="" />
+                            <img class="sp-tracker-logo" src="/images/sticker/tracker/0.webp" alt="" />
+                            <div class="sp-tracker-text">
+                                <span class="sp-tracker-name">@TrackerName(trackerId)</span>
+                                <span class="sp-tracker-value">@TrackerValue(trackerId)</span>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter]
+    public StickerDto Sticker { get; set; } = new();
+
+    [Parameter]
+    public uint MobileSuitId { get; set; }
+
+    [Parameter]
+    public bool IsMachinePart { get; set; }
+
+    [Parameter]
+    public bool Large { get; set; }
+
+    [Parameter]
+    public string PlayerName { get; set; } = string.Empty;
+
+    [Parameter]
+    public string MobileSuitName { get; set; } = string.Empty;
+
+    [Parameter]
+    public string MasteryClass { get; set; } = "blue0";
+
+    [Parameter]
+    public uint PlayerLevel { get; set; }
+
+    [Parameter]
+    public uint BadgeId { get; set; }
+
+    [Parameter]
+    public CardBattleSummary? Summary { get; set; }
+
+    [Parameter]
+    public Title? DefaultTitle { get; set; }
+
+    [Parameter]
+    public Title? SubTitle1 { get; set; }
+
+    [Parameter]
+    public Title? SubTitle2 { get; set; }
+
+    private enum TrackerKind
+    {
+        Stat, Title, PlayerLevel, ClassMatch
+    }
+
+    private int LayoutIndex => (int)Sticker.BasePanelId;
+
+    private string LayoutClass => $"layout-{(char)('a' + Math.Clamp(LayoutIndex, 0, 2))}";
+
+    private string BackgroundPath => $"images/sticker/background/{Sticker.StickerBackgroundId}.webp";
+
+    private string SubBackgroundPath => $"images/sticker/background/{Sticker.SubBackgroundId}.webp";
+
+    private string EffectDisplayPath => $"images/sticker/effect/display/{Sticker.StickerEffectId}.webp";
+
+    private string BorderPath => LayoutIndex switch
+    {
+        1 => "images/sticker/border/sticker_border2.png",
+        2 => "images/sticker/border/sticker_border3.png",
+        _ => "images/sticker/border/sticker_border1.png"
+    };
+
+    private uint CurrentPoseId => Sticker.PoseIds?.FirstOrDefault() ?? 0;
+
+    private string PosePath => $"images/sticker/poses/{MobileSuitId}_{CurrentPoseId}.webp";
+
+    private string PoseFallbackPath => $"images/sticker/ms/{MobileSuitId}_{CurrentPoseId}.webp";
+
+    private uint CurrentCostumeId => Sticker.CostumeIds?.FirstOrDefault() ?? 0;
+
+    /// <summary>布局C = Ex（觉醒特写），用 cut_in 目录；A/B 用普通驾驶员。</summary>
+    private string PilotDirectory => LayoutIndex == 2 ? "images/pilots/cut_in" : "images/pilots";
+
+    private string PilotPath => $"{PilotDirectory}/{MobileSuitId}_{CurrentCostumeId}.webp";
+
+    private string PilotFallbackPath => $"{PilotDirectory}/{MobileSuitId}_0.webp";
+
+    private string LevelPlatePath => $"images/player_level/{Math.Min(PlayerLevel, 1000)}.webp";
+
+    private List<uint> TrackerIds =>
+        new[] { Sticker.Tracker1, Sticker.Tracker2, Sticker.Tracker3 }.Where(x => x > 0).ToList();
+
+    private TrackerKind TrackerKindOf(uint trackerId) =>
+        StickerService.GetTrackerTypeById(trackerId)?.Type switch
+        {
+            9 => TrackerKind.Title,
+            4 => TrackerKind.PlayerLevel,
+            5 or 6 => TrackerKind.ClassMatch,
+            _ => TrackerKind.Stat
+        };
+
+    private Title? TitleForTracker(uint trackerId) => trackerId switch
+    {
+        101 => SubTitle1,
+        102 => SubTitle2,
+        _ => DefaultTitle
+    };
+
+    private string TrackerName(uint trackerId)
+    {
+        var type = StickerService.GetTrackerTypeById(trackerId);
+        var name = type is null ? string.Empty : NameService.GetLocalizedName(type);
+
+        if (name.StartsWith('[') && name.IndexOf(']') is var end && end > 0)
+        {
+            name = name[(end + 1)..].Trim();
+        }
+
+        return name;
+    }
+
+    private string TrackerValue(uint trackerId)
+    {
+        if (Summary is null)
+        {
+            return string.Empty;
+        }
+
+        var ms = Summary.MobileSuits.FirstOrDefault(x => x.MstMobileSuitId == MobileSuitId);
+        var stat = Summary.Statistics;
+
+        return trackerId switch
+        {
+            1 => Summary.Total.BattleCount.ToString("N0"),
+            2 => Summary.Total.WinCount.ToString("N0"),
+            3 => stat.GivenDamage.ToString("N0"),
+            4 => stat.EnemyDefeatedCount.ToString("N0"),
+            5 => stat.TenConsecutiveWinCount.ToString("N0"),
+            6 => stat.NoDamageBattleCount.ToString("N0"),
+            7 => stat.ExBurstDamage.ToString("N0"),
+            8 => $"{Summary.Total.WinRate:0.0}%",
+            12 => (ms?.BattleCount ?? 0).ToString("N0"),
+            13 => (ms?.WinCount ?? 0).ToString("N0"),
+            14 => (ms?.GivenDamage ?? 0).ToString("N0"),
+            15 => (ms?.EnemyDefeatedCount ?? 0).ToString("N0"),
+            16 => (ms?.TenConsecutiveWinCount ?? 0).ToString("N0"),
+            17 => (ms?.NoDamageBattleCount ?? 0).ToString("N0"),
+            18 => (ms?.ExBurstDamage ?? 0).ToString("N0"),
+            19 => $"{ms?.WinRate ?? 0:0.0}%",
+            20 => Summary.Total.BattleCount.ToString("N0"),
+            22 => $"{Summary.ClassMatchSolo.WinRate:0.0}%",
+            25 => $"{ms?.WinRate ?? 0:0.0}%",
+            _ => string.Empty
+        };
+    }
+
+    private string ClassIconPath(uint trackerId)
+    {
+        var info = trackerId == 11 ? Summary?.TeamClass : Summary?.SoloClass;
+
+        if (info is null || info.ClassId == 0)
+        {
+            return "images/class/0_0.webp";
+        }
+
+        return $"images/class/{info.ClassId}_{info.Grade}.webp";
+    }
+}

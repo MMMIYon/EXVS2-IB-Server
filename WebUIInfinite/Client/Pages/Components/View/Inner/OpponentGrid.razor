@@ -11,10 +11,10 @@
 @{
     var mobileSuitId = BattleHistoryPlayer.MobileSuitId;
     var skinId = BattleHistoryPlayer.SkinId;
-    var mobileSuitPath = $"images/mobile_suits/history/opponent/{mobileSuitId}_{skinId}.webp";
+    var mobileSuitPath = $"images/mobilesuit/recordcard/{mobileSuitId}_{skinId}.webp";
     var mobileSuit = MobileSuitDataService.GetMobileSuitById(mobileSuitId);
     var masteryLevel = FamiliarityDataService.ResolveMsFamiliarity(BattleHistoryPlayer.Mastery);
-    var masteryImagePath = $"images/mastery/mobile_suit/{masteryLevel.Id}.webp";
+    var masteryImagePath = $"images/mobilesuit/mastery/{masteryLevel.Id}.webp";
 }
 
 <div class="official-player-row">

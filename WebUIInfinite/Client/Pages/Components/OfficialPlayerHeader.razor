@@ -6,9 +6,9 @@
 
 <div class="myp-player-wrap official-header">
     <div class="official-header-art">
-        <img class="official-header-bg" src="images/sticker/background/169.png" alt="" />
-        <img class="official-header-ms" src="@MobileSuitPosePath"
-             onerror="this.onerror=null;this.src='images/sticker/ms/1_0.png';" alt="" />
+        @* 机体大图直接用官方 recordcard（自带背景），不再单独叠加背景图 *@
+        <img class="official-header-ms" src="@MobileSuitRecordPath"
+             onerror="this.onerror=null;this.src='@MobileSuitFallbackPath';" alt="" />
     </div>
 
     <div class="myp-player-data">
@@ -65,7 +65,9 @@
     [Parameter]
     public required OfficialPlayerHeaderDto Header { get; set; }
 
-    private string MobileSuitPosePath => $"images/sticker/ms/{Header.FavouriteMsId}_{Header.PoseId}.png";
+    private string MobileSuitRecordPath => $"images/mobilesuit/recordcard/{Header.FavouriteMsId}_0.webp";
+
+    private string MobileSuitFallbackPath => $"images/mobilesuit/{Header.FavouriteMsId}_0.webp";
 
     private string MobileSuitName => NameService.GetMobileSuitName(Header.FavouriteMsId);
 
@@ -74,7 +76,7 @@
         get
         {
             var mastery = FamiliarityDataService.ResolveMsFamiliarity(Header.MasteryPoint);
-            return $"images/mastery/mobile_suit/{mastery.Id}.webp";
+            return $"images/mobilesuit/mastery/{mastery.Id}.webp";
         }
     }
 
@@ -82,18 +84,18 @@
 
     private string MobileSuitRate => FormatRate(Header.MsWin, Header.MsBattle);
 
-    private string SoloClassPlateImage => ClassPlateImage(Header.SoloClassId, false);
+    private string SoloClassPlateImage => ClassPlateImage(Header.SoloClassId, Header.SoloGrade, false);
 
     private string? SoloClassGradeImage => ClassGradeImage(Header.SoloClassId, Header.SoloGrade, false);
 
-    private string TeamClassPlateImage => ClassPlateImage(Header.TeamClassId, true);
+    private string TeamClassPlateImage => ClassPlateImage(Header.TeamClassId, Header.TeamGrade, true);
 
     private string? TeamClassGradeImage => ClassGradeImage(Header.TeamClassId, Header.TeamGrade, true);
 
     /// <summary>
     /// 阶级底板图：ClassId 0 = NOT SET (01)，1..4 = 大段 (02..05)。队伍不显示 01 段。
     /// </summary>
-    private static string ClassPlateImage(uint classId, bool isTeam)
+    private static string ClassPlateImage(uint classId, int grade, bool isTeam)
     {
         if (classId == 0)
         {
@@ -101,7 +103,8 @@
         }
 
         var tier = ResolveTier(classId, isTeam);
-        return $"images/class/rank_class_{(tier + 1):00}.png";
+        var gradeName = grade >= 11 ? (tier >= 4 ? "11" : "10") : Math.Clamp(grade, 1, 10).ToString();
+        return $"images/class/{tier}_{gradeName}.webp";
     }
 
     /// <summary>
@@ -114,10 +117,7 @@
             return null;
         }
 
-        var tier = ResolveTier(classId, isTeam);
-        var gradeName = grade >= 11 ? "inf" : Math.Clamp(grade, 1, 10).ToString();
-
-        return $"images/class/grade/{tier:00}_{gradeName}.png";
+        return null;
     }
 
     private static int ResolveTier(uint classId, bool isTeam)

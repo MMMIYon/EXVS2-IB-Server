@@ -1057,15 +1057,18 @@
     width: 100%;
     max-width: 100%;
     height: auto;
-    aspect-ratio: 878 / 720;
+    aspect-ratio: 768 / 700;
     overflow: hidden;
     background: #000;
 }
 .official-header-art {
+    /* 上沿对齐 myp_ui_header_name 顶部(0%)，下沿对齐 myp_ui_name_mastery 底部(82.5%+16%=98.5%) */
     position: absolute;
-    inset: 0;
+    left: 0;
+    top: 0;
     width: 100%;
-    height: 100%;
+    height: 100.06%;
+    overflow: hidden;
 }
 .official-header-bg {
     position: absolute;
@@ -1081,8 +1084,8 @@
     inset: 0;
     width: 100%;
     height: 100%;
-    object-fit: contain;
-    object-position: center;
+    object-fit: cover;
+    object-position: center top;
 }
 .official-header-plv {
     display: flex;
@@ -1120,20 +1123,10 @@
 }
 /* ---------- 官方战绩页头图：位置微调 ---------- */
 .official-header {
-    aspect-ratio: 878 / 624;
+    aspect-ratio: 768 / 700;
 }
 .official-header .myp-record-title-wrap {
     top: 11%;
-}
-.official-header .myp-name-mastery {
-    top: 77.5%;
-}
-.official-header-ms {
-    top: 22%;
-    bottom: 22.5%;
-    height: auto;
-    object-fit: contain;
-    object-position: center;
 }
 .official-header + h2 {
     margin-top: 8px;
@@ -1213,10 +1206,11 @@
 }
 .official-plv-badge {
     position: absolute;
-    left: 13%;
-    top: 25%;
-    width: 30.8%;
+    left: 0;
+    top: 0;
+    width: 100%;
     height: auto;
+    pointer-events: none;
 }
 .official-plv-text {
     position: absolute;
@@ -1624,4 +1618,341 @@ ul.official-pie-grid.official-pie-grid-2 {
     width: auto;
     max-width: none;
     pointer-events: none;
+}
+/* =====================================================================
+   窄屏（手机）自适应：让战绩页的固定字号 / 固定环图 / 固定网格随宽度收缩
+   ===================================================================== */
+.official-donut {
+    width: 100%;
+    max-width: 132px;
+    aspect-ratio: 1 / 1;
+}
+.official-scoretot {
+    flex-wrap: wrap;
+    gap: 6px 10px;
+}
+.official-scoretot-num {
+    font-size: clamp(2rem, 8vw, 3.4rem);
+}
+.official-statline dt {
+    flex: 0 1 clamp(46px, 16vw, 70px);
+}
+.official-statline-cell {
+    font-size: clamp(1.3rem, 4.6vw, 1.9rem);
+}
+ul.official-pie-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.official-classplate-img {
+    width: 100%;
+    max-width: 150px;
+}
+
+@media (max-width: 560px) {
+    /* 三图并排改成两列，环图跟着单元格缩 */
+    ul.official-pie-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+    .official-pie-title {
+        font-size: 1.05rem;
+        min-height: 2.4em;
+    }
+    .official-pie-legend li {
+        font-size: 1rem;
+    }
+
+    /* 行式战绩：标签收窄、数字缩字号 */
+    .official-statline {
+        gap: 6px;
+    }
+    .official-statline dt {
+        flex-basis: 46px;
+        font-size: 1.25rem;
+    }
+    .official-statline dd {
+        gap: 6px;
+    }
+    .official-statline-unit {
+        font-size: 1rem;
+    }
+
+    /* 明细行 */
+    .official-detailline dt {
+        font-size: 1.25rem;
+    }
+    .official-detailline dd {
+        font-size: 1.35rem;
+    }
+
+    /* 机体别战绩表：取消固定列宽，缩略图缩小，表头允许换行 */
+    .official-table-fixed {
+        table-layout: auto;
+    }
+    .official-table-fixed colgroup col {
+        width: auto !important;
+    }
+    .official-table-fixed th {
+        white-space: normal;
+        font-size: 1rem;
+        padding: 6px 3px;
+    }
+    .official-table-fixed td {
+        padding: 6px 3px;
+    }
+    .official-table-clickable .official-ms-cell img {
+        width: 46px;
+    }
+    .official-ms-cell {
+        gap: 6px;
+    }
+
+    /* 机体详情页头图与段位牌 */
+    .official-mshero-img {
+        width: 96px;
+    }
+    .official-classplate-row {
+        gap: 8px;
+    }
+    .official-classplate-grade {
+        height: 30%;
+    }
+}
+/* ---------- 窄屏修正（第二轮）：表格列宽、名称省略、统计表字号 ---------- */
+.official-statline dt {
+    white-space: nowrap;
+}
+.official-ms-name {
+    min-width: 0;
+}
+.official-ms-cell {
+    min-width: 0;
+}
+
+@media (max-width: 560px) {
+    /* 机体别战绩表：保持 fixed 布局，但重新分配列宽 */
+    .official-table-fixed {
+        table-layout: fixed;
+    }
+    .official-table-fixed colgroup col:nth-child(1) { width: 36% !important; }
+    .official-table-fixed colgroup col:nth-child(2) { width: 15% !important; }
+    .official-table-fixed colgroup col:nth-child(3) { width: 10% !important; }
+    .official-table-fixed colgroup col:nth-child(4) { width: 21% !important; }
+    .official-table-fixed colgroup col:nth-child(5) { width: 13% !important; }
+    .official-table-fixed colgroup col:nth-child(6) { width: 5% !important; }
+    .official-table-fixed th {
+        font-size: 0.95rem;
+    }
+    .official-table-fixed td {
+        font-size: 1.15rem;
+    }
+    .official-table-clickable .official-ms-cell img {
+        width: 40px;
+    }
+
+    /* 四模式统计表（非 fixed）也缩小一档，避免表头折成两行 */
+    .official-table {
+        font-size: 1.15rem;
+    }
+    .official-table th,
+    .official-table td {
+        padding: 6px 3px;
+    }
+}
+@media (max-width: 560px) {
+    /* 机体别战绩表：再收一档字号，给各列留呼吸空间 */
+    .official-table-fixed th {
+        font-size: 0.85rem;
+    }
+    .official-table-fixed td {
+        font-size: 1rem;
+    }
+    .official-table-fixed colgroup col:nth-child(1) { width: 34% !important; }
+    .official-table-fixed colgroup col:nth-child(2) { width: 15% !important; }
+    .official-table-fixed colgroup col:nth-child(3) { width: 10% !important; }
+    .official-table-fixed colgroup col:nth-child(4) { width: 20% !important; }
+    .official-table-fixed colgroup col:nth-child(5) { width: 16% !important; }
+    .official-table-fixed colgroup col:nth-child(6) { width: 5% !important; }
+    .official-table-clickable .official-ms-cell img {
+        width: 36px;
+    }
+    .official-table-clickable .official-ms-cell {
+        gap: 4px;
+    }
+}
+
+/* 环图为奇数个时（3 个图 / 2 列布局），最后一个居中占满一行 */
+@media (max-width: 560px) {
+    ul.official-pie-grid > li:last-child:nth-child(odd) {
+        grid-column: 1 / -1;
+        width: 50%;
+        justify-self: center;
+    }
+}
+/* =====================================================================
+   第三轮窄屏修正：机体名字号、熟练度徽章、玩家等级图
+   ===================================================================== */
+
+/* 机体名：字号随视口缩放，不再固定 */
+.official-ms-name {
+    font-size: clamp(0.85rem, 2.6vw, 1.05rem);
+}
+
+/* 熟练度徽章：整张图按容器等比缩放（宽高一起），不再写死 height */
+.official-mastery-icon {
+    display: block;
+    width: 100%;
+    max-width: 72px;
+    height: auto;
+    margin: 0 auto;
+}
+
+/* 玩家等级：数字与标签跟着底板一起缩（原来是固定 13px / 18px） */
+.official-plv-label {
+    height: clamp(7px, 2.1vw, 13px);
+}
+.official-plv-digit {
+    height: clamp(9px, 3vw, 18px);
+}
+
+/* 机体详情页的徽章与机体名 */
+.official-mshero-badges img {
+    height: clamp(14px, 3.6vw, 22px);
+}
+.official-mshero-name {
+    font-size: clamp(1.3rem, 4.6vw, 1.8rem);
+}
+
+@media (max-width: 520px) {
+    /* 窄屏优先隐藏机体名，把宽度让给数值列 */
+    .official-ms-name {
+        display: none;
+    }
+    .official-table-fixed colgroup col:nth-child(1) { width: 24% !important; }
+    .official-table-fixed colgroup col:nth-child(2) { width: 18% !important; }
+    .official-table-fixed colgroup col:nth-child(3) { width: 12% !important; }
+    .official-table-fixed colgroup col:nth-child(4) { width: 24% !important; }
+    .official-table-fixed colgroup col:nth-child(5) { width: 17% !important; }
+    .official-table-fixed colgroup col:nth-child(6) { width: 5% !important; }
+
+    .official-mastery-icon {
+        max-width: 56px;
+    }
+}
+@media (max-width: 340px) {
+    /* 极窄屏：行式战绩再收一档，避免 9px 溢出 */
+    .official-statline {
+        gap: 4px;
+    }
+    .official-statline dt {
+        flex-basis: 40px;
+        font-size: 1.15rem;
+    }
+    .official-statline dd {
+        gap: 4px;
+    }
+    .official-statline-cell {
+        font-size: 1.25rem;
+    }
+    .official-statline-unit {
+        font-size: 0.9rem;
+    }
+}
+/* =====================================================================
+   第四轮：头图内部改为与官方一致的 vw 缩放
+   （头图里的 .num1/.num2/.num3 本来就是 2.9vw，只有机体名和等级数字是固定值）
+   ===================================================================== */
+
+/* 机体名：跟随头图一起缩，并在容器内省略 */
+.official-header-ms-name {
+    font-size: clamp(0.75rem, 3.7vw, 1.4rem);
+    min-width: 0;
+    max-width: 100%;
+    line-height: 1.15;
+}
+.myp-name-mastery .myp-ms-name-img {
+    /* 容器只有 23% 高，比一行字还矮；不能 clip，否则字形上下被切 */
+    align-items: center;
+    overflow: visible;
+}
+
+/* 玩家等级：数字/标签改为按视口缩放（原来 13px / 18px 固定），并放宽数字带 */
+.official-plv-label {
+    height: clamp(4px, 1.6vw, 10px);
+    margin-right: 1px;
+}
+.official-plv-digit {
+    height: clamp(5px, 2.25vw, 14px);
+}
+.official-plv-text {
+    left: 43%;
+    right: 4%;
+}
+/* ---------- 首页信息栏里的语言切换 ---------- */
+.official-info-lang {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border-top: 1px solid rgba(0, 200, 230, 0.15);
+    padding-top: 10px;
+    margin-top: 4px;
+}
+.official-info-lang-label {
+    color: #9fd8e8;
+    font-size: 1.4rem;
+}
+.official-info-lang .official-lang-select {
+    font-size: 1.3rem;
+    padding: 4px 8px;
+    max-width: 62%;
+}
+/* ---------- 信息栏位标题里的语言切换（标题居中、下拉靠右） ---------- */
+.official-info-head {
+    position: relative;
+}
+.official-info-lang {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: block;
+    gap: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+.official-info-lang .official-lang-select {
+    font-size: 1.2rem;
+    padding: 3px 6px;
+    max-width: 110px;
+}
+
+/* ---------- 新闻详情正文：保留换行 ---------- */
+.official-news-body {
+    white-space: pre-wrap;
+    line-height: 1.75;
+    font-size: 1.4rem;
+}
+/* =====================================================================
+   新闻分类配色（对齐官方：更新红 / 活动黄 / 公告橙 / 其他灰）
+   ===================================================================== */
+.official-news-badge {
+    color: #fff;
+}
+.official-news-badge.update {
+    background: #e33;
+    color: #fff;
+}
+.official-news-badge.event {
+    background: #fc0;
+    color: #000;
+}
+.official-news-badge.notice {
+    background: #f60;
+    color: #fff;
+}
+.official-news-badge.other {
+    background: #555;
+    color: #fff;
 }

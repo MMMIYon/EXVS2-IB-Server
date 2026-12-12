@@ -1,0 +1,1642 @@
+/* 首页菜单分组（对战记录 / 社交） */
+.menu-section {
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top: 1px dashed #3a5a5a;
+}
+
+.menu-section-title {
+    margin: 0 0 6px;
+    color: #6fd0d0;
+    font-size: 13px;
+    letter-spacing: 1px;
+}
+
+.menu-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.menu-links > li > a {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 6px;
+    background: #142c2c;
+    color: #bfe8e8;
+    font-size: 13px;
+    text-decoration: none;
+    box-shadow: 1px 1px 1px #ffffff12 inset, -1px -1px 1px #000 inset;
+}
+
+.menu-links > li > a:hover {
+    background: #1d4a4a;
+    color: #fff;
+}
+
+.menu-links > li.disabled > a {
+    color: #666;
+    background: #16201f;
+    pointer-events: none;
+}
+
+/* 偏好机体：Snow 风格的 18 槽网格 */
+.favms-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+}
+
+.favms-slot {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.favms-slot-label {
+    margin: 0;
+    padding: 3px 0;
+    border-radius: 3px;
+    background: #cfe9f5;
+    color: #123;
+    font-size: 12px;
+    font-weight: 700;
+    text-align: center;
+}
+
+.favms-slot-img-wrap {
+    position: relative;
+    background: #000;
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+.favms-slot-img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+}
+
+.favms-slot-name {
+    margin: 0;
+    color: #cfe9f5;
+    font-size: 12px;
+    line-height: 1.2;
+    text-align: center;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.favms-slot-actions {
+    display: flex;
+    gap: 4px;
+}
+
+.favms-slot-actions > button {
+    flex: 1 1 auto;
+}
+
+.favms-slot.empty .favms-slot-img {
+    opacity: .55;
+    filter: saturate(.6);
+}
+
+@media (max-width: 600px) {
+    .favms-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+/* 站点导航（保持原菜单层级 + Snow 新增入口第二行） */
+.site-nav {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    width: 100%;
+    background: linear-gradient(180deg, #1b1b1b, #101010);
+    border-bottom: 1px solid #333;
+    box-shadow: 0 2px 6px #0006;
+}
+
+.site-nav-inner {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 4px 8px;
+}
+
+.site-nav-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.site-nav-row > li {
+    flex: 0 0 auto;
+}
+
+.site-nav-row > li > a {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border-radius: 6px;
+    color: #d8d8d8;
+    font-size: 13px;
+    line-height: 1.2;
+    text-decoration: none;
+    background: #232323;
+    box-shadow: 1px 1px 1px #ffffff1a inset, -1px -1px 1px #000 inset;
+}
+
+.site-nav-row > li > a p {
+    margin: 0;
+}
+
+.site-nav-row > li > a:hover {
+    background: #3a3a1a;
+    color: #ffe680;
+}
+
+.site-nav-row > li > a.active {
+    background: #4a4a12;
+    color: #fff;
+    box-shadow: 0 0 0 1px #d6c34a inset;
+}
+
+.site-nav-row > li.disabled > a {
+    color: #555;
+    background: #1a1a1a;
+    pointer-events: none;
+}
+
+.site-nav-row-snow {
+    margin-top: 4px;
+    padding-top: 4px;
+    border-top: 1px dashed #3a3a3a;
+}
+
+.site-nav-row-snow > li > a {
+    background: #1a2a2a;
+    color: #b7d8d8;
+}
+
+.site-nav-row-snow > li > a:hover {
+    background: #204040;
+    color: #aef;
+}
+
+.site-nav-label {
+    padding: 0 6px;
+    color: #8a8a8a;
+    font-size: 12px;
+    letter-spacing: 1px;
+}
+
+/* 对局记录页 */
+.record-day-list > li,
+.record-battle-list > li {
+    cursor: pointer;
+}
+
+.record-battle-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.record-win {
+    color: #7fd4ff;
+    font-weight: 700;
+}
+
+.record-lose {
+    color: #ff8a8a;
+    font-weight: 700;
+}
+
+/* 单场详情：四人卡片 */
+.battle-players {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 8px;
+}
+
+.battle-player {
+    padding: 8px;
+    border-radius: 8px;
+    background: #1b1b1b;
+    box-shadow: 1px 1px 1px #ffffff14 inset, -1px -1px 1px #000 inset;
+}
+
+.battle-player.slot-1 { box-shadow: 0 0 0 1px #4a8fd6 inset; }
+.battle-player.slot-2 { box-shadow: 0 0 0 1px #4ad68f inset; }
+.battle-player.slot-3,
+.battle-player.slot-4 { box-shadow: 0 0 0 1px #d65a4a inset; }
+
+.battle-player-name {
+    font-weight: 700;
+    color: #fff;
+}
+
+.battle-player-slot {
+    display: inline-block;
+    min-width: 22px;
+    margin-right: 6px;
+    padding: 0 5px;
+    border-radius: 4px;
+    background: #333;
+    color: #ddd;
+    font-size: 12px;
+    text-align: center;
+}
+
+/* 单场详情：双轨时间轴 */
+.battle-timeline {
+    position: relative;
+    padding: 10px 0 6px;
+}
+
+.battle-timeline-track {
+    position: relative;
+    height: 26px;
+    margin: 6px 0;
+    border-radius: 4px;
+    background: #111;
+    box-shadow: inset 0 0 0 1px #2c2c2c;
+}
+
+.battle-timeline-track-label {
+    position: absolute;
+    left: 4px;
+    top: 5px;
+    color: #888;
+    font-size: 11px;
+    pointer-events: none;
+}
+
+.battle-timeline-axis {
+    position: relative;
+    height: 16px;
+    margin-top: 2px;
+    border-top: 1px solid #2c2c2c;
+}
+
+.battle-timeline-tick {
+    position: absolute;
+    top: 0;
+    width: 1px;
+    height: 100%;
+    background: #222;
+}
+
+.battle-timeline-tick-label {
+    position: absolute;
+    top: 2px;
+    transform: translateX(-50%);
+    color: #777;
+    font-size: 10px;
+    white-space: nowrap;
+}
+
+.battle-timeline-item {
+    position: absolute;
+    top: 50%;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    box-shadow: 0 0 4px #0008;
+}
+
+.battle-timeline-item.slot-1 { background: #4a8fd6; }
+.battle-timeline-item.slot-2 { background: #4ad68f; }
+.battle-timeline-item.slot-3 { background: #d65a4a; }
+.battle-timeline-item.slot-4 { background: #d6a34a; }
+
+.battle-timeline-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 4px;
+    color: #bbb;
+    font-size: 12px;
+}
+
+.battle-timeline-legend i {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-right: 4px;
+    border-radius: 50%;
+}
+
+.battle-flag-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.battle-flag {
+    padding: 2px 8px;
+    border-radius: 10px;
+    background: #2a2a2a;
+    color: #ffd76a;
+    font-size: 12px;
+}
+
+/* Snow 偏好机体弹窗与空图占位辅助样式 */
+.ms-favorite-list .item-icon-img.no-image {
+    opacity: 0.45;
+    filter: saturate(0.5);
+}
+
+.snow-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1400;
+    background: rgba(0, 0, 0, 0.72);
+    display: flex;
+    /* 往上靠：页面很长时不必先滚到中间才能看到弹窗 */
+    align-items: flex-start;
+    justify-content: center;
+    padding: 12px 16px;
+    overflow-y: auto;
+}
+
+.snow-modal-panel {
+    width: 100%;
+    max-width: 560px;
+    max-height: calc(100vh - 24px);
+    overflow-y: auto;
+}
+
+.snow-burst-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+}
+
+.snow-burst-option {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 10px 6px;
+}
+
+.snow-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+/* 官方全机体一览筛选弹窗与分页辅助样式 */
+.official-filter-cost-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+}
+
+.official-filter-series-grid {
+    /* 弹窗里同时有 COST/系列/关键字/按钮，网格再高就会把底部按钮顶出视口 */
+    max-height: 168px;
+    overflow-y: auto;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+}
+
+.official-filter-tile {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid #2b677a;
+    background: #0c2c38;
+    color: #d8f4ff;
+    border-radius: 4px;
+    padding: 6px 4px;
+    font-size: 12px;
+    line-height: 1.3;
+    text-align: center;
+    cursor: pointer;
+}
+
+.official-filter-tile.selected {
+    border-color: #00e9ff;
+    background: #145e78;
+    box-shadow: 0 0 8px rgba(0, 233, 255, 0.45);
+    color: #fff;
+}
+
+.page-send li a.disabled {
+    pointer-events: none;
+}
+
+/* 修复 18 槽偏好机体末尾一项被 Snow 样式拉成 width:100% 导致副16/副17错位 */
+.box .ms-favorite-list {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    justify-content: initial;
+}
+
+.box .ms-favorite-list .item,
+.box .ms-favorite-list .item:last-of-type {
+    width: auto !important;
+    margin: 0;
+}
+
+.box .ms-favorite-list .item::after,
+.box .ms-favorite-list .item:last-of-type::after {
+    width: 90% !important;
+    padding-bottom: 2.824% !important;
+}
+
+/* 只去掉浏览器原生下箭头，保留官方样式自带的箭头贴图 */
+.system_mslistbox .select-box select {
+    -webkit-appearance: none !important;
+    -moz-appearance: none !important;
+    appearance: none !important;
+    background-image: none !important;
+}
+
+.system_mslistbox .select-box select::-ms-expand {
+    display: none !important;
+}
+
+/* 通信消息：贴图选择网格（沿用机体选择卡的样式） */
+.stamp-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 8px;
+}
+
+.stamp-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 8px;
+    border: 1px solid rgba(0, 200, 255, 0.25);
+    border-radius: 6px;
+    background: rgba(0, 40, 60, 0.35);
+}
+
+.stamp-cell.selected {
+    border-color: #ffd400;
+    box-shadow: 0 0 0 1px #ffd400 inset;
+}
+
+.stamp-cell .item-icon-img {
+    width: 100%;
+    max-height: 72px;
+    object-fit: contain;
+}
+
+.stamp-cell .btn-base.thin {
+    width: 100%;
+    padding: 4px 0;
+    font-size: 12px;
+}
+/* 通信消息 detail：头部标签、选中边框、贴图列表 */
+.msg-badges {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin: 6px 0;
+}
+
+.input-txt.focused {
+    border-color: #ffd400 !important;
+    box-shadow: 0 0 0 1px #ffd400 inset;
+}
+
+.stamp-list {
+    display: block;
+}
+
+.stamp-list.selected {
+    border: 1px solid #ffd400;
+    box-shadow: 0 0 0 1px #ffd400 inset;
+}
+
+.stamp-list .normal-title-img {
+    width: 85%;
+}
+
+.stamp-list .normal-title-img img {
+    width: 100%;
+    max-height: 96px;
+    object-fit: contain;
+}
+
+.stamp-list .message-text {
+    font-size: 13px;
+    line-height: 1.4;
+}
+
+.stamp-list .select-message {
+    display: inline-block;
+    width: 100%;
+    text-align: center;
+}
+/* 通信消息：分页条 */
+.page-send ul {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 4px;
+    margin: 10px 0;
+}
+
+.page-send ul li a {
+    display: inline-block;
+    min-width: 30px;
+    text-align: center;
+}
+.page-send ul li {
+    width: auto;
+    flex: 0 0 auto;
+    min-width: 30px;
+}
+
+.page-send ul li a.active {
+    font-weight: bold;
+    color: #ffd400;
+}
+/* 通信消息：方向输入框内的贴图预览 */
+.stamp-field {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.stamp-field-img {
+    height: 42px;
+    max-width: 120px;
+    object-fit: contain;
+    border-radius: 4px;
+    background: rgba(0, 0, 0, 0.25);
+}
+
+/* 分页按钮等宽、无中间空隙 */
+.page-send ul {
+    gap: 0;
+}
+
+.page-send ul li a {
+    display: block;
+    padding: 4px 10px;
+    min-width: 34px;
+}
+/* 通信消息：贴图内嵌在输入框/展示框里 */
+.stamp-inline {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 4px 10px;
+    border: 2px solid #2a7f96;
+    border-radius: 4px;
+    background: rgba(0, 0, 0, 0.75);
+    box-sizing: border-box;
+}
+
+.stamp-inline.focused {
+    border-color: #ffd400;
+    box-shadow: 0 0 0 1px #ffd400 inset;
+}
+
+.stamp-inline-img {
+    height: 28px;
+    max-width: 96px;
+    object-fit: contain;
+    flex: 0 0 auto;
+}
+
+.stamp-inline-input {
+    flex: 1 1 auto;
+    min-width: 0;
+    background: transparent;
+    border: 0;
+    outline: none;
+    color: #ffffff;
+    font-size: 15px;
+    line-height: 1.4;
+}
+
+.stamp-inline-text {
+    flex: 1 1 auto;
+    min-width: 0;
+    color: #ffffff;
+    font-size: 15px;
+    line-height: 1.4;
+    word-break: break-all;
+}
+/* 通信消息：框内有贴图时撑高，且只显示贴图 */
+.stamp-inline.has-stamp {
+    min-height: 62px;
+    padding: 6px 10px;
+}
+
+.stamp-inline.has-stamp .stamp-inline-img {
+    height: 46px;
+    max-width: 220px;
+}
+
+.stamp-inline-input[readonly] {
+    cursor: default;
+}
+
+.stamp-inline-input[readonly]:focus {
+    outline: none;
+}
+/* 训练设置：觉醒图标与名称左对齐 */
+.burst-line {
+    justify-content: flex-start;
+    gap: 8px;
+}
+/* 锁定标记样式：预览图限高 */
+.marker-row-img {
+    display: block;
+    margin: 0 auto;
+    max-height: 150px;
+    width: auto;
+    max-width: 100%;
+}
+/* ===== 布局修正 ===== */
+/* pc-style 里 .wrap{left:50%;margin-left:-378px} 是按旧版 756px 宽度算的，
+   实际宽度 606px，导致整体偏左；改用 translateX 居中，宽度变化也不会歪 */
+.wrap {
+    left: 50%;
+    /* pc-style 的 -378px 是按 756px 宽度算的，实际 606px，-303px 正好居中。
+       这里不用 transform：transform 会让 .wrap 成为 fixed 定位的包含块，
+       导致内部弹窗（筛选面板等）以整页高度居中而不是视口居中。 */
+    margin-left: -303px !important;
+    transform: none !important;
+}
+
+/* 首页 logo 头图顶到框的顶部（Snow 的移动端规则 100vw/4vw 会覆盖，这里强制桌面值） */
+.site-logo {
+    width: 100% !important;
+    height: auto !important;
+    margin-top: 0 !important;
+    margin-bottom: 24px !important;
+}
+
+/* 领航员好感度心形：使用 images/common/mastery_navi.png（7 行竖排精灵） */
+.mastery-navi {
+    background-image: url(../images/common/mastery_navi.png) !important;
+    background-repeat: no-repeat !important;
+    background-size: 100% 700% !important;
+}
+
+.mastery-navi.hart0 { background-position-y: 0% !important; }
+.mastery-navi.hart1 { background-position-y: 16.66% !important; }
+.mastery-navi.hart2 { background-position-y: 33.33% !important; }
+.mastery-navi.hart3 { background-position-y: 50% !important; }
+.mastery-navi.hart4 { background-position-y: 66.66% !important; }
+.mastery-navi.hart5 { background-position-y: 83.33% !important; }
+.mastery-navi.master { background-position-y: 100% !important; }
+
+/* 机师服装列表（Snow 的 costume-preview-row 结构，官方 CSS 里没有，这里补齐） */
+.costume-preview-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.costume-ms-preview {
+    width: 16%;
+    flex: 0 0 auto;
+}
+
+.costume-pilot-preview {
+    width: 30%;
+    flex: 0 0 auto;
+}
+
+.costume-preview-details {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.costume-ms-preview img,
+.costume-pilot-preview img {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+
+.costume-pilot-name {
+    font-size: 1.4rem;
+    color: #cfefff;
+    margin: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.costume-preview-actions {
+    margin-top: 4px;
+}
+
+.costume-preview-actions .btn-base {
+    width: 100%;
+}
+
+/* BGM 选择弹窗：内容区自己滚动，高度与筛选面板一致（不再被 dialog 截断） */
+.official-dialog-body {
+    /* 不设 min-height：弹窗高度跟随内容（和机体筛选面板一致，不出现大片空白）；
+       超过视口可容纳量时在内部滚动 */
+    max-height: calc(100vh - 100px);
+    overflow-y: auto;
+}
+
+
+/* MudDialog 默认 max-height 约 90vh，会把 BGM 弹窗压得比机体筛选面板矮；统一到面板高度 */
+.mud-dialog {
+    max-height: calc(100vh - 24px) !important;
+}
+
+
+/* BGM 筛选面板没有 COST 区块，把系列网格放高，整体高度与机体筛选面板一致 */
+.snow-modal-panel.filter-panel.bgm-panel .official-filter-series-grid {
+    max-height: clamp(96px, calc(100vh - 410px), 264px);
+}
+
+/* 筛选面板：面板本身不滚动，系列网格高度随视口收缩，保证底部按钮始终可见 */
+.snow-modal-panel.filter-panel {
+    overflow: hidden;
+}
+
+.snow-modal-panel.filter-panel .official-filter-series-grid {
+    max-height: clamp(96px, calc(100vh - 500px), 264px);
+}
+
+
+/* 筛选面板内容压缩：小窗口下也不用滚动就能看到底部按钮 */
+.snow-modal-panel.filter-panel .box > ul > li {
+    padding: 8px 12px;
+}
+
+.snow-modal-panel.filter-panel h4 {
+    margin-bottom: 4px;
+}
+
+.snow-modal-panel.filter-panel .mb-ll {
+    margin-bottom: 6px;
+}
+
+.snow-modal-panel.filter-panel .my-m {
+    margin-top: 6px;
+    margin-bottom: 6px;
+}
+
+.snow-modal-panel.filter-panel .official-filter-cost-grid {
+    gap: 4px;
+}
+
+
+/* 贴纸预览：底图 + 副背景 + 姿势 + 驾驶员 + 特效 叠加，点击放大 */
+.sticker-preview-box {
+    position: relative;
+    width: 100%;
+    /* 贴纸素材是 960x540（16:9），预览用同一比例，背景/特效/边框才能完全重合 */
+    aspect-ratio: 16 / 9;
+    background: #001b22;
+    border: 1px solid rgba(0, 200, 230, .5);
+    overflow: hidden;
+    cursor: zoom-in;
+}
+
+.sticker-preview-box .sp-layer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.sticker-preview-box .sp-subbg {
+    z-index: 1;
+    opacity: .9;
+}
+
+.sticker-preview-box .sp-pose,
+.sticker-preview-box .sp-pilot {
+    z-index: 2;
+}
+
+.sticker-preview-box .sp-effect {
+    z-index: 3;
+    pointer-events: none;
+    object-fit: fill;
+}
+
+.sticker-preview-box .sp-bg {
+    object-fit: fill;
+}
+
+/* 玩家名 */
+.sticker-preview-box .sp-name {
+    position: absolute;
+    z-index: 4;
+    top: 8.5%;
+    left: 58%;
+    width: 34.5%;
+    text-align: right;
+    font-size: 2.2rem;
+    font-weight: 700;
+    line-height: 1.2;
+    color: #fff;
+    text-shadow: 0 0 4px #000, 0 0 2px #000, 0 0 6px #000;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    pointer-events: none;
+}
+
+/* 机体名 + 熟练度栏 */
+.sticker-preview-box .sp-msbar {
+    position: absolute;
+    z-index: 4;
+    top: 74.2%;
+    left: 10%;
+    width: 46%;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    pointer-events: none;
+}
+
+.sticker-preview-box .sp-msbar .mastery {
+    flex: 0 0 auto;
+    width: 26%;
+    padding-bottom: 7%;
+}
+
+.sticker-preview-box .sp-msname {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: 1.7rem;
+    font-weight: 700;
+    line-height: 1;
+    color: #fff;
+    text-shadow: 0 0 4px #000, 0 0 2px #000;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* 标签图（最多 3 个，横向排列） */
+.sticker-preview-box .sp-trackers {
+    position: absolute;
+    z-index: 4;
+    top: 71.5%;
+    left: 7%;
+    width: 80%;
+    height: 16%;
+    pointer-events: none;
+}
+
+.sticker-preview-box .sp-tracker {
+    position: absolute;
+    top: 0;
+    height: 100%;
+    width: 33%;
+}
+
+.sticker-preview-box .sp-tracker:nth-child(1) { left: 0; }
+.sticker-preview-box .sp-tracker:nth-child(2) { left: 33.5%; }
+.sticker-preview-box .sp-tracker:nth-child(3) { left: 67%; }
+
+.sticker-preview-box .sp-tracker img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: fill;
+}
+
+.sticker-preview-box .sp-tracker .sp-tracker-bg {
+    z-index: 0;
+}
+
+/* 游戏图标放左侧，不铺满整个底板 */
+.sticker-preview-box .sp-tracker .sp-tracker-logo {
+    inset: auto 55% 0 0;
+    width: 45%;
+    height: 100%;
+    object-fit: contain;
+    z-index: 1;
+}
+
+.sticker-preview-box .sp-tracker-text {
+    position: absolute;
+    z-index: 2;
+    top: 0;
+    left: 46%;
+    right: 4%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #fff;
+    text-shadow: 0 0 3px #000, 0 0 1px #000;
+}
+
+.sticker-preview-box .sp-tracker-name {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* 布局 A / B / C：名字与机体栏的位置不同 */
+/* 玩家名位置固定，布局只切换边框样式 */
+
+
+/* 名字底板 / 机体名底板 / 边框 */
+.sticker-preview-box .sp-plate {
+    position: absolute;
+    z-index: 3;
+    pointer-events: none;
+}
+
+.sticker-preview-box .sp-name-bg {
+    top: 8.5%;
+    left: 58%;
+    width: 34.5%;
+}
+
+.sticker-preview-box .sp-msname-bg {
+    top: 72.5%;
+    left: 8%;
+    width: 50.5%;
+}
+
+.sticker-preview-box .sp-frame {
+    z-index: 5;
+    pointer-events: none;
+    object-fit: fill;
+}
+
+
+
+
+/* ===== 玩家贴纸预览（官方 960x540 画布：背景 840x432 居中 + 边框补齐） ===== */
+.sticker-preview-box {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: #001b22;
+    border: 1px solid rgba(0, 200, 230, .5);
+    overflow: hidden;
+    cursor: zoom-in;
+}
+
+.sticker-preview-box .sticker-canvas {
+    position: absolute;
+    inset: 0;
+}
+
+.sticker-preview-box .sticker-canvas > img {
+    position: absolute;
+}
+
+/* 背景 / 副背景 / 姿势 / 驾驶员：840x432 居中 */
+.sticker-preview-box .sp-bg,
+.sticker-preview-box .sp-subbg,
+.sticker-preview-box .sp-pose,
+.sticker-preview-box .sp-pilot {
+    left: 6.25%;
+    top: 10%;
+    width: 87.5%;
+    height: 80%;
+}
+
+.sticker-preview-box .sp-bg { object-fit: fill; z-index: 0; }
+.sticker-preview-box .sp-subbg {
+    /* 官方 sub-bg：left/top 0，宽度 100%，高度按图片比例 */
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: auto;
+    object-fit: fill;
+    z-index: 1;
+}
+.sticker-preview-box .sp-pose,
+.sticker-preview-box .sp-pilot { object-fit: contain; z-index: 2; }
+
+/* 特效 / 边框：960x540 整画布 */
+.sticker-preview-box .sp-effect,
+.sticker-preview-box .sp-frame {
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: fill;
+    pointer-events: none;
+}
+
+.sticker-preview-box .sp-effect { z-index: 3; }
+.sticker-preview-box .sp-frame { z-index: 6; }
+
+/* 名字底板 / 机体名底板 */
+.sticker-preview-box .sp-name-bg {
+    left: 58%;
+    top: 14%;
+    width: 34.5%;
+    /* 名字底板在名字下一层（第二顶层） */
+    z-index: 8;
+    pointer-events: none;
+}
+
+.sticker-preview-box .sp-msname-bg {
+    left: 8%;
+    top: 72.5%;
+    width: 50.5%;
+    z-index: 4;
+    pointer-events: none;
+}
+
+/* 玩家名 */
+.sticker-preview-box .sp-name {
+    position: absolute;
+    /* 最高层（其次为名字底板 8、标签 7、边框 6） */
+    z-index: 9;
+    top: 14%;
+    left: 58%;
+    width: 34.5%;
+    aspect-ratio: 337 / 50;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-size: 1rem;
+    font-weight: 700;
+    color: #fff;
+    text-shadow: 0 0 4px #000, 0 0 2px #000;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    pointer-events: none;
+}
+
+/* 机体名 + 熟练度 */
+.sticker-preview-box .sp-msbar {
+    position: absolute;
+    z-index: 5;
+    top: 74%;
+    left: 8%;
+    width: 50.5%;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    pointer-events: none;
+}
+
+.sticker-preview-box .sp-msbar .mastery {
+    flex: 0 0 auto;
+    width: 26%;
+    padding-bottom: 7%;
+}
+
+.sticker-preview-box .sp-msname {
+    width: 100%;
+    font-size: 1.3rem;
+    font-weight: 700;
+    line-height: 1;
+    color: #fff;
+    text-align: center;
+    text-shadow: 0 0 4px #000, 0 0 2px #000;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* 标签图 */
+.sticker-preview-box .sp-trackers {
+    position: absolute;
+    z-index: 7;
+    top: 71.5%;
+    left: 7%;
+    width: 80%;
+    height: 16%;
+    pointer-events: none;
+}
+
+.sticker-preview-box .sp-tracker {
+    position: absolute;
+    top: 0;
+    height: 100%;
+    width: 33%;
+}
+
+.sticker-preview-box .sp-tracker:nth-child(1) { left: 0; }
+.sticker-preview-box .sp-tracker:nth-child(2) { left: 33.5%; }
+.sticker-preview-box .sp-tracker:nth-child(3) { left: 67%; }
+
+.sticker-preview-box .sp-tracker img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: fill;
+}
+
+.sticker-preview-box .sp-tracker .sp-tracker-bg { z-index: 0; }
+
+.sticker-preview-box .sp-tracker .sp-tracker-logo {
+    inset: auto 55% 0 0;
+    width: 45%;
+    height: 100%;
+    object-fit: contain;
+    z-index: 1;
+}
+
+.sticker-preview-box .sp-tracker-text {
+    position: absolute;
+    z-index: 2;
+    top: 0;
+    left: 46%;
+    right: 4%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #fff;
+    text-shadow: 0 0 3px #000, 0 0 1px #000;
+}
+
+.sticker-preview-box .sp-tracker-name {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* 部件页签：禁用态灰掉 */
+.sticker-tabs label.disabled {
+    opacity: .45;
+    pointer-events: none;
+}
+
+
+/* 标签：称号 / 玩家等级 内容 */
+.sticker-preview-box .sp-tracker-title,
+.sticker-preview-box .sp-tracker-title-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.sticker-preview-box .sp-tracker-title {
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4%;
+}
+
+.sticker-preview-box .sp-tracker-title-img {
+    object-fit: contain;
+}
+
+.sticker-preview-box .sp-tracker-title-text {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #fff;
+    text-shadow: 0 0 3px #000, 0 0 1px #000;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.sticker-preview-box .sp-tracker-level {
+    position: absolute;
+    z-index: 1;
+    left: 2%;
+    top: 10%;
+    height: 80%;
+    width: 62%;
+    object-fit: contain;
+}
+
+.sticker-preview-box .sp-tracker-badge {
+    position: absolute;
+    z-index: 1;
+    right: 4%;
+    top: 8%;
+    height: 84%;
+    width: 30%;
+    object-fit: contain;
+}
+
+
+/* 有标签时：机体名/熟练度上移、缩小并居中 */
+.sticker-preview-box.has-trackers .sp-msname-bg {
+    top: 60%;
+}
+
+.sticker-preview-box.has-trackers .sp-msbar {
+    top: 61%;
+    left: 8%;
+    width: 50.5%;
+    align-items: flex-start;
+    text-align: center;
+}
+
+.sticker-preview-box.has-trackers .sp-msname {
+    width: 100%;
+    font-size: 1.3rem;
+    text-align: center;
+}
+
+/* 玩家等级标签：底板留边，等级与徽章缩到板内 */
+.sticker-preview-box .sp-tracker-level {
+    z-index: 1;
+    left: 4%;
+    top: 18%;
+    height: 64%;
+    width: 40%;
+    object-fit: contain;
+}
+
+.sticker-preview-box .sp-tracker-badge {
+    z-index: 1;
+    right: 4%;
+    top: 18%;
+    height: 64%;
+    width: 40%;
+    object-fit: contain;
+}
+
+
+/* 贴纸选项图框：图片按框缩放，避免大图溢出 */
+.sticker-wrap {
+    position: relative;
+    width: 100%;
+    height: 0;
+    padding-bottom: 66%;
+}
+
+.sticker-wrap .sticker-wrap-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+
+/* ===== 布局 B / C：边框把区域分成左右两块 ===== */
+/* 左区（背景 + 机体）与右区（副背景 + 驾驶员）的分割多边形（960x540 坐标系） */
+.sticker-preview-box.layout-b .sp-subbg {
+    clip-path: polygon(70.3% 10%, 94% 10%, 94% 84%, 90% 90%, 68.2% 89.8%, 59.9% 68.5%);
+}
+
+.sticker-preview-box.layout-c .sp-subbg {
+    clip-path: polygon(70.3% 10%, 94% 10%, 94% 84%, 90% 90%, 68.2% 89.8%, 49% 34.3%);
+}
+
+/* 机体：布局A 按边框内轮廓裁掉溢出部分；B/C 左移 20%（6.25% - 20% = -13.75%）并只占左区 */
+.sticker-preview-box .sp-pose {
+    clip-path: polygon(16% 10%, 94% 10%, 94% 72%, 84% 90%, 6% 90%, 6% 28%);
+}
+
+.sticker-preview-box.layout-b .sp-pose,
+.sticker-preview-box.layout-c .sp-pose {
+    left: -13.75%;
+}
+
+.sticker-preview-box.layout-b .sp-pose {
+    clip-path: polygon(6.25% 10%, 70.3% 10%, 59.9% 68.5%, 68.2% 89.8%, 6.25% 90%);
+}
+
+.sticker-preview-box.layout-c .sp-pose {
+    clip-path: polygon(6.25% 10%, 70.3% 10%, 49% 34.3%, 68.2% 89.8%, 6.25% 90%);
+}
+
+/* 驾驶员：右区 */
+.sticker-preview-box.layout-b .sp-pilot {
+    clip-path: polygon(70.3% 10%, 94% 10%, 94% 90%, 68.2% 89.8%, 59.9% 68.5%);
+}
+
+.sticker-preview-box.layout-c .sp-pilot {
+    top: 10.2% !important;
+    left: 48.32% !important;
+    width: 45.5% !important;
+    height: 79.6% !important;
+    object-fit: contain !important;
+    clip-path: polygon(48% 0%, 100% 0%, 100% 80%, 80% 100%, 48% 100%, 0% 31%) !important;
+}
+
+
+/* ===== 机体 / 驾驶员：按官方 clip-path，机体图放进 960x540 画布并留边框 ===== */
+.sticker-preview-box .sp-pose-wrap {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    clip-path: polygon(16% 10%, 94% 10%, 94% 72%, 84% 90%, 6% 90%, 6% 28%);
+}
+
+.sticker-preview-box .sp-pose-wrap .sp-pose {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+/* 布局B/C：机体左移 20%，并只占左区 */
+/* 布局B/C 机体的裁切仍以边框轮廓为准，不沿中间分割线裁 */
+.sticker-preview-box.layout-b .sp-pose-wrap,
+.sticker-preview-box.layout-c .sp-pose-wrap {
+    clip-path: polygon(16% 10%, 94% 10%, 94% 72%, 84% 90%, 6% 90%, 6% 28%);
+}
+
+.sticker-preview-box.layout-b .sp-pose-wrap .sp-pose,
+.sticker-preview-box.layout-c .sp-pose-wrap .sp-pose {
+    left: -15%;
+}
+
+/* 驾驶员：外层裁切（右区），内部图片右移 20% */
+.sticker-preview-box .sp-pilot-wrap {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+}
+
+/* 驾驶员：用官方驾驶员轮廓裁切，同样不沿中间分割线裁 */
+.sticker-preview-box.layout-b .sp-pilot-wrap,
+.sticker-preview-box.layout-c .sp-pilot-wrap {
+    clip-path: polygon(33.5% 0%, 74% 0%, 74% 75%, 57.5% 100%, 30% 100%, 19.5% 70.75%);
+}
+
+.sticker-preview-box .sp-pilot-wrap .sp-pilot {
+    position: absolute;
+    left: 25%;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+
+/* ===== 官方贴纸图层几何（clip-path 挂在被偏移的图片上，与官方 CSS 一致） ===== */
+/* 机体：布局A */
+.sticker-preview-box .sp-pose {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    clip-path: polygon(16% 10%, 94% 10%, 94% 72%, 84% 90%, 6% 90%, 6% 28%);
+}
+
+/* 机体：布局B（带驾驶员） */
+.sticker-preview-box.layout-b .sp-pose {
+    left: -11.5%;
+    clip-path: polygon(27.5% 9.5%, 17.5% 27.5%, 17.5% 90%, 79% 90%, 71% 68.5%, 81.5% 9.5%);
+}
+
+/* 机体：布局C（Ex驾驶员） */
+.sticker-preview-box.layout-c .sp-pose {
+    left: -15.64%;
+    clip-path: polygon(31.5% 9.5%, 86.5% 9.5%, 63.5% 34.5%, 86.5% 90%, 21.5% 90%, 21.5% 27.5%);
+}
+
+/* 驾驶员：布局B（默认） */
+.sticker-preview-box .sp-pilot {
+    position: absolute;
+    top: 16%;
+    left: 48.2%;
+    width: 62.5%;
+    height: 74%;
+    object-fit: contain;
+    clip-path: polygon(33.5% 0%, 74% 0%, 74% 75%, 57.5% 100%, 30% 100%, 19.5% 70.75%);
+}
+
+/* 驾驶员：布局C（Ex） */
+.sticker-preview-box.layout-c .sp-pilot {
+    top: 10.2% !important;
+    left: 48.32% !important;
+    width: 45.5% !important;
+    height: 79.6% !important;
+    object-fit: contain !important;
+    clip-path: polygon(48% 0%, 100% 0%, 100% 80%, 80% 100%, 48% 100%, 0% 31%) !important;
+}
+
+/* 副背景：布局B */
+.sticker-preview-box.layout-b .sp-subbg {
+    clip-path: polygon(100% 9%, 100% 90%, 68% 90%, 60% 68%, 70% 9%);
+}
+
+/* 副背景：布局C */
+.sticker-preview-box.layout-c .sp-subbg {
+    clip-path: polygon(100% 9.5%, 100% 90%, 70% 90%, 48.5% 34%, 72% 9.5%);
+}
+
+/* 外层容器只负责定位，不再裁切 */
+.sticker-preview-box .sp-pose-wrap,
+.sticker-preview-box .sp-pilot-wrap {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    clip-path: none;
+}
+
+.sticker-preview-box .sp-pose-wrap .sp-pose,
+.sticker-preview-box .sp-pilot-wrap .sp-pilot {
+    position: absolute;
+}
+
+
+/* ===== 最终覆盖：贴纸图层（官方几何，强制生效） ===== */
+.sticker-preview-box .sp-pose-wrap,
+.sticker-preview-box .sp-pilot-wrap {
+    clip-path: none !important;
+    overflow: visible;
+}
+
+.sticker-preview-box .sp-pose-wrap .sp-pose,
+.sticker-preview-box .sp-pilot-wrap .sp-pilot {
+    position: absolute !important;
+}
+
+/* 机体 */
+.sticker-preview-box .sp-pose {
+    left: 0 !important;
+    top: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: contain !important;
+    clip-path: polygon(16% 10%, 94% 10%, 94% 72%, 84% 90%, 6% 90%, 6% 28%) !important;
+}
+
+.sticker-preview-box.layout-b .sp-pose {
+    left: -11.5% !important;
+    clip-path: polygon(27.5% 9.5%, 17.5% 27.5%, 17.5% 90%, 79% 90%, 71% 68.5%, 81.5% 9.5%) !important;
+}
+
+.sticker-preview-box.layout-c .sp-pose {
+    left: -15.64% !important;
+    clip-path: polygon(31.5% 9.5%, 86.5% 9.5%, 63.5% 34.5%, 86.5% 90%, 21.5% 90%, 21.5% 27.5%) !important;
+}
+
+/* 驾驶员 */
+.sticker-preview-box .sp-pilot {
+    top: 16% !important;
+    left: 48.2% !important;
+    width: 62.5% !important;
+    height: 74% !important;
+    object-fit: contain !important;
+    clip-path: polygon(33.5% 0%, 74% 0%, 74% 75%, 57.5% 100%, 30% 100%, 19.5% 70.75%) !important;
+}
+
+.sticker-preview-box.layout-c .sp-pilot {
+    top: 10.2% !important;
+    left: 48.32% !important;
+    width: 45.5% !important;
+    height: 79.6% !important;
+    object-fit: contain !important;
+    clip-path: polygon(48% 0%, 100% 0%, 100% 80%, 80% 100%, 48% 100%, 0% 31%) !important;
+}
+
+/* 副背景：wrapper 固定在画布上做右区裁剪，图片与主背景同尺寸同位置 */
+.sticker-preview-box .sp-subbg-wrap {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+}
+
+.sticker-preview-box.layout-b .sp-subbg-wrap {
+    clip-path: polygon(100% 9%, 100% 90%, 68% 90%, 60% 68%, 70% 9%) !important;
+}
+
+.sticker-preview-box.layout-c .sp-subbg-wrap {
+    clip-path: polygon(100% 9.5%, 100% 90%, 70% 90%, 48.5% 34%, 72% 9.5%) !important;
+}
+
+.sticker-preview-box .sp-subbg-wrap .sp-subbg {
+    position: absolute !important;
+    left: 6.25% !important;
+    top: 10% !important;
+    width: 87.5% !important;
+    height: 80% !important;
+    object-fit: fill !important;
+    clip-path: none !important;
+}
+
+/* 布局C 驾驶员不再缩小，尺寸和布局B一致（仅轮廓不同） */
+.sticker-preview-box.layout-c .sp-pilot {
+    top: 10.2% !important;
+    left: 48.32% !important;
+    width: 45.5% !important;
+    height: 79.6% !important;
+    object-fit: contain !important;
+    clip-path: polygon(48% 0%, 100% 0%, 100% 80%, 80% 100%, 48% 100%, 0% 31%) !important;
+}
+
+
+/* 贴纸全屏预览：显示拼接后的整张大图 */
+.sticker-zoom-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    background: rgba(0, 0, 0, .88);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+}
+
+.sticker-zoom-panel {
+    width: min(92vw, 1100px);
+}
+
+.sticker-zoom-panel .sticker-preview-box {
+    cursor: zoom-out;
+    border-color: rgba(0, 200, 230, .8);
+}
+
+/* 大图里文字按比例放大 */
+.sticker-preview-box.is-large .sp-name {
+    font-size: 2rem;
+}
+
+.sticker-preview-box.is-large .sp-msname {
+    font-size: 2.6rem;
+}
+
+.sticker-preview-box.is-large .sp-tracker-text {
+    font-size: 2rem;
+}
+
+.sticker-preview-box.is-large .sp-tracker-title-text {
+    font-size: 2.2rem;
+}
+
+/* 排位积分：只显示 class 图标 */
+.sticker-preview-box .sp-tracker-class {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    z-index: 1;
+}
+
+.sticker-preview-box .sp-tracker-value {
+    font-size: 1.6rem;
+    font-weight: 700;
+}
+
+
+/* ===== 贴纸层级：背景 → 边框 → 机体/驾驶员 → 特效 → 文字/标签 ===== */
+.sticker-preview-box .sp-bg { z-index: 0 !important; }
+.sticker-preview-box .sp-subbg-wrap { z-index: 1 !important; }
+.sticker-preview-box .sp-frame { z-index: 2 !important; }
+.sticker-preview-box .sp-pose-wrap,
+.sticker-preview-box .sp-pilot-wrap { z-index: 3 !important; }
+.sticker-preview-box .sp-effect { z-index: 4 !important; }
+.sticker-preview-box .sp-msname-bg { z-index: 5 !important; }
+.sticker-preview-box .sp-msbar { z-index: 6 !important; }
+.sticker-preview-box .sp-name-bg { z-index: 7 !important; }
+.sticker-preview-box .sp-name { z-index: 8 !important; }
+.sticker-preview-box .sp-trackers { z-index: 9 !important; }
+
+

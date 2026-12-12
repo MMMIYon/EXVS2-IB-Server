@@ -70,7 +70,7 @@ else if (_summary is not null)
                                 <tr @onclick="() => OpenMobileSuit(ms.MstMobileSuitId)">
                                     <td>
                                         <div class="official-ms-cell">
-                                            <img src="images/mobile_suits/@(ms.MstMobileSuitId).webp" alt="" />
+                                            <img src="images/mobilesuit/@(ms.MstMobileSuitId)_0.webp" alt="" />
                                             <span class="official-ms-name" title="@msName">@msName</span>
                                         </div>
                                     </td>
@@ -78,7 +78,7 @@ else if (_summary is not null)
                                     <td style="text-align:center">@ms.WinCount</td>
                                     <td style="text-align:center">@FormatRate(ms.WinRate)</td>
                                     <td style="text-align:center">
-                                        <img class="official-mastery-icon" src="images/mastery/mobile_suit/@(mastery.Id).webp" alt="" />
+                                        <img class="official-mastery-icon" src="images/mobilesuit/mastery/@(mastery.Id).webp" alt="" />
                                     </td>
                                     <td class="official-table-chevron">›</td>
                                 </tr>
@@ -309,7 +309,7 @@ else if (_summary is not null)
         @<div class="official-classplate">
             <p class="official-classplate-label">@label</p>
             <div class="official-classplate-img">
-                <img src="@ClassPlateImage(record?.ClassId ?? 0, isTeam)" alt="" />
+                <img src="@ClassPlateImage(record?.ClassId ?? 0, record?.Grade ?? 10, isTeam)" alt="" />
                 @if (ClassGradeImage(record?.ClassId ?? 0, record?.Grade ?? 10, isTeam) is { } gradeImage)
                 {
                     <img class="official-classplate-grade" src="@gradeImage" alt="" />
@@ -321,7 +321,7 @@ else if (_summary is not null)
             </p>
         </div>;
 
-    private static string ClassPlateImage(uint classId, bool isTeam)
+    private static string ClassPlateImage(uint classId, int grade, bool isTeam)
     {
         if (classId == 0)
         {
@@ -329,7 +329,8 @@ else if (_summary is not null)
         }
 
         var tier = ResolveTier(classId, isTeam);
-        return $"images/class/rank_class_{(tier + 1):00}.png";
+        var gradeName = grade >= 11 ? (tier >= 4 ? "11" : "10") : Math.Clamp(grade, 1, 10).ToString();
+        return $"images/class/{tier}_{gradeName}.webp";
     }
 
     private static string? ClassGradeImage(uint classId, int grade, bool isTeam)
@@ -339,10 +340,7 @@ else if (_summary is not null)
             return null;
         }
 
-        var tier = ResolveTier(classId, isTeam);
-        var gradeName = grade >= 11 ? "inf" : Math.Clamp(grade, 1, 10).ToString();
-
-        return $"images/class/grade/{tier:00}_{gradeName}.png";
+        return null;
     }
 
     private static int ResolveTier(uint classId, bool isTeam)

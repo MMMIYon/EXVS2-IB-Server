@@ -27,7 +27,7 @@
 
                     <div class="item pa-s @(hasData ? "has-data" : "")">
                         <p class="status-badge mt-s mb-ss fz-ss">@SlotLabel(slot)</p>
-                        <img src="@($"images/mobile_suits/{msId}.webp")"
+                        <img src="@($"images/mobilesuit/{msId}_0.webp")"
                              alt="@(hasData ? NameService.GetMobileSuitName(msId) : "")"
                              class="lazy item-icon-img @(hasData ? "" : "no-image")" />
                         <button type="button" class="btn-base thin" @onclick="() => OpenSlotDetail(slot)">修改</button>
@@ -51,7 +51,7 @@ else if (_view == FavMsView.Detail)
             <div class="item pa-m">
                 <div class="ds-fx fx-va-c mt-ss">
                     <div class="w20 mr-ss">
-                        <img src="@($"images/mobile_suits/{current.MsId}.webp")"
+                        <img src="@($"images/mobilesuit/{current.MsId}_0.webp")"
                              alt="@(current.MsId > 0 ? NameService.GetMobileSuitName(current.MsId) : "")"
                              class="lazy item-icon-img @(current.MsId == 0 ? "no-image" : "")" />
                         @if (current.MsId > 0)
@@ -136,7 +136,7 @@ else if (_view == FavMsView.SelectMs)
             <li class="item pa-m">
                 <div class="ds-fx fx-va-s mt-ss">
                     <div class="w20 mr-ss">
-                        <img src="@($"images/mobile_suits/{current.MsId}.webp")"
+                        <img src="@($"images/mobilesuit/{current.MsId}_0.webp")"
                              alt="@(current.MsId > 0 ? NameService.GetMobileSuitName(current.MsId) : "")"
                              class="lazy item-icon-img @(current.MsId == 0 ? "no-image" : "")" />
                         @if (current.MsId > 0)
@@ -189,7 +189,7 @@ else if (_view == FavMsView.Bgm)
             <li class="item pa-m">
                 <div class="ds-fx fx-va-c mt-m">
                     <div class="w20 mr-ss">
-                        <img src="@($"images/mobile_suits/{current.MsId}.webp")"
+                        <img src="@($"images/mobilesuit/{current.MsId}_0.webp")"
                              alt="@(current.MsId > 0 ? NameService.GetMobileSuitName(current.MsId) : "")"
                              class="lazy item-icon-img" />
                     </div>

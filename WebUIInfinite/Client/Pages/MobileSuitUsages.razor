@@ -64,7 +64,7 @@ else
                                 </HeaderContent>
                                 <RowTemplate>
                                     @{
-                                        var mobileSuitImagePath = $"images/mobile_suits/{context.Id}.webp";
+                                        var mobileSuitImagePath = $"images/mobilesuit/{context.Id}_0.webp";
                                         var lang = Thread.CurrentThread.CurrentCulture.Name;
                                         var msName = context.Value;
                                         if (lang == "ja") { msName = context.ValueJP; }
@@ -91,7 +91,7 @@ else
                                     <MudTd DataLabel="@localizer["server_mobile_suit_usages_table_cost"]" Style="text-align: center;" Class="cursor-pointer my-auto">
                                         @if (context.Id > 0)
                                         {
-                                            var costPath = $"images/cost/{context.Cost}.webp";
+                                            var costPath = $"images/common/cost/{context.Cost}.webp";
                                             <div class="d-flex flex-grow-1 gap-4">
                                                 <div class="d-flex flex-none my-auto mx-auto">
                                                     <MudImage ObjectPosition="ObjectPosition.Center" Src="@costPath" Fluid="true" Width="85" ObjectFit="ObjectFit.Cover" />

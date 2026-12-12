@@ -1,93 +1,43 @@
 @using WebUIInfinite.Shared.Dto.Common
 @using WebUIInfinite.Client.Services.Sticker
-@using WebUIInfinite.Shared.Dto.Group
-@using WebUIInfinite.Client.Services.Common
-@using WebUIInfinite.Client.Services.MS
 @using WebUIInfinite.Client.Services.Name
-@using WebUIInfinite.Client.Services.Selector
-@using System.Linq.Expressions
-@using WebUIInfinite.Client.Pages.Dialogs
 @inherits BasicCustomizeComponent
 
 @inject IStickerService StickerService
 @inject INameService NameService
-@inject IMobileSuitDataService MobileSuitDataService
-@inject IDialogService DialogService
 
-<div class="box">
-    <h3><p>@localizer["mobile_suit_sticker"]</p></h3>
-    <ul>
-        <li class="pa-m">
-            <button class="btn-base" @onclick="SaveTask">@localizer["s_save"]</button>
-        </li>
-        <li class="pa-m">
-            <div class="official-favms">
-                <div class="official-favms-ms">
-                    <span>
-                        @NameService.GetMobileSuitName(CustomizeCardContext.SelectedStickerMs)
-                        /
-                        @NameService.GetMobileSuitPilotName(CustomizeCardContext.SelectedStickerMs)
-                    </span>
-                </div>
-                <div class="official-favms-actions">
-                    <button class="btn-base thin" @onclick="() => OpenMobileSuitUiDialog()">
-                        <i class="fa-solid fa-pen"></i>
-                    </button>
-                </div>
-            </div>
-        </li>
-        @{
-            var msSticker = SelectMobileSuitStickerDto();
-        }
-        <li class="pa-m">
-            <WebUIInfinite.Client.Pages.Components.Customize.Inner.StickerImageDisplaySettings
-                StickerDto="@msSticker"
-                CutinImageUseLabelKey="sticker_cutin_image_use_pilot"
-                EnableImagePreview="@EnableImagePreview"
-                ShowCostumePool="true"
-                MobileSuitId="@CustomizeCardContext.SelectedStickerMs" />
-        </li>
-        <li class="pa-m">
-            <WebUIInfinite.Client.Pages.Components.Customize.Inner.StickerPosePoolSettings
-                StickerDto="@msSticker"
-                EnableImagePreview="@EnableImagePreview"
-                MobileSuitId="@CustomizeCardContext.SelectedStickerMs" />
-        </li>
-        <li class="pa-m">
-            <WebUIInfinite.Client.Pages.Components.Customize.Inner.StickerComponent
-                StickerDto="@msSticker"
-                EnableImagePreview="@EnableImagePreview"
-                Scope="MobileSuit" />
-        </li>
-    </ul>
-</div>
+@* 机体贴纸：预览 + 更换机体 + 姿势/背景/特效/服装/副背景/标签 + 保存/取消/重置 *@
+<WebUIInfinite.Client.Pages.Components.Customize.Inner.StickerEditor
+    Sticker="@_sticker"
+    IsCommon="false"
+    MobileSuitId="@CustomizeCardContext.SelectedStickerMs"
+    CustomizeCardContext="@CustomizeCardContext"
+    EnableImagePreview="@EnableImagePreview"
+    SaveTask="SaveTask"
+    OnMobileSuitPicked="OnMobileSuitPicked"
+    OnSubViewChanged="OnSubViewChanged" />
 
 @code{
     [Parameter]
     public bool EnableImagePreview { get; set; } = false;
 
-    private async Task OpenMobileSuitUiDialog()
-    {
-        var parameters = new DialogParameters
-        {
-            { "Data", CustomizeCardContext.SelectedStickerMs },
-            { "AggregatedMobileSuits", GetAggregatedMobileSuits() },
-            { "Mode", "IncludePose" }
-        };
-        var dialog = await DialogService.ShowAsync<ChangeMobileSuitDialog>(localizer["dialogtitle_sticker_ms"], parameters, OPTIONS);
-        var result = await dialog.Result;
+    /// <summary>进入子页时通知外层隐藏通用「返回」。</summary>
+    [Parameter]
+    public EventCallback<bool> OnSubViewChanged { get; set; }
 
-        if (!result.Canceled && result.Data != null)
-        {
-            CustomizeCardContext.SelectedStickerMs = (uint)result.Data;
-            StateHasChanged();
-        }
+    private StickerDto? _sticker;
+
+    protected override void OnParametersSet()
+    {
+        _sticker ??= SelectMobileSuitStickerDto();
     }
 
-    private IReadOnlyList<MobileSuit> GetAggregatedMobileSuits()
+    private async Task OnMobileSuitPicked(uint msId)
     {
-        return CustomizeCardContext.AggregetedMobileSuits
-            .ToList();
+        CustomizeCardContext.SelectedStickerMs = msId;
+        _sticker = SelectMobileSuitStickerDto();
+        StateHasChanged();
+        await Task.CompletedTask;
     }
 
     private StickerDto SelectMobileSuitStickerDto()

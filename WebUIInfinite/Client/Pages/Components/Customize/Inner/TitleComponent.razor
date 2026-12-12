@@ -9,7 +9,7 @@
 @inject INameValidator NameValidator
 
 @{
-    var titleImagePath = $"images/titles/{Title.TextId}.webp";
+    var titleImagePath = $"images/title/texts/{Title.TextId}.webp";
     var title = TitleDataService.GetTitleById(Title.TextId);
     var titleName = title?.Value ?? localizer["unknown_title"];
     var titleEditDisabled = !string.IsNullOrWhiteSpace(Title.CustomText);
@@ -40,7 +40,7 @@
             var background = TitleDataService.GetBackgroundById(Title.BackgroundPartsId);
             var backgroundName = background?.Value ?? localizer["unknown_background"];
 
-            var effectImagePath = $"images/effects/{Title.EffectId}.webp";
+            var effectImagePath = $"images/title/effects/{Title.EffectId}.webp";
             var effect = TitleDataService.GetEffectById(Title.EffectId);
             var effectName = effect?.Value ?? localizer["unknown_effect"];
 

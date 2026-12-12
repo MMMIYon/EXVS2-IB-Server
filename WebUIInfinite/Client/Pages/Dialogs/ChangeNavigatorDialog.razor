@@ -20,7 +20,7 @@
                             class="official-pick-row @(isSelected ? "selected" : "")"
                             @onclick="() => OnRowClick(item)">
                         <span class="official-pick-id">@item.Id</span>
-                        <WebUIInfinite.Client.Pages.Components.ImageZoomButton Class="official-pick-img" Src="@($"images/navis/{item.Id}.webp")" />
+                        <WebUIInfinite.Client.Pages.Components.ImageZoomButton Class="official-pick-img" Src="@($"images/navigators/{item.Id}_0.webp")" />
                         <span class="official-pick-name">@NameService.GetNavigatorName(item.Id)</span>
                         <span class="official-pick-clue">@NameService.GetNavigatorSeriesName(item.Id)</span>
                         <span class="official-pick-clue">@NameService.GetNavigatorSeiyuuName(item.Id)</span>

@@ -101,7 +101,7 @@ public sealed class BattleRecordStats
 /// </summary>
 public static class BattleRecordStatsFactory
 {
-    /// <summary>与 <c>images/cost/*.webp</c> 对应的 COST 档位。</summary>
+    /// <summary>与 <c>images/common/cost/*.webp</c> 对应的 COST 档位。</summary>
     public static readonly uint[] CostBuckets = [1500, 2000, 2500, 3000];
 
     public static BattleRecordStats Build(

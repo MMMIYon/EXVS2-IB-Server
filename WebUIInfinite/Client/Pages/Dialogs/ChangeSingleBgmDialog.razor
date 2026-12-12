@@ -8,35 +8,109 @@
 <MudDialog>
     <DialogContent>
         <div class="official-dialog-body">
-            <input class="official-input" placeholder="Search" @bind="searchString" @bind:event="oninput" />
+            @if (_showFilterModal)
+            {
+                @* 筛选面板直接内嵌在弹窗里（不再用 fixed 覆盖层，避免弹窗内部高度撑不开） *@
+                <div class="box">
+                    <h3 class="col-stand fw-b"><p>@localizer["msg_filter"]</p></h3>
+                    <ul>
+                        <li class="item pa-m">
+                            <h4 class="ds-b w50 mx-auto sub-caption fz-s mb-m">@localizer["msg_series_select"]</h4>
+                            <div class="official-filter-series-grid">
+                                @foreach (var series in AvailableSeries)
+                                {
+                                    var s = series;
+                                    var selected = _draftSeries.Contains(s);
+                                    <button type="button"
+                                            class="official-filter-tile @(selected ? "selected" : "")"
+                                            @onclick="() => ToggleDraftSeries(s)">
+                                        <span>@s</span>
+                                    </button>
+                                }
+                            </div>
 
-            <div class="official-pick-list">
-                @foreach (var item in FilteredItems)
+                            <div class="my-m">
+                                <input type="text" class="input-txt"
+                                       placeholder="@localizer["bgm_filter_placeholder"]"
+                                       @bind="_draftKeyword" @bind:event="oninput" />
+                            </div>
+
+                            <div class="pr-s my-m">
+                                <button type="button" class="btn-base thin" @onclick="ToggleSelectAllFilter">
+                                    @(HasAnyDraftFilter ? localizer["msg_filter_clear"] : localizer["msg_filter_all"])
+                                </button>
+                            </div>
+
+                            <div class="magic-box ds-fx fx-va-c">
+                                <button type="button" class="btn-base mr-s" @onclick="ApplyFilter">@localizer["msg_ok"]</button>
+                                <button type="button" class="btn-base denial ml-s" @onclick="CloseFilterModal">@localizer["msg_cancel"]</button>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            }
+            else
+            {
+                <div class="ds-fx fx-va-c">
+                    <div class="w35 mr-s">
+                        <button type="button" class="btn-base popup-modal mr-s" @onclick="OpenFilterModal">
+                            @localizer["msg_filter"]<span class="popup-icon"></span>
+                        </button>
+                    </div>
+                    <div class="w65 ml-s">
+                        <input class="input-txt" placeholder="@localizer["bgm_filter_placeholder"]"
+                               @bind="searchString" @bind:event="oninput" @bind:after="ResetPage" />
+                    </div>
+                </div>
+
+                <div class="official-pick-list">
+                    @foreach (var item in PageItems)
+                    {
+                        var isSelected = selectedItems.Any(x => x.Id == item.Id);
+
+                        <button type="button"
+                                class="official-pick-row @(isSelected ? "selected" : "")"
+                                @onclick="() => OnRowClick(item)">
+                            <span class="official-pick-id">@item.Id</span>
+                            <span class="official-pick-name">@LocalizedBgmName(item)</span>
+                            <span class="official-pick-clue">@LocalizedSeries(item)</span>
+                        </button>
+                    }
+                </div>
+
+                @if (TotalPages > 1)
                 {
-                    var isSelected = selectedItems.Any(x => x.Id == item.Id);
-
-                    <button type="button"
-                            class="official-pick-row @(isSelected ? "selected" : "")"
-                            @onclick="() => OnRowClick(item)">
-                        <span class="official-pick-id">@item.Id</span>
-                        <span class="official-pick-name">@LocalizedBgmName(item)</span>
-                        <span class="official-pick-clue">@LocalizedSeries(item)</span>
-                    </button>
+                    <div class="page-send">
+                        <ul class="clearfix">
+                            <li><a href="javascript:void(0)" class="@(CurrentPage <= 1 ? "disabled" : "")" @onclick="() => GoToPage(1)">&lt;&lt;</a></li>
+                            <li><a href="javascript:void(0)" class="@(CurrentPage <= 1 ? "disabled" : "")" @onclick="() => GoToPage(CurrentPage - 1)">&lt;</a></li>
+                            @foreach (var p in PageWindow)
+                            {
+                                var pageNum = p;
+                                <li><a href="javascript:void(0)" class="@(CurrentPage == pageNum ? "active" : "")" @onclick="() => GoToPage(pageNum)">@pageNum</a></li>
+                            }
+                            <li><a href="javascript:void(0)" class="@(CurrentPage >= TotalPages ? "disabled" : "")" @onclick="() => GoToPage(CurrentPage + 1)">&gt;</a></li>
+                            <li><a href="javascript:void(0)" class="@(CurrentPage >= TotalPages ? "disabled" : "")" @onclick="() => GoToPage(TotalPages)">&gt;&gt;</a></li>
+                        </ul>
+                    </div>
                 }
-            </div>
 
-            <div class="official-sub">
-                <b>Selected BGM:</b>
-                @foreach (var selectItem in selectedItems)
-                {
-                    <b>@selectItem.Value | </b>
-                }
-            </div>
+                <div class="official-sub">
+                    <b>@localizer["bgm_selected_label"]</b>
+                    @foreach (var selectItem in selectedItems)
+                    {
+                        <b>@selectItem.Value | </b>
+                    }
+                </div>
+            }
         </div>
     </DialogContent>
     <DialogActions>
-        <button class="btn-base" @onclick="Cancel">Cancel</button>
-        <button class="btn-base strong" @onclick="Submit">Ok</button>
+        @if (!_showFilterModal)
+        {
+            <button class="btn-base denial" @onclick="Cancel">@localizer["msg_cancel"]</button>
+            <button class="btn-base strong" @onclick="Submit">@localizer["msg_ok"]</button>
+        }
     </DialogActions>
 </MudDialog>
 
@@ -57,7 +131,69 @@
 
     private string searchString = string.Empty;
 
-    private IEnumerable<Bgm> FilteredItems => list.Where(Filter);
+    private HashSet<string> _selectedSeries = new(StringComparer.OrdinalIgnoreCase);
+
+    private bool _showFilterModal;
+
+    private HashSet<string> _draftSeries = new(StringComparer.OrdinalIgnoreCase);
+
+    private string _draftKeyword = string.Empty;
+
+    private int _currentPage = 1;
+
+    private const int PageSize = 20;
+
+    private bool HasAnyDraftFilter =>
+        _draftSeries.Count > 0 || !string.IsNullOrWhiteSpace(_draftKeyword);
+
+    /// <summary>系列顺序与机体选择的筛选一致：按数据源里首次出现的顺序（即 BGM id 顺序），不额外排序。</summary>
+    private List<string> AvailableSeries
+    {
+        get
+        {
+            var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var result = new List<string>();
+
+            foreach (var bgm in list)
+            {
+                var series = LocalizedSeries(bgm);
+
+                if (string.IsNullOrWhiteSpace(series))
+                {
+                    continue;
+                }
+
+                if (seen.Add(series))
+                {
+                    result.Add(series);
+                }
+            }
+
+            return result;
+        }
+    }
+
+    private List<Bgm> FilteredItems =>
+        list.Where(Filter).ToList();
+
+    private int TotalPages => Math.Max(1, (int)Math.Ceiling(FilteredItems.Count / (double)PageSize));
+
+    private int CurrentPage => Math.Clamp(_currentPage, 1, TotalPages);
+
+    private IEnumerable<Bgm> PageItems =>
+        FilteredItems.Skip((CurrentPage - 1) * PageSize).Take(PageSize);
+
+    private List<int> PageWindow
+    {
+        get
+        {
+            var total = TotalPages;
+            var start = Math.Max(1, CurrentPage - 2);
+            var end = Math.Min(total, start + 4);
+            start = Math.Max(1, end - 4);
+            return Enumerable.Range(start, end - start + 1).ToList();
+        }
+    }
 
     protected override async Task OnInitializedAsync()
     {
@@ -100,9 +236,17 @@
         {
             return false;
         }
-        var aggregate = $"{bgm.Value}{bgm.ValueJP}{bgm.ValueCN}{bgm.ValueTC}{bgm.ValueTC2}";
-        return string.IsNullOrEmpty(searchString) ||
-               aggregate.Contains(searchString, StringComparison.OrdinalIgnoreCase);
+
+        if (_selectedSeries.Count > 0 && !_selectedSeries.Contains(LocalizedSeries(bgm)))
+        {
+            return false;
+        }
+
+        var aggregate = $"{bgm.Id}{bgm.Value}{bgm.ValueJP}{bgm.ValueCN}{bgm.ValueTC}{bgm.ValueTC2}"
+                        + $"{bgm.Series}{bgm.SeriesJP}{bgm.SeriesCN}{bgm.SeriesTC}{bgm.SeriesTC2}";
+
+        return string.IsNullOrEmpty(searchString)
+               || aggregate.Contains(searchString, StringComparison.OrdinalIgnoreCase);
     }
 
     private void Submit()
@@ -113,6 +257,51 @@
     }
 
     private void Cancel() => MudDialog.Cancel();
+
+    private void ResetPage() => _currentPage = 1;
+
+    private void GoToPage(int page) => _currentPage = Math.Clamp(page, 1, TotalPages);
+
+    private void OpenFilterModal()
+    {
+        _draftSeries = new HashSet<string>(_selectedSeries, StringComparer.OrdinalIgnoreCase);
+        _draftKeyword = searchString;
+        _showFilterModal = true;
+    }
+
+    private void CloseFilterModal() => _showFilterModal = false;
+
+    private void ToggleDraftSeries(string series)
+    {
+        if (!_draftSeries.Add(series))
+        {
+            _draftSeries.Remove(series);
+        }
+    }
+
+    private void ToggleSelectAllFilter()
+    {
+        if (HasAnyDraftFilter)
+        {
+            _draftSeries.Clear();
+            _draftKeyword = string.Empty;
+        }
+        else
+        {
+            foreach (var s in AvailableSeries)
+            {
+                _draftSeries.Add(s);
+            }
+        }
+    }
+
+    private void ApplyFilter()
+    {
+        _selectedSeries = new HashSet<string>(_draftSeries, StringComparer.OrdinalIgnoreCase);
+        searchString = _draftKeyword;
+        _currentPage = 1;
+        _showFilterModal = false;
+    }
 
     private void OnRowClick(Bgm item)
     {
@@ -132,7 +321,7 @@
                 }
                 else
                 {
-                    Snackbar.Add($"Cannot select more than {MultiSelectCountLimit} entries! \r\n Please de-select existing entries before you select a new one.", Severity.Warning);
+                    Snackbar.Add(localizer["bgm_select_limit"], Severity.Warning);
                     return;
                 }
             }

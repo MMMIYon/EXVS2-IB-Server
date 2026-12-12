@@ -1389,6 +1389,9 @@ namespace ServerInfinite.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
+                    b.Property<uint>("BasePanelId")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int>("CardId")
                         .HasColumnType("INTEGER");
 

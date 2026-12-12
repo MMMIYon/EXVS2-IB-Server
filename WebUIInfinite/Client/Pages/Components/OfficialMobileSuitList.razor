@@ -51,7 +51,7 @@
                 <li class="item pa-m ms-detail magic-box">
                     <div class="ds-fx fx-va-c">
                         <div class="w20">
-                            <img src="@($"images/mobile_suits/{msId}.webp")"
+                            <img src="@($"images/mobilesuit/{msId}_0.webp")"
                                  alt="@NameService.GetMobileSuitName(msId)"
                                  class="item-icon-img" />
                             <span class="mastery @GetMasteryClass(ms.MasteryPoint)"></span>
@@ -108,7 +108,7 @@
     var availableSeries = GetAvailableSeries();
 
     <div class="snow-modal-backdrop" @onclick="CloseFilterModal">
-        <div class="snow-modal-panel" @onclick:stopPropagation="true">
+        <div class="snow-modal-panel filter-panel" @onclick:stopPropagation="true">
             <div class="box">
                 <h3 class="col-stand fw-b"><p>筛选</p></h3>
                 <ul>
@@ -129,7 +129,7 @@
                             </div>
                         </div>
 
-                        <div class="mb-ll">
+                        <div class="mb-ll series-block">
                             <h4 class="ds-b w50 mx-auto sub-caption fz-s mb-m">系列选择</h4>
                             <div class="official-filter-series-grid">
                                 @foreach (var series in availableSeries)

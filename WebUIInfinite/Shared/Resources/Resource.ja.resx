@@ -701,7 +701,7 @@
     <value>カットインをパイロット画像に使用</value>
   </data>
   <data name="sticker_costume_for_pilot" xml:space="preserve">
-    <value>パイロット画像のコスチューム</value>
+    <value>パイロット換装</value>
   </data>
   <data name="sticker_costume_for_pilot_empty" xml:space="preserve">
     <value>この機体に選択できるコスチュームはありません。</value>
@@ -1485,5 +1485,185 @@
   </data>
   <data name="marker_default_name" xml:space="preserve">
     <value>デフォルト</value>
+  </data>
+  <data name="battle_ui_settings" xml:space="preserve">
+    <value>バトルUI設定</value>
+  </data>
+  <data name="ui_search_placeholder" xml:space="preserve">
+    <value>名前で検索...</value>
+  </data>
+  <data name="title_settings" xml:space="preserve">
+    <value>称号設定</value>
+  </data>
+  <data name="title_slot_default" xml:space="preserve">
+    <value>デフォルト</value>
+  </data>
+  <data name="title_slot_sub1" xml:space="preserve">
+    <value>サブ1</value>
+  </data>
+  <data name="title_slot_sub2" xml:space="preserve">
+    <value>サブ2</value>
+  </data>
+  <data name="title_tab_text" xml:space="preserve">
+    <value>称号テキスト</value>
+  </data>
+  <data name="title_tab_custom" xml:space="preserve">
+    <value>カスタム文字</value>
+  </data>
+  <data name="title_custom_placeholder" xml:space="preserve">
+    <value>カスタム文字を入力してください</value>
+  </data>
+  <data name="title_custom_hint" xml:space="preserve">
+    <value>12文字以内で入力してください。</value>
+  </data>
+  <data name="navi_settings" xml:space="preserve">
+    <value>サポートナビ設定</value>
+  </data>
+  <data name="navi_remaining" xml:space="preserve">
+    <value>残出撃</value>
+  </data>
+  <data name="navi_battle_settings" xml:space="preserve">
+    <value>戦闘中の設定</value>
+  </data>
+  <data name="navi_show" xml:space="preserve">
+    <value>ナビを表示</value>
+  </data>
+  <data name="navi_advise" xml:space="preserve">
+    <value>アドバイスする</value>
+  </data>
+  <data name="navi_notify" xml:space="preserve">
+    <value>通知する</value>
+  </data>
+  <data name="navi_change_costume" xml:space="preserve">
+    <value>衣装変更</value>
+  </data>
+  <data name="navi_costume_title" xml:space="preserve">
+    <value>ナビ衣装変更</value>
+  </data>
+  <data name="navi_costume_note" xml:space="preserve">
+    <value>※衣装変更は戦闘中には反映されません。</value>
+  </data>
+  <data name="navi_switch" xml:space="preserve">
+    <value>変更</value>
+  </data>
+  <data name="battle_bgm_settings" xml:space="preserve">
+    <value>対戦BGM設定</value>
+  </data>
+  <data name="bgm_live_note" xml:space="preserve">
+    <value>※ゲーム実況モードをONにすると、設定したBGMは反映されず、ゲーム実況に使用可能なBGMが自動で再生されます</value>
+  </data>
+  <data name="bgm_fav_section" xml:space="preserve">
+    <value>お気に入り機体の対戦BGM</value>
+  </data>
+  <data name="bgm_common_section" xml:space="preserve">
+    <value>共通（お気に入り機体以外）の対戦BGM</value>
+  </data>
+  <data name="bgm_add" xml:space="preserve">
+    <value>追加</value>
+  </data>
+  <data name="bgm_delete" xml:space="preserve">
+    <value>削除</value>
+  </data>
+  <data name="bgm_slot_n" xml:space="preserve">
+    <value>第{0}曲</value>
+  </data>
+  <data name="mscostume_search_placeholder" xml:space="preserve">
+    <value>機体名で検索…</value>
+  </data>
+  <data name="msskin_search_placeholder" xml:space="preserve">
+    <value>機体名で検索…</value>
+  </data>
+  <data name="bgm_unset" xml:space="preserve">
+    <value>未設定</value>
+  </data>
+  <data name="msg_ok" xml:space="preserve">
+    <value>決定</value>
+  </data>
+  <data name="msg_cancel" xml:space="preserve">
+    <value>キャンセル</value>
+  </data>
+  <data name="msg_series_select" xml:space="preserve">
+    <value>シリーズ選択</value>
+  </data>
+  <data name="bgm_filter_placeholder" xml:space="preserve">
+    <value>曲名・シリーズで検索…</value>
+  </data>
+  <data name="msg_filter_all" xml:space="preserve">
+    <value>全てを選択する</value>
+  </data>
+  <data name="msg_filter_clear" xml:space="preserve">
+    <value>フィルタをクリア</value>
+  </data>
+  <data name="bgm_selected_label" xml:space="preserve">
+    <value>選択中のBGM：</value>
+  </data>
+  <data name="bgm_select_limit" xml:space="preserve">
+    <value>BGMは1曲のみ選択できます。</value>
+  </data>
+  <data name="sticker_tracker" xml:space="preserve">
+    <value>タグ</value>
+  </data>
+  <data name="sticker_change_ms" xml:space="preserve">
+    <value>機体変更</value>
+  </data>
+  <data name="sticker_other_ms" xml:space="preserve">
+    <value>その他の機体</value>
+  </data>
+  <data name="sticker_layout" xml:space="preserve">
+    <value>レイアウト</value>
+  </data>
+  <data name="sticker_layout_a" xml:space="preserve">
+    <value>レイアウトA</value>
+  </data>
+  <data name="sticker_layout_b" xml:space="preserve">
+    <value>レイアウトB</value>
+  </data>
+  <data name="sticker_layout_c" xml:space="preserve">
+    <value>レイアウトC</value>
+  </data>
+  <data name="s_player_sticker" xml:space="preserve">
+    <value>プレイヤーステッカー</value>
+  </data>
+  <data name="sticker_fav_title" xml:space="preserve">
+    <value>お気に入り機体のプレイヤーステッカー</value>
+  </data>
+  <data name="sticker_common_title" xml:space="preserve">
+    <value>共通（お気に入り機体以外）のプレイヤーステッカー</value>
+  </data>
+  <data name="sticker_fullscreen" xml:space="preserve">
+    <value>全画面表示</value>
+  </data>
+  <data name="sticker_tab_machine" xml:space="preserve">
+    <value>機体</value>
+  </data>
+  <data name="sticker_tab_pilot" xml:space="preserve">
+    <value>パイロット</value>
+  </data>
+  <data name="sticker_tab_effect" xml:space="preserve">
+    <value>エフェクト</value>
+  </data>
+  <data name="sticker_tab_background" xml:space="preserve">
+    <value>背景</value>
+  </data>
+  <data name="sticker_tab_sub_background" xml:space="preserve">
+    <value>サブ背景</value>
+  </data>
+  <data name="sticker_tab_tracker" xml:space="preserve">
+    <value>トラッカー</value>
+  </data>
+  <data name="sticker_pilot_cutin" xml:space="preserve">
+    <value>覚醒カットイン</value>
+  </data>
+  <data name="profile_setting" xml:space="preserve">
+    <value>アカウント設定</value>
+  </data>
+  <data name="profile_team_info" xml:space="preserve">
+    <value>チーム情報</value>
+  </data>
+  <data name="profile_partner" xml:space="preserve">
+    <value>パートナー</value>
+  </data>
+  <data name="profile_id_copied" xml:space="preserve">
+    <value>プレイヤーIDをコピーしました</value>
   </data>
 </root>

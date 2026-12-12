@@ -1,5 +1,6 @@
 @using WebUIInfinite.Client.Services.Name
 @using WebUIInfinite.Client.Services.Selector
+@using WebUIInfinite.Shared.Dto.Common
 @using WebUIInfinite.Shared.Dto.Group
 @using WebUIInfinite.Shared.Dto.Response
 @inherits BasicCustomizeComponent
@@ -8,56 +9,156 @@
 @inject INameService NameService
 @inject ISelectorService SelectorService
 
-<div class="box">
-    <h3><p>@localizer["mscostumesetting"]</p></h3>
-    <ul>
-        <li class="pa-m">
-            <button class="btn-base" @onclick="SaveTask">@localizer["s_save"]</button>
-        </li>
-        <li class="pa-m">
-            <input class="official-input" placeholder="@localizer["search"]"
-                   @bind="MsCostumeSearchString" @bind:event="oninput" />
-        </li>
-
-        @foreach (var item in FilteredCostumes)
-        {
-            var msId = item.MobileSuit.Id;
-            <li class="pa-m">
-                <div class="official-msrow">
-                    <div class="official-msrow-head">
-                        <span>@NameService.GetMobileSuitName(msId)</span>
-                        <span class="official-sub">@NameService.GetMobileSuitPilotName(msId)</span>
+@if (_editingMsId == 0)
+{
+    @* 官方/ Snow「机师服装设置」列表：机体图 + 机师图 + 名称 + 修改 *@
+    <div class="box">
+        <h3>
+            <p class="col-stand fw-b">@localizer["mscostumesetting"]</p>
+            <span class="mx-auto sub-caption px-l fz-s">@localizer["mscostumehint"]</span>
+        </h3>
+        <ul>
+            <li class="item pa-m">
+                <input class="input-txt" placeholder="@localizer["mscostume_search_placeholder"]"
+                       @bind="MsCostumeSearchString" @bind:event="oninput" @bind:after="ResetCostumePage" />
+            </li>
+            @foreach (var item in PagedCostumes)
+            {
+                var msId = item.MobileSuit.Id;
+                var costumeId = item.SkillGroup?.CostumeId ?? 0;
+                <li class="item pa-m">
+                    <div class="ds-fx fx-va-c costume-preview-row">
+                        <div class="costume-ms-preview">
+                            <img class="item-icon-img" src="@($"/images/mobilesuit/{msId}_0.webp")" alt="" />
+                        </div>
+                        <div class="costume-pilot-preview">
+                            <img class="item-icon-img" src="@($"images/pilots/{msId}_{costumeId}.webp")" alt="" />
+                        </div>
+                        <div class="costume-preview-details">
+                            <div class="prompt-area">
+                                <p class="fz-s">@NameService.GetMobileSuitName(msId)</p>
+                            </div>
+                            <p class="costume-pilot-name">
+                                <span>@NameService.GetMobileSuitPilotName(msId)</span>
+                            </p>
+                            <div class="costume-preview-actions">
+                                <button class="btn-base" @onclick="() => OpenCostumeEditor(msId)">@localizer["msg_change"]</button>
+                            </div>
+                        </div>
                     </div>
-                    <div class="official-choice-grid">
-                        @foreach (var costume in item.MobileSuit.Costumes)
+                </li>
+            }
+            <li class="item pa-m">
+                <div class="page-send">
+                    <ul class="clearfix">
+                        <li><a href="javascript:void(0)" class="@(_costumePage <= 1 ? "disabled" : "")" @onclick="() => GoCostumePage(1)">&lt;&lt;</a></li>
+                        <li><a href="javascript:void(0)" class="@(_costumePage <= 1 ? "disabled" : "")" @onclick="() => GoCostumePage(_costumePage - 1)">&lt;</a></li>
+                        @foreach (var page in CostumePageWindow)
                         {
-                            <button type="button"
-                                    class="official-choice @(item.SkillGroup?.CostumeId == costume.Id ? "selected" : "")"
-                                    @onclick="() => SelectCostume(item, costume.Id)">
-                                <img src="images/pilots/@(msId)_@(costume.Id).webp" alt="" />
-                                <span>@NameService.GetLocalizedName(costume)</span>
-                            </button>
+                            var current = page;
+                            <li><a href="javascript:void(0)" class="@(_costumePage == current ? "active" : "")" @onclick="() => GoCostumePage(current)">@(current)</a></li>
                         }
-                    </div>
+                        <li><a href="javascript:void(0)" class="@(_costumePage >= CostumePageCount ? "disabled" : "")" @onclick="() => GoCostumePage(_costumePage + 1)">&gt;</a></li>
+                        <li><a href="javascript:void(0)" class="@(_costumePage >= CostumePageCount ? "disabled" : "")" @onclick="() => GoCostumePage(CostumePageCount)">&gt;&gt;</a></li>
+                    </ul>
                 </div>
             </li>
-        }
-    </ul>
-</div>
+        </ul>
+    </div>
+}
+else
+{
+    @* 单个机体的机师服装选择 *@
+    <div class="box">
+        <h3><p class="col-stand fw-b">@NameService.GetMobileSuitName(_editingMsId)</p></h3>
+        <ul>
+            @foreach (var costume in CurrentCostumes)
+            {
+                var costumeId = costume.Id;
+                <li class="item pa-m">
+                    @if (CurrentCostumeId == costumeId)
+                    {
+                        <div class="ds-fx fx-hz-s pb-s">
+                            <span class="status-badge fz-xs w20">@localizer["marker_selected"]</span>
+                        </div>
+                    }
+                    <div class="ds-fx fx-va-c">
+                        <div class="w20">
+                            <img class="item-icon-img" src="@($"images/pilots/{_editingMsId}_{costumeId}.webp")" alt="" />
+                        </div>
+                        <div class="w65 mx-ss">
+                            <div class="prompt-area">
+                                <p class="fz-s ellipsis">@NameService.GetLocalizedName(costume)</p>
+                            </div>
+                        </div>
+                        <div class="w15 fx-item-c">
+                            <button class="btn-base" @onclick="() => SelectCostume(_editingMsId, costumeId)">@localizer["msg_pick"]</button>
+                        </div>
+                    </div>
+                </li>
+            }
+            <li class="item pa-m">
+                <button class="btn-base w100" @onclick="SaveTask">@localizer["s_save"]</button>
+            </li>
+            <li class="item pa-m ds-fx">
+                <div class="w50 pr-s">
+                    <button class="btn-base denial w100" @onclick="RevertCostume">@localizer["msg_revert"]</button>
+                </div>
+                <div class="w50 pl-s">
+                    <button class="btn-base denial w100" @onclick="ResetCostume">@localizer["msg_reset"]</button>
+                </div>
+            </li>
+            <li class="item pa-m">
+                <a href="javascript:void(0)" class="left-arrow" @onclick="() => CloseEditorAsync()">@localizer["s_back"]</a>
+            </li>
+        </ul>
+    </div>
+}
 
 @code{
     private string MsCostumeSearchString { get; set; } = string.Empty;
 
+    /// <summary>进入子页时通知外层隐藏通用「返回」。</summary>
+    [Parameter]
+    public EventCallback<bool> OnSubViewChanged { get; set; }
+
+    private uint _editingMsId;
+
+    private Dictionary<uint, uint> _costumeSnapshot = new();
+
     private IEnumerable<MobileSuitWithSkillGroup> FilteredCostumes =>
         CustomizeCardContext.AlternativeCostumeMobileSuitsSkillGroups.Where(QuickFilter);
 
-    private void SelectCostume(MobileSuitWithSkillGroup item, uint costumeId)
+    private MobileSuitWithSkillGroup? EditingEntry =>
+        CustomizeCardContext.AlternativeCostumeMobileSuitsSkillGroups
+            .FirstOrDefault(x => x.MobileSuit.Id == _editingMsId);
+
+    private IEnumerable<IdValuePair> CurrentCostumes => EditingEntry?.MobileSuit.Costumes ?? new List<IdValuePair>();
+
+    private uint CurrentCostumeId => EditingEntry?.SkillGroup?.CostumeId ?? 0;
+
+    private async Task OpenCostumeEditor(uint msId)
     {
-        if (item.SkillGroup == null)
+        _editingMsId = msId;
+        await OnSubViewChanged.InvokeAsync(true);
+        StateHasChanged();
+    }
+
+    private void SelectCostume(uint msId, uint costumeId)
+    {
+        var entry = CustomizeCardContext.AlternativeCostumeMobileSuitsSkillGroups
+            .FirstOrDefault(x => x.MobileSuit.Id == msId);
+
+        if (entry is null)
         {
-            item.SkillGroup = new MsSkillGroup
+            return;
+        }
+
+        if (entry.SkillGroup is null)
+        {
+            entry.SkillGroup = new MsSkillGroup
             {
-                MstMobileSuitId = item.MobileSuit.Id,
+                MstMobileSuitId = msId,
                 MsUsedNum = 0,
                 CostumeId = costumeId,
                 SkinId = 0,
@@ -66,8 +167,49 @@
         }
         else
         {
-            item.SkillGroup.CostumeId = costumeId;
+            entry.SkillGroup.CostumeId = costumeId;
         }
+
+        StateHasChanged();
+    }
+
+    private async Task CloseEditorAsync()
+    {
+        _editingMsId = 0;
+        await OnSubViewChanged.InvokeAsync(false);
+        StateHasChanged();
+    }
+
+    private void RevertCostume()
+    {
+        foreach (var entry in CustomizeCardContext.AlternativeCostumeMobileSuitsSkillGroups)
+        {
+            if (entry.SkillGroup is not null && _costumeSnapshot.TryGetValue(entry.MobileSuit.Id, out var costumeId))
+            {
+                entry.SkillGroup.CostumeId = costumeId;
+            }
+        }
+
+        StateHasChanged();
+    }
+
+    private void ResetCostume()
+    {
+        var entry = EditingEntry;
+
+        if (entry?.SkillGroup is not null)
+        {
+            entry.SkillGroup.CostumeId = 0;
+        }
+
+        StateHasChanged();
+    }
+
+    protected override void OnInitialized()
+    {
+        _costumeSnapshot = CustomizeCardContext.AlternativeCostumeMobileSuitsSkillGroups
+            .Where(x => x.SkillGroup is not null)
+            .ToDictionary(x => x.MobileSuit.Id, x => x.SkillGroup!.CostumeId);
     }
 
     private Func<MobileSuitWithSkillGroup, bool> QuickFilter => x =>
@@ -75,25 +217,36 @@
         if (string.IsNullOrWhiteSpace(MsCostumeSearchString))
             return true;
 
-        if (x.MobileSuit.Value.Contains(MsCostumeSearchString, StringComparison.OrdinalIgnoreCase))
-            return true;
-        if (x.MobileSuit.ValueJP.Contains(MsCostumeSearchString, StringComparison.OrdinalIgnoreCase))
-            return true;
-        if (x.MobileSuit.ValueCN.Contains(MsCostumeSearchString, StringComparison.OrdinalIgnoreCase))
-            return true;
-        if (x.MobileSuit.Pilot.Contains(MsCostumeSearchString, StringComparison.OrdinalIgnoreCase))
-            return true;
-        if (x.MobileSuit.PilotJP.Contains(MsCostumeSearchString, StringComparison.OrdinalIgnoreCase))
-            return true;
-        if (x.MobileSuit.PilotCN.Contains(MsCostumeSearchString, StringComparison.OrdinalIgnoreCase))
-            return true;
-        if (x.MobileSuit.Series.Contains(MsCostumeSearchString, StringComparison.OrdinalIgnoreCase))
-            return true;
-        if (x.MobileSuit.SeriesJP.Contains(MsCostumeSearchString, StringComparison.OrdinalIgnoreCase))
-            return true;
-        if (x.MobileSuit.SeriesCN.Contains(MsCostumeSearchString, StringComparison.OrdinalIgnoreCase))
-            return true;
-
-        return false;
+        return Contains(x.MobileSuit.Value) || Contains(x.MobileSuit.ValueJP) || Contains(x.MobileSuit.ValueCN)
+            || Contains(x.MobileSuit.Pilot) || Contains(x.MobileSuit.PilotJP) || Contains(x.MobileSuit.PilotCN)
+            || Contains(x.MobileSuit.Series) || Contains(x.MobileSuit.SeriesJP) || Contains(x.MobileSuit.SeriesCN);
     };
+
+    private bool Contains(string? value) =>
+        !string.IsNullOrEmpty(value) && value.Contains(MsCostumeSearchString, StringComparison.OrdinalIgnoreCase);
+
+    private int _costumePage = 1;
+
+    private const int CostumePageSize = 20;
+
+    private int CostumePageCount => Math.Max(1, (int)Math.Ceiling(FilteredCostumes.Count() / (double)CostumePageSize));
+
+    private IEnumerable<MobileSuitWithSkillGroup> PagedCostumes =>
+        FilteredCostumes.Skip((_costumePage - 1) * CostumePageSize).Take(CostumePageSize);
+
+    private List<int> CostumePageWindow
+    {
+        get
+        {
+            var total = CostumePageCount;
+            var start = Math.Max(1, _costumePage - 2);
+            var end = Math.Min(total, start + 4);
+            start = Math.Max(1, end - 4);
+            return Enumerable.Range(start, end - start + 1).ToList();
+        }
+    }
+
+    private void ResetCostumePage() => _costumePage = 1;
+
+    private void GoCostumePage(int page) => _costumePage = Math.Clamp(page, 1, CostumePageCount);
 }

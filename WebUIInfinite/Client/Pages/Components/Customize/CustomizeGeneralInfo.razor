@@ -1,4 +1,5 @@
 @using WebUIInfinite.Shared.Dto.Common
+@using WebUIOVer.Shared.Dto.Common
 @using WebUIInfinite.Shared.Dto.Enum
 @using WebUIInfinite.Client.Validator
 @using WebUIInfinite.Client.Constants
@@ -14,6 +15,7 @@
 @inject INameValidator NameValidator
 @inject ICommonDataService CommonDataService
 @inject INameService NameService
+@inject WebUIInfinite.Client.Services.Title.ITitleDataService TitleDataService
 
 @{
     bool Show(string part) => Part == "all" || Part == part;
@@ -148,7 +150,7 @@ else if (Part == "marker")
                         </div>
                         <div class="w55 prompt-area">
                             <div class="mx-auto w90">
-                                <img class="marker-row-img" src="images/lock_on_markers/@(markerId).webp" alt="" />
+                                <img class="marker-row-img" src="images/common/marker_color@(markerId).png" alt="" />
                             </div>
                         </div>
                         <div class="w20">
@@ -165,6 +167,336 @@ else if (Part == "marker")
             </li>
         </ul>
     </div>
+}
+else if (Part == "gauge")
+{
+    @* 战斗界面 UI：当前设置大图 + 列表选择（官方布局，图片用 images/gauges） *@
+    <div class="box">
+        <h3><p class="col-stand fw-b">@localizer["battle_ui_settings"]</p></h3>
+        <ul>
+            <li class="item pa-m">
+                <div class="w40 mx-auto">
+                    @if (EnableImagePreview)
+                    {
+                        <WebUIInfinite.Client.Pages.Components.ImageZoomButton Src="@CurrentGaugeImagePath" />
+                    }
+                    else
+                    {
+                        <img class="item-icon-img w100" src="@CurrentGaugeImagePath" alt="" />
+                    }
+                </div>
+                <div class="mt-s ta-c">
+                    <span class="status-badge fz-xs mb-s">@localizer["marker_selected"]</span>
+                </div>
+                <p class="prompt-area py-s mt-m ta-c">@CurrentGaugeName</p>
+            </li>
+            <li class="item pa-m">
+                <button class="btn-base w100" @onclick="SaveTask">@localizer["s_save"]</button>
+            </li>
+            <li class="item pa-m ds-fx">
+                <div class="w50 pr-s">
+                    <button class="btn-base denial w100" @onclick="RevertChanges">@localizer["msg_revert"]</button>
+                </div>
+                <div class="w50 pl-s">
+                    <button class="btn-base denial w100" @onclick="ResetGauge">@localizer["msg_reset"]</button>
+                </div>
+            </li>
+        </ul>
+    </div>
+
+    <div class="box">
+        <ul>
+            <li class="item pa-m">
+                <input type="text" class="input-txt" placeholder="@localizer["ui_search_placeholder"]"
+                       @bind="GaugeFilter" @bind:event="oninput" />
+            </li>
+            @foreach (var gauge in FilteredGauges)
+            {
+                var gaugeId = gauge.Id;
+                <li class="item pa-m">
+                    <div class="ds-fx fx-va-c">
+                        <div class="w20">
+                            @if (EnableImagePreview)
+                            {
+                                <WebUIInfinite.Client.Pages.Components.ImageZoomButton Src="@($"/images/gauges/{gaugeId}.webp")" Class="item-icon-img" />
+                            }
+                            else
+                            {
+                                <img class="item-icon-img" src="@($"/images/gauges/{gaugeId}.webp")" alt="" />
+                            }
+                        </div>
+                        <div class="w65 mx-ss">
+                            <p class="fz-s ellipsis prompt-area">@gauge.Value</p>
+                        </div>
+                        <div class="w15 fx-item-c">
+                            <button class="btn-base" @onclick="() => SelectGauge(gaugeId)">@localizer["msg_pick"]</button>
+                        </div>
+                    </div>
+                </li>
+            }
+        </ul>
+    </div>
+}
+else if (Part == "title")
+{
+    @* 称号设置：槽位选择 + 当前称号 + 保存/还原/重置，下方「称号文字 / 自定义文字」两个页签 *@
+    <div class="box">
+        <h3><p class="col-stand fw-b">@localizer["title_settings"]</p></h3>
+        <ul>
+            <li class="item pa-m">
+                <div class="select-box">
+                    <select @bind="SelectedTitleSlot">
+                        <option class="select-option" value="0">@localizer["title_slot_default"]</option>
+                        <option class="select-option" value="1">@localizer["title_slot_sub1"]</option>
+                        <option class="select-option" value="2">@localizer["title_slot_sub2"]</option>
+                    </select>
+                </div>
+            </li>
+            <li class="item pa-m">
+                <div class="mt-s ta-c">
+                    <span class="status-badge fz-xs mb-s">@localizer["marker_selected"]</span>
+                </div>
+                @if (string.IsNullOrWhiteSpace(CurrentTitle.CustomText))
+                {
+                    <div class="w35 mx-auto">
+                        @if (EnableImagePreview)
+                        {
+                            <WebUIInfinite.Client.Pages.Components.ImageZoomButton Src="@CurrentTitleImagePath" Class="item-icon-img w100" />
+                        }
+                        else
+                        {
+                            <img class="item-icon-img w100" src="@CurrentTitleImagePath" alt="" />
+                        }
+                    </div>
+                }
+                <p class="prompt-area py-s mt-m ta-c">@CurrentTitleName</p>
+            </li>
+            <li class="item pa-m">
+                <button class="btn-base w100" @onclick="SaveTask">@localizer["s_save"]</button>
+            </li>
+            <li class="item pa-m ds-fx">
+                <div class="w50 pr-s">
+                    <button class="btn-base denial w100" @onclick="RevertChanges">@localizer["msg_revert"]</button>
+                </div>
+                <div class="w50 pl-s">
+                    <button class="btn-base denial w100" @onclick="ResetSelectedTitle">@localizer["msg_reset"]</button>
+                </div>
+            </li>
+        </ul>
+    </div>
+
+    <div class="box">
+        <ul>
+            <li class="item pa-m">
+                <div class="segment-box fz-ss">
+                    <label class="@(TitleTab == 0 ? "active" : "")" @onclick="() => TitleTab = 0">
+                        <span class="label">@localizer["title_tab_text"]</span>
+                    </label>
+                    <label class="@(TitleTab == 1 ? "active" : "")" @onclick="() => TitleTab = 1">
+                        <span class="label">@localizer["title_tab_custom"]</span>
+                    </label>
+                </div>
+            </li>
+
+            @if (TitleTab == 0)
+            {
+                <li class="item pa-m">
+                    <input type="text" class="input-txt" placeholder="@localizer["ui_search_placeholder"]"
+                           @bind="TitleFilter" @bind:event="oninput" @bind:after="ResetTitlePage" />
+                </li>
+                @foreach (var title in PagedTitles)
+                {
+                    var titleId = title.Id;
+                    <li class="item pa-m">
+                        @if (CurrentTitle.TextId == titleId && string.IsNullOrWhiteSpace(CurrentTitle.CustomText))
+                        {
+                            <div class="ds-fx fx-hz-s pb-s">
+                                <span class="status-badge fz-xs w20">@localizer["marker_selected"]</span>
+                            </div>
+                        }
+                        <div class="ds-fx fx-va-c">
+                            <div class="w35">
+                                @if (EnableImagePreview)
+                                {
+                                    <WebUIInfinite.Client.Pages.Components.ImageZoomButton Src="@($"/images/title/texts/{titleId}.webp")" Class="item-icon-img" />
+                                }
+                                else
+                                {
+                                    <img class="item-icon-img" src="@($"/images/title/texts/{titleId}.webp")" alt="" />
+                                }
+                            </div>
+                            <p class="prompt-area mx-ss w50">@((MarkupString)(title.Value ?? string.Empty))</p>
+                            <div class="w15 fx-item-c">
+                                <button class="btn-base" @onclick="() => SelectTitle(titleId)">@localizer["msg_pick"]</button>
+                            </div>
+                        </div>
+                    </li>
+                }
+
+                <li class="item pa-m">
+                    <div class="page-send">
+                        <ul class="clearfix">
+                            <li><a href="javascript:void(0)" class="@(TitlePage <= 1 ? "disabled" : "")" @onclick="() => GoTitlePage(1)">&lt;&lt;</a></li>
+                            <li><a href="javascript:void(0)" class="@(TitlePage <= 1 ? "disabled" : "")" @onclick="() => GoTitlePage(TitlePage - 1)">&lt;</a></li>
+                            @foreach (var page in TitlePageWindow)
+                            {
+                                var current = page;
+                                <li><a href="javascript:void(0)" class="@(TitlePage == current ? "active" : "")" @onclick="() => GoTitlePage(current)">@(current)</a></li>
+                            }
+                            <li><a href="javascript:void(0)" class="@(TitlePage >= TitlePageCount ? "disabled" : "")" @onclick="() => GoTitlePage(TitlePage + 1)">&gt;</a></li>
+                            <li><a href="javascript:void(0)" class="@(TitlePage >= TitlePageCount ? "disabled" : "")" @onclick="() => GoTitlePage(TitlePageCount)">&gt;&gt;</a></li>
+                        </ul>
+                    </div>
+                </li>
+            }
+            else
+            {
+                <li class="item pa-m">
+                    <input type="text" class="input-txt" maxlength="12"
+                           placeholder="@localizer["title_custom_placeholder"]"
+                           @bind="CurrentTitle.CustomText" @bind:event="oninput" />
+                    <p class="pt-l pb-l fz-s mt-s">@localizer["title_custom_hint"]</p>
+                </li>
+            }
+        </ul>
+    </div>
+}
+else if (Part == "bgm")
+{
+    @* 对战BGM：官方布局（游戏实况模式 + 偏好机体 18 格 + 共通），修改进入下一层页面 *@
+    @if (!_bgmEditing)
+    {
+    <div class="box">
+        <h3><p class="col-stand fw-b">@localizer["battle_bgm_settings"]</p></h3>
+        <ul>
+            <li class="item pa-m">
+                <div class="check-onoff pb-s">
+                    <label>
+                        <input type="checkbox" checked="@CustomizeCardContext.BasicProfile.BgmSafeMode"
+                               @onchange="e => CustomizeCardContext.BasicProfile.BgmSafeMode = e.Value is bool b && b" />
+                        <span class="label"></span>
+                        <span class="label-txt fz-l mt-ss ml-s">@localizer["bgm_safe_mode"]</span>
+                    </label>
+                </div>
+                <p class="mb-l fz-s">@localizer["bgm_live_note"]</p>
+            </li>
+        </ul>
+    </div>
+
+    <div class="box">
+        <ul>
+            <li class="item pa-m">
+                <div class="ta-c">
+                    <span class="sub-caption px-l my-s fz-s">@localizer["bgm_fav_section"]</span>
+                </div>
+            </li>
+            <div class="ms-favorite-list ds-fx fx-wrap">
+                @for (var i = 0; i < 18; i++)
+                {
+                    var index = i;
+                    var favMs = index < CustomizeCardContext.FavouriteMsCollection.Count
+                        ? CustomizeCardContext.FavouriteMsCollection[index]
+                        : null;
+                    var favMsId = favMs?.MsId ?? 0;
+                    <li class="item pa-s @(favMsId == 0 ? "disabled" : "")">
+                        <p class="status-badge mt-s mb-ss fz-ss">@FavouriteSlotLabel(index)</p>
+                        <img class="item-icon-img" src="@($"/images/mobilesuit/{(favMsId == 0 ? 0 : favMsId)}_0.webp")" alt="" />
+                        <button class="btn-base thin" disabled="@(favMsId == 0)" @onclick="() => OpenBgmEditorAsync(index)">@localizer["msg_change"]</button>
+                    </li>
+                }
+            </div>
+        </ul>
+    </div>
+
+    <div class="box">
+        <ul>
+            <li class="item pa-m">
+                <h4 class="ds-b w85 mx-auto sub-caption fz-s mb-l">@localizer["bgm_common_section"]</h4>
+                <button class="btn-base" @onclick="() => OpenBgmEditorAsync(-1)">@localizer["msg_change"]</button>
+            </li>
+        </ul>
+    </div>
+
+    }
+    else
+    {
+        <div class="box">
+            <h3><p class="col-stand fw-b">@localizer["battle_bgm_settings"]</p></h3>
+            <ul>
+                <li class="item pa-m">
+                    <div class="ds-fx fx-va-c mt-m">
+                        <div class="w20 mr-ss">
+                            <img class="item-icon-img" src="@BgmEditorImagePath" alt="" />
+                        </div>
+                        <div class="w80">
+                            <span class="status-badge fz-xs">@BgmEditorBadge</span>
+                        </div>
+                    </div>
+                </li>
+                <li class="item pa-m">
+                    <h4 class="ds-b w50 mx-auto sub-caption fz-s mb-m">@localizer["bgmplaytype"]</h4>
+                    <div class="select-box">
+                        <select @bind="BgmEditorMethod">
+                            <option class="select-option" value="@BgmPlayingMethod.None">@localizer["bgmtype_None"]</option>
+                            <option class="select-option" value="@BgmPlayingMethod.Sequential">@localizer["bgmtype_Sequential"]</option>
+                            <option class="select-option" value="@BgmPlayingMethod.Random">@localizer["bgmtype_Random"]</option>
+                        </select>
+                    </div>
+                </li>
+                @for (var i = 0; i < BgmSlotCount; i++)
+                {
+                    var index = i;
+                    var bgmId = BgmSlotAt(index);
+                    var hasValue = bgmId != 0;
+                    <li class="item pa-m">
+                        <div class="ds-fx fx-va-s mt-ss">
+                            <div class="w80">
+                                <button class="ta-l choose-btn btn-slot-bgm @(hasValue ? "selected" : "")"
+                                        @onclick="() => PickBgmForSlotAsync(index)">
+                                    <span class="status-badge fz-xs mr-ss">@string.Format(localizer["bgm_slot_n"], index + 1)</span>
+                                    <span class="status-badge fz-xs @(hasValue ? "" : "dsp_n")">@localizer["marker_selected"]</span>
+                                    <span class="status-badge fz-xs unset @(hasValue ? "dsp_n" : "")">@localizer["bgm_unset"]</span>
+                                    @if (hasValue)
+                                    {
+                                        <div class="ds-fx fx-va-b">
+                                            <span class="w5 fz-s col-sub mx-ss">♪</span>
+                                            <div class="w95">
+                                                <p class="fz-s prompt-area">@BgmName(bgmId)</p>
+                                                <p class="col-sub fz-ss">@BgmSeries(bgmId)</p>
+                                            </div>
+                                        </div>
+                                    }
+                                </button>
+                            </div>
+                            <div class="w20 mr-ss">
+                                <button class="btn-base ml-ss @(hasValue ? "" : "disabled")" disabled="@(!hasValue)" @onclick="() => RemoveBgmSlot(index)">@localizer["bgm_delete"]</button>
+                            </div>
+                        </div>
+                    </li>
+                }
+                <li class="item pa-m">
+                    <button class="btn-base w100" @onclick="SaveBgmAsync">@localizer["s_save"]</button>
+                </li>
+                <li class="item pa-m ds-fx">
+                    <div class="w50 pr-s">
+                        <button class="btn-base denial w100" @onclick="RevertBgm">@localizer["msg_revert"]</button>
+                    </div>
+                    <div class="w50 pl-s">
+                        <button class="btn-base denial w100" @onclick="ResetBgm">@localizer["msg_reset"]</button>
+                    </div>
+                </li>
+                <li class="item pa-m">
+                    <a href="javascript:void(0)" class="left-arrow" @onclick="() => CloseBgmEditorAsync()">@localizer["s_back"]</a>
+                </li>
+            </ul>
+        </div>
+    }
+
+    <WebUIInfinite.Client.Pages.Components.Customize.Inner.BgmPickerPanel
+        Visible="_bgmPickerVisible"
+        CurrentId="BgmSlotAt(_bgmPickerSlot)"
+        OnSelected="OnBgmPicked"
+        OnClosed="OnBgmPickerClosed" />
 }
 else
 {
@@ -197,16 +529,7 @@ else
             </li>
         }
 
-        @if (Show("bgm"))
-        {
-            <li class="pa-m">
-                <div class="official-row">
-                    <span>@localizer["bgm_safe_mode"]</span>
-                    <input type="checkbox" class="official-check" @bind="CustomizeCardContext.BasicProfile.BgmSafeMode" />
-                </div>
-            </li>
-
-            @if (!CustomizeCardContext.BasicProfile.BgmSafeMode)
+        @if (!CustomizeCardContext.BasicProfile.BgmSafeMode)
             {
                 <li class="pa-m">
                     <span class="official-label">@localizer["bgmplaytype"]</span>
@@ -241,17 +564,6 @@ else
             }
         }
 
-        @if (Show("gauge"))
-        {
-            <li class="pa-m">
-                <WebUIInfinite.Client.Pages.Components.Customize.Inner.GaugeComponent
-                    Type="Basic"
-                    BasicProfile="@CustomizeCardContext.BasicProfile"
-                    DisplayLabel="@localizer["gauge"]"
-                    EnableImagePreview="@EnableImagePreview" />
-            </li>
-        }
-
         @if (Show("title"))
         {
             <li class="pa-m">
@@ -280,6 +592,14 @@ else
 }
 
 @code{
+    /// <summary>偏好机体 BGM 需要额外保存 FavouriteMs 集合。</summary>
+    [Parameter]
+    public EventCallback<Microsoft.AspNetCore.Components.Web.MouseEventArgs> SaveFavouriteTask { get; set; }
+
+    /// <summary>进入子页（对战BGM编辑）时通知外层隐藏通用「返回」。</summary>
+    [Parameter]
+    public EventCallback<bool> OnSubViewChanged { get; set; }
+
     [Inject]
     private IJSRuntime JS { get; set; } = default!;
     [Parameter]
@@ -349,5 +669,429 @@ else
     {
         CustomizeCardContext.BasicProfile.MarkerColorId = markerId;
         StateHasChanged();
+    }
+
+    private string GaugeFilter { get; set; } = string.Empty;
+
+    private uint CurrentGaugeId => CustomizeCardContext.BasicProfile.DefaultGaugeDesignId;
+
+    private string CurrentGaugeImagePath => $"images/gauges/{CurrentGaugeId}.webp";
+
+    private string CurrentGaugeName => CommonDataService.GetGaugeById(CurrentGaugeId)?.Value ?? $"ID: {CurrentGaugeId}";
+
+    private IEnumerable<WebUIInfinite.Shared.Dto.Common.GeneralPreview> FilteredGauges
+    {
+        get
+        {
+            var list = CommonDataService.GetGaugesSortedById();
+
+            if (string.IsNullOrWhiteSpace(GaugeFilter))
+            {
+                return list;
+            }
+
+            var keyword = GaugeFilter.Trim();
+
+            return list.Where(x => (x.Value ?? string.Empty).Contains(keyword, StringComparison.OrdinalIgnoreCase)
+                                   || x.Id.ToString().Contains(keyword));
+        }
+    }
+
+    private void SelectGauge(uint gaugeId)
+    {
+        CustomizeCardContext.BasicProfile.DefaultGaugeDesignId = gaugeId;
+        StateHasChanged();
+    }
+
+    // ---- 称号页面 ----
+    private int _titleSlot;
+
+    private int TitleTab { get; set; }
+
+    private string TitleFilter { get; set; } = string.Empty;
+
+    private int TitlePage { get; set; } = 1;
+
+    private const int TitlePageSize = 20;
+
+    private Title[] _titleSnapshot = Array.Empty<Title>();
+
+    private uint? _gaugeSnapshotId;
+
+    private int SelectedTitleSlot
+    {
+        get => _titleSlot;
+        set
+        {
+            if (value >= 0 && value <= 2)
+            {
+                _titleSlot = value;
+            }
+        }
+    }
+
+    private Title CurrentTitle => _titleSlot switch
+    {
+        1 => SubTitle1,
+        2 => SubTitle2,
+        _ => CustomizeCardContext.BasicProfile.DefaultTitle
+    };
+
+    private string CurrentTitleImagePath => $"images/title/texts/{CurrentTitle.TextId}.webp";
+
+    private string CurrentTitleName
+    {
+        get
+        {
+            if (!string.IsNullOrWhiteSpace(CurrentTitle.CustomText))
+            {
+                return CurrentTitle.CustomText;
+            }
+
+            var title = TitleDataService.GetTitleById(CurrentTitle.TextId);
+            return title?.Value ?? localizer["unknown_title"];
+        }
+    }
+
+    private List<WebUIInfinite.Shared.Dto.Common.GeneralPreview> FilteredTitles
+    {
+        get
+        {
+            var list = TitleDataService.GetTitlesSortedById();
+
+            if (string.IsNullOrWhiteSpace(TitleFilter))
+            {
+                return list.ToList();
+            }
+
+            var keyword = TitleFilter.Trim();
+
+            return list.Where(x => (x.Value ?? string.Empty).Contains(keyword, StringComparison.OrdinalIgnoreCase)
+                                   || x.Id.ToString().Contains(keyword)).ToList();
+        }
+    }
+
+    private int TitlePageCount => Math.Max(1, (int)Math.Ceiling(FilteredTitles.Count / (double)TitlePageSize));
+
+    private IEnumerable<WebUIInfinite.Shared.Dto.Common.GeneralPreview> PagedTitles =>
+        FilteredTitles.Skip((TitlePage - 1) * TitlePageSize).Take(TitlePageSize);
+
+    private List<int> TitlePageWindow
+    {
+        get
+        {
+            var total = TitlePageCount;
+            var start = Math.Max(1, TitlePage - 2);
+            var end = Math.Min(total, start + 4);
+            start = Math.Max(1, end - 4);
+            return Enumerable.Range(start, end - start + 1).ToList();
+        }
+    }
+
+    private void ResetTitlePage() => TitlePage = 1;
+
+    private void GoTitlePage(int page) => TitlePage = Math.Clamp(page, 1, TitlePageCount);
+
+    private void SelectTitle(uint titleId)
+    {
+        CurrentTitle.TextId = titleId;
+        CurrentTitle.CustomText = string.Empty;
+        StateHasChanged();
+    }
+
+    private void ResetSelectedTitle()
+    {
+        CurrentTitle.TextId = 0;
+        CurrentTitle.CustomText = string.Empty;
+        CurrentTitle.BackgroundPartsId = 0;
+        CurrentTitle.EffectId = 0;
+        CurrentTitle.OrnamentId = 0;
+        StateHasChanged();
+    }
+
+    private void ResetGauge()
+    {
+        CustomizeCardContext.BasicProfile.DefaultGaugeDesignId = 0;
+        StateHasChanged();
+    }
+
+    private void RevertChanges()
+    {
+        if (_gaugeSnapshotId.HasValue)
+        {
+            CustomizeCardContext.BasicProfile.DefaultGaugeDesignId = _gaugeSnapshotId.Value;
+        }
+
+        if (_titleSnapshot.Length == 3)
+        {
+            CopyTitle(_titleSnapshot[0], CustomizeCardContext.BasicProfile.DefaultTitle);
+            CopyTitle(_titleSnapshot[1], SubTitle1);
+            CopyTitle(_titleSnapshot[2], SubTitle2);
+        }
+
+        StateHasChanged();
+    }
+
+    private static void CopyTitle(Title source, Title target)
+    {
+        target.TextId = source.TextId;
+        target.BackgroundPartsId = source.BackgroundPartsId;
+        target.EffectId = source.EffectId;
+        target.OrnamentId = source.OrnamentId;
+        target.CustomText = source.CustomText;
+    }
+
+    private static Title CloneTitle(Title source) => new()
+    {
+        TextId = source.TextId,
+        BackgroundPartsId = source.BackgroundPartsId,
+        EffectId = source.EffectId,
+        OrnamentId = source.OrnamentId,
+        CustomText = source.CustomText,
+    };
+
+    protected override void OnInitialized()
+    {
+        CaptureBgmSnapshot();
+
+        _titleSnapshot = new[]
+        {
+            CloneTitle(CustomizeCardContext.BasicProfile.DefaultTitle),
+            CloneTitle(SubTitle1),
+            CloneTitle(SubTitle2),
+        };
+
+        _gaugeSnapshotId = CustomizeCardContext.BasicProfile.DefaultGaugeDesignId;
+    }
+
+    // ---- 对战 BGM ----
+    private bool _bgmEditing;
+
+    private int _bgmFavIndex = -1;
+
+    private BgmPlayingMethod _revertDefaultMethod;
+
+    private uint[] _revertDefaultList = Array.Empty<uint>();
+
+    private bool _bgmPickerVisible;
+
+    private int _bgmPickerSlot;
+
+    private readonly Dictionary<int, (BgmPlayingMethod Method, uint[] List)> _revertBgm = new();
+
+
+    private string BgmEditorBadge => _bgmFavIndex < 0 ? "共通" : FavouriteSlotLabel(_bgmFavIndex);
+
+    private string BgmEditorImagePath
+    {
+        get
+        {
+            if (BgmEditorIsFavourite)
+            {
+                var msId = CustomizeCardContext.FavouriteMsCollection[_bgmFavIndex].MsId;
+                return $"images/mobilesuit/{(msId == 0 ? 0 : msId)}_0.webp";
+            }
+
+            return "images/mobilesuit/0_0.webp";
+        }
+    }
+
+    private string BgmEditorTitle => _bgmFavIndex < 0
+        ? localizer["bgm_common_section"]
+        : FavouriteSlotLabel(_bgmFavIndex);
+
+    private bool BgmEditorIsFavourite => _bgmFavIndex >= 0 && _bgmFavIndex < CustomizeCardContext.FavouriteMsCollection.Count;
+
+    private FavouriteMs? BgmEditorFavourite => BgmEditorIsFavourite
+        ? CustomizeCardContext.FavouriteMsCollection[_bgmFavIndex]
+        : null;
+
+    private BgmPlayingMethod BgmEditorMethod
+    {
+        get => BgmEditorFavourite?.BgmPlayingMethod ?? CustomizeCardContext.BasicProfile.DefaultBgmPlayingMethod;
+        set
+        {
+            if (BgmEditorFavourite is not null)
+            {
+                BgmEditorFavourite.BgmPlayingMethod = value;
+            }
+            else
+            {
+                CustomizeCardContext.BasicProfile.DefaultBgmPlayingMethod = value;
+            }
+        }
+    }
+
+    private uint[] BgmEditorList => BgmEditorFavourite?.BgmList ?? CustomizeCardContext.BasicProfile.DefaultBgmList;
+
+    private async Task OpenBgmEditorAsync(int favouriteIndex)
+    {
+        _bgmFavIndex = favouriteIndex;
+        _bgmEditing = true;
+        await OnSubViewChanged.InvokeAsync(true);
+        StateHasChanged();
+    }
+
+    private async Task CloseBgmEditorAsync()
+    {
+        _bgmEditing = false;
+        await OnSubViewChanged.InvokeAsync(false);
+        StateHasChanged();
+    }
+
+    private static string FavouriteSlotLabel(int index) => index == 0 ? "主" : $"副{index}";
+
+    private string BgmName(uint id)
+    {
+        var bgm = CommonDataService.GetBgmById(id);
+        return bgm is null ? $"ID: {id}" : LocalizedBgmName(bgm);
+    }
+
+    private string BgmSeries(uint id)
+    {
+        var bgm = CommonDataService.GetBgmById(id);
+        return bgm is null ? string.Empty : LocalizedBgmSeries(bgm);
+    }
+
+    private string LocalizedBgmName(Bgm bgm)
+    {
+        var lang = Thread.CurrentThread.CurrentCulture.Name;
+        return lang switch
+        {
+            "ja" => bgm.ValueJP,
+            "zh-Hans" => bgm.ValueCN,
+            "zh-Hant" => bgm.ValueTC,
+            "zh-Hant-TW" => bgm.ValueTC2,
+            _ => bgm.Value
+        };
+    }
+
+    private string LocalizedBgmSeries(Bgm bgm)
+    {
+        var lang = Thread.CurrentThread.CurrentCulture.Name;
+        return lang switch
+        {
+            "ja" => bgm.SeriesJP,
+            "zh-Hans" => bgm.SeriesCN,
+            "zh-Hant" => bgm.SeriesTC,
+            "zh-Hant-TW" => bgm.SeriesTC2,
+            _ => bgm.Series
+        };
+    }
+
+    /// <summary>固定槽位数（与 Snow 一致：6 首）。已设置的曲目多于 6 时按实际数量显示。</summary>
+    private int BgmSlotCount => Math.Max(6, BgmEditorList.Length);
+
+    private uint BgmSlotAt(int index) => index < BgmEditorList.Length ? BgmEditorList[index] : 0;
+
+    private Task PickBgmForSlotAsync(int index)
+    {
+        _bgmPickerSlot = index;
+        _bgmPickerVisible = true;
+        StateHasChanged();
+        return Task.CompletedTask;
+    }
+
+    private void OnBgmPicked(uint bgmId)
+    {
+        SetBgmSlot(_bgmPickerSlot, bgmId);
+        _bgmPickerVisible = false;
+        StateHasChanged();
+    }
+
+    private void OnBgmPickerClosed()
+    {
+        _bgmPickerVisible = false;
+        StateHasChanged();
+    }
+
+    private void RemoveBgmSlot(int index)
+    {
+        if (BgmSlotAt(index) == 0)
+        {
+            return;
+        }
+
+        SetBgmSlot(index, 0);
+        StateHasChanged();
+    }
+
+    private void SetBgmSlot(int index, uint bgmId)
+    {
+        var list = BgmEditorList.ToList();
+
+        while (list.Count <= index)
+        {
+            list.Add(0);
+        }
+
+        list[index] = bgmId;
+
+        // 去掉尾部空槽，保持数据紧凑
+        while (list.Count > 0 && list[^1] == 0)
+        {
+            list.RemoveAt(list.Count - 1);
+        }
+
+        ApplyBgmList(list.ToArray());
+    }
+
+    private void ApplyBgmList(uint[] list)
+    {
+        if (BgmEditorFavourite is not null)
+        {
+            BgmEditorFavourite.BgmList = list;
+        }
+        else
+        {
+            CustomizeCardContext.BasicProfile.DefaultBgmList = list;
+        }
+    }
+
+    private void RevertBgm()
+    {
+        CustomizeCardContext.BasicProfile.DefaultBgmPlayingMethod = _revertDefaultMethod;
+        CustomizeCardContext.BasicProfile.DefaultBgmList = _revertDefaultList.ToArray();
+
+        for (var i = 0; i < CustomizeCardContext.FavouriteMsCollection.Count; i++)
+        {
+            if (_revertBgm.TryGetValue(i, out var saved))
+            {
+                var fav = CustomizeCardContext.FavouriteMsCollection[i];
+                fav.BgmPlayingMethod = saved.Method;
+                fav.BgmList = saved.List.ToArray();
+            }
+        }
+
+        StateHasChanged();
+    }
+
+    private void ResetBgm()
+    {
+        BgmEditorMethod = BgmPlayingMethod.None;
+        ApplyBgmList(Array.Empty<uint>());
+        StateHasChanged();
+    }
+
+    private async Task SaveBgmAsync()
+    {
+        await SaveTask.InvokeAsync(new MouseEventArgs());
+
+        if (BgmEditorIsFavourite)
+        {
+            await SaveFavouriteTask.InvokeAsync(new MouseEventArgs());
+        }
+    }
+
+    private void CaptureBgmSnapshot()
+    {
+        _revertDefaultMethod = CustomizeCardContext.BasicProfile.DefaultBgmPlayingMethod;
+        _revertDefaultList = CustomizeCardContext.BasicProfile.DefaultBgmList.ToArray();
+
+        for (var i = 0; i < CustomizeCardContext.FavouriteMsCollection.Count; i++)
+        {
+            var fav = CustomizeCardContext.FavouriteMsCollection[i];
+            _revertBgm[i] = (fav.BgmPlayingMethod, fav.BgmList.ToArray());
+        }
     }
 }

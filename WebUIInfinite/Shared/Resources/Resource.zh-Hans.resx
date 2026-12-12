@@ -701,7 +701,7 @@
     <value>使用进场特写作为驾驶员图片</value>
   </data>
   <data name="sticker_costume_for_pilot" xml:space="preserve">
-    <value>驾驶员图片换装</value>
+    <value>驾驶员换装</value>
   </data>
   <data name="sticker_costume_for_pilot_empty" xml:space="preserve">
     <value>该机体没有可选换装。</value>
@@ -1523,5 +1523,185 @@
   </data>
   <data name="marker_default_name" xml:space="preserve">
     <value>默认</value>
+  </data>
+  <data name="battle_ui_settings" xml:space="preserve">
+    <value>战斗界面UI设置</value>
+  </data>
+  <data name="ui_search_placeholder" xml:space="preserve">
+    <value>输入名称搜索…</value>
+  </data>
+  <data name="title_settings" xml:space="preserve">
+    <value>称号设置</value>
+  </data>
+  <data name="title_slot_default" xml:space="preserve">
+    <value>默认</value>
+  </data>
+  <data name="title_slot_sub1" xml:space="preserve">
+    <value>副1</value>
+  </data>
+  <data name="title_slot_sub2" xml:space="preserve">
+    <value>副2</value>
+  </data>
+  <data name="title_tab_text" xml:space="preserve">
+    <value>称号文字</value>
+  </data>
+  <data name="title_tab_custom" xml:space="preserve">
+    <value>自定义文字</value>
+  </data>
+  <data name="title_custom_placeholder" xml:space="preserve">
+    <value>请输入自定义文字</value>
+  </data>
+  <data name="title_custom_hint" xml:space="preserve">
+    <value>请输入不超过12个字符的「全角平假名」「全角片假名」「英数字」「汉字」「符号」等。</value>
+  </data>
+  <data name="navi_settings" xml:space="preserve">
+    <value>领航员设置</value>
+  </data>
+  <data name="navi_remaining" xml:space="preserve">
+    <value>剩余出击</value>
+  </data>
+  <data name="navi_battle_settings" xml:space="preserve">
+    <value>战斗中的设置</value>
+  </data>
+  <data name="navi_show" xml:space="preserve">
+    <value>显示领航员</value>
+  </data>
+  <data name="navi_advise" xml:space="preserve">
+    <value>给予建议</value>
+  </data>
+  <data name="navi_notify" xml:space="preserve">
+    <value>给予提醒</value>
+  </data>
+  <data name="navi_change_costume" xml:space="preserve">
+    <value>更换服装</value>
+  </data>
+  <data name="navi_costume_title" xml:space="preserve">
+    <value>更换领航员服装</value>
+  </data>
+  <data name="navi_costume_note" xml:space="preserve">
+    <value>※服装更换在战斗中不会生效。</value>
+  </data>
+  <data name="navi_switch" xml:space="preserve">
+    <value>更换</value>
+  </data>
+  <data name="battle_bgm_settings" xml:space="preserve">
+    <value>对战BGM设置</value>
+  </data>
+  <data name="bgm_live_note" xml:space="preserve">
+    <value>※开启游戏实况模式时，设置的BGM不会生效，会自动播放可用于游戏实况的BGM</value>
+  </data>
+  <data name="bgm_fav_section" xml:space="preserve">
+    <value>偏好机体的对战BGM</value>
+  </data>
+  <data name="bgm_common_section" xml:space="preserve">
+    <value>共通（偏好机体以外）的对战BGM</value>
+  </data>
+  <data name="bgm_add" xml:space="preserve">
+    <value>追加</value>
+  </data>
+  <data name="bgm_delete" xml:space="preserve">
+    <value>删除</value>
+  </data>
+  <data name="bgm_slot_n" xml:space="preserve">
+    <value>第{0}首</value>
+  </data>
+  <data name="mscostume_search_placeholder" xml:space="preserve">
+    <value>输入机体名搜索…</value>
+  </data>
+  <data name="msskin_search_placeholder" xml:space="preserve">
+    <value>输入机体名搜索…</value>
+  </data>
+  <data name="bgm_unset" xml:space="preserve">
+    <value>未设置</value>
+  </data>
+  <data name="msg_ok" xml:space="preserve">
+    <value>确定</value>
+  </data>
+  <data name="msg_cancel" xml:space="preserve">
+    <value>取消</value>
+  </data>
+  <data name="msg_series_select" xml:space="preserve">
+    <value>系列选择</value>
+  </data>
+  <data name="bgm_filter_placeholder" xml:space="preserve">
+    <value>输入曲名 / 系列关键字…</value>
+  </data>
+  <data name="msg_filter_all" xml:space="preserve">
+    <value>全选全部</value>
+  </data>
+  <data name="msg_filter_clear" xml:space="preserve">
+    <value>清空筛选（全部显示）</value>
+  </data>
+  <data name="bgm_selected_label" xml:space="preserve">
+    <value>已选BGM：</value>
+  </data>
+  <data name="bgm_select_limit" xml:space="preserve">
+    <value>只能选择一首BGM。</value>
+  </data>
+  <data name="sticker_tracker" xml:space="preserve">
+    <value>标签</value>
+  </data>
+  <data name="sticker_change_ms" xml:space="preserve">
+    <value>更换机体</value>
+  </data>
+  <data name="sticker_other_ms" xml:space="preserve">
+    <value>其他机体</value>
+  </data>
+  <data name="sticker_layout" xml:space="preserve">
+    <value>布局样式</value>
+  </data>
+  <data name="sticker_layout_a" xml:space="preserve">
+    <value>布局A</value>
+  </data>
+  <data name="sticker_layout_b" xml:space="preserve">
+    <value>布局B</value>
+  </data>
+  <data name="sticker_layout_c" xml:space="preserve">
+    <value>布局C</value>
+  </data>
+  <data name="s_player_sticker" xml:space="preserve">
+    <value>玩家贴纸</value>
+  </data>
+  <data name="sticker_fav_title" xml:space="preserve">
+    <value>偏好机体的玩家贴纸</value>
+  </data>
+  <data name="sticker_common_title" xml:space="preserve">
+    <value>共通（偏好机体以外）的玩家贴纸</value>
+  </data>
+  <data name="sticker_fullscreen" xml:space="preserve">
+    <value>全屏显示</value>
+  </data>
+  <data name="sticker_tab_machine" xml:space="preserve">
+    <value>机体</value>
+  </data>
+  <data name="sticker_tab_pilot" xml:space="preserve">
+    <value>驾驶员</value>
+  </data>
+  <data name="sticker_tab_effect" xml:space="preserve">
+    <value>特效</value>
+  </data>
+  <data name="sticker_tab_background" xml:space="preserve">
+    <value>背景</value>
+  </data>
+  <data name="sticker_tab_sub_background" xml:space="preserve">
+    <value>副背景</value>
+  </data>
+  <data name="sticker_tab_tracker" xml:space="preserve">
+    <value>标签</value>
+  </data>
+  <data name="sticker_pilot_cutin" xml:space="preserve">
+    <value>觉醒特写</value>
+  </data>
+  <data name="profile_setting" xml:space="preserve">
+    <value>账号资料设置</value>
+  </data>
+  <data name="profile_team_info" xml:space="preserve">
+    <value>队伍情报</value>
+  </data>
+  <data name="profile_partner" xml:space="preserve">
+    <value>搭档</value>
+  </data>
+  <data name="profile_id_copied" xml:space="preserve">
+    <value>已复制玩家ID</value>
   </data>
 </root>

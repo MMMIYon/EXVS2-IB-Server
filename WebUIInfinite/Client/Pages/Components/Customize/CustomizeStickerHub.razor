@@ -1,0 +1,71 @@
+@using WebUIInfinite.Client.Services.Name
+@using WebUIInfinite.Shared.Dto.Common
+@using WebUIInfinite.Shared.Constants
+@inject INameService NameService
+@inject NavigationManager NavManager
+
+@* 玩家贴纸二级入口：偏好机体（主/副N 网格）+ 共通，布局与偏好机体页一致 *@
+<div class="box">
+    <h3><p class="col-stand fw-b">@localizer["sticker_fav_title"]</p></h3>
+    <ul>
+        <div class="ms-favorite-list ds-fx fx-wrap">
+            @for (var i = 0; i < _slotCount; i++)
+            {
+                var slot = i;
+                var fav = i < CustomizeCardContext.FavouriteMsCollection.Count
+                    ? CustomizeCardContext.FavouriteMsCollection[i]
+                    : null;
+                var msId = fav?.MsId ?? 0;
+                var hasData = msId > 0;
+
+                <div class="item pa-s @(hasData ? "has-data" : "")">
+                    <p class="status-badge mt-s mb-ss fz-ss">@SlotLabel(slot)</p>
+                    <img src="@($"images/mobilesuit/{msId}_0.webp")"
+                         alt="@(hasData ? NameService.GetMobileSuitName(msId) : "")"
+                         class="lazy item-icon-img @(hasData ? "" : "no-image")" />
+                    <button type="button" class="btn-base thin @(hasData ? "" : "disabled")"
+                            disabled="@(!hasData)"
+                            @onclick="() => OpenMobileSuitStickerAsync(msId)">@localizer["marker_set"]</button>
+                </div>
+            }
+        </div>
+        <div class="item px-m py-l"></div>
+    </ul>
+</div>
+
+<div class="box">
+    <h3><p class="col-stand fw-b">@localizer["sticker_common_title"]</p></h3>
+    <ul>
+        <li class="item pa-m">
+            <button class="btn-base w100" @onclick="OpenDefaultStickerAsync">@localizer["marker_set"]</button>
+        </li>
+    </ul>
+</div>
+
+@code {
+    [Parameter]
+    public string ChipId { get; set; } = string.Empty;
+
+    [Parameter]
+    public WebUIInfinite.Client.Context.CustomizeCard.CustomizeCardContext CustomizeCardContext { get; set; } = new();
+
+    private readonly int _slotCount = FavouriteMobileSuitLimits.MaxCount;
+
+    private static string SlotLabel(int slot) => slot == 0 ? "主" : $"副{slot}";
+
+    private Task OpenMobileSuitStickerAsync(uint msId)
+    {
+        if (msId > 0)
+        {
+            NavManager.NavigateTo($"Cards/Customize/{ChipId}/mssticker?ms={msId}");
+        }
+
+        return Task.CompletedTask;
+    }
+
+    private Task OpenDefaultStickerAsync()
+    {
+        NavManager.NavigateTo($"Cards/Customize/{ChipId}/sticker");
+        return Task.CompletedTask;
+    }
+}

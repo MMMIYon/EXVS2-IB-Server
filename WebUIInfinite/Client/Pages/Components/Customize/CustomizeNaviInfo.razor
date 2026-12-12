@@ -9,89 +9,320 @@
 @inject IDialogService DialogService
 @inject INameService NameService
 @inject ISelectorService SelectorService
+@inject WebUIInfinite.Client.Services.Mastery.IFamiliarityDataService FamiliarityDataService
 
-<div class="box">
-    <h3><p>@localizer["navisetting_uinavigator"]</p></h3>
-    <ul>
-        <li class="pa-m">
-            <button class="btn-base" @onclick="SaveTask">@localizer["s_save"]</button>
-        </li>
-        <li class="pa-m">
-            <div class="official-favms">
-                <div class="official-favms-ms">
-                    <img src="images/navis/@(CustomizeCardContext.NaviProfile.DefaultUiNaviId).webp" alt="" />
-                    <span>@NameService.GetNavigatorName(CustomizeCardContext.NaviProfile.DefaultUiNaviId)</span>
-                </div>
-                <div class="official-favms-actions">
-                    <button class="btn-base thin" @onclick="() => OpenNaviChangeUiDialog()">
-                        <i class="fa-solid fa-pen"></i>
-                    </button>
-                </div>
-            </div>
-        </li>
-    </ul>
-</div>
-
-<div class="box">
-    <h3><p>@localizer["navisetting_navicostume"]</p></h3>
-    <ul>
-        <li class="pa-m">
-            <button class="btn-base" @onclick="SaveNaviCostumeTask">@localizer["s_save"]</button>
-        </li>
-        <li class="pa-m">
-            <input class="official-input" placeholder="@localizer["search"]"
-                   @bind="NaviCostumeSearchString" @bind:event="oninput" />
-        </li>
-
-        @foreach (var item in FilteredNavis)
-        {
-            <li class="pa-m">
-                <div class="official-msrow">
-                    <div class="official-msrow-head">
-                        <span>@NameService.GetNavigatorName(item.Navigator.Id)</span>
-                        <span class="official-sub">@NameService.GetNavigatorSeriesName(item.Navigator.Id) / @NameService.GetNavigatorSeiyuuName(item.Navigator.Id)</span>
+@if (!_showCostume)
+{
+    @* 官方「サポートナビ設定」布局：当前领航员 + 決定/衣装変更 + 元に戻す/リセット + 战斗中的设置 *@
+    <div class="box">
+        <h3><p class="col-stand fw-b">@localizer["navi_settings"]</p></h3>
+        <ul>
+            <li class="item pa-m">
+                <div class="ds-fx fx-va-c">
+                    <div class="w20 pos-rel">
+                        <img class="item-icon-img" src="@CurrentNaviImagePath"
+                             onerror="this.onerror=null;this.src='@FallbackNaviImagePath';" alt="" />
+                        <span class="mastery-navi @MasteryClass(CurrentNaviEntry?.Navi?.Familiarity ?? 0)"></span>
                     </div>
-                    @if (item.Navi != null)
-                    {
-                        <div class="official-choice-grid">
-                            @foreach (var costume in item.Navigator.Costumes)
-                            {
-                                <button type="button"
-                                        class="official-choice @(item.Navi.CostumeId == costume.Id ? "selected" : "")"
-                                        @onclick="() => item.Navi!.CostumeId = costume.Id">
-                                    <img src="images/navis/@(item.Navigator.Id)_@(costume.Id).webp" alt="" />
-                                    <span>@NameService.GetLocalizedName(costume)</span>
-                                </button>
-                            }
+                    <div class="w80 ml-s mr-ss">
+                        <div class="prompt-area pa-s">
+                            <p class="fz-s">@CurrentNaviName</p>
                         </div>
-                    }
+                        <div class="ds-fx fx-va-b fx-hz-s mt-s">
+                            <div class="w35">
+                                <dl class="ds-fx fx-va-c">
+                                    <dt class="sub-caption fz-xs">@localizer["navi_remaining"]</dt>
+                                    <dd class="ml-ss"><span>∞</span><span class="col-sub fz-ss"> </span></dd>
+                                </dl>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </li>
-        }
-    </ul>
-</div>
+            <li class="item pa-m">
+                <div class="ds-fx">
+                    <button class="btn-base mr-ss w50" @onclick="SaveTask">@localizer["msg_decide"]</button>
+                    <button class="btn-base ml-ss w50" @onclick="() => SwitchCostumeAsync(true)">@localizer["navi_change_costume"]</button>
+                </div>
+            </li>
+            <li class="item pa-m">
+                <div class="ds-fx">
+                    <button class="btn-base denial mr-ss w50" @onclick="RevertNavi">@localizer["msg_revert"]</button>
+                    <button class="btn-base denial ml-ss w50" @onclick="ResetNavi">@localizer["msg_reset"]</button>
+                </div>
+            </li>
+            <li class="item pa-m">
+                <h4 class="ds-b w50 mx-auto sub-caption fz-s">@localizer["navi_battle_settings"]</h4>
+                <div class="ds-fx fx-va-c fx-hz-s">
+                    <div class="check-onoff w50 my-m">
+                        <label>
+                            <input type="checkbox" checked="@ShowNavi" @onchange="ToggleShowNavi" />
+                            <span class="label"></span>
+                            <span class="label-txt fz-l mt-ss ml-s">@localizer["navi_show"]</span>
+                        </label>
+                    </div>
+                </div>
+                <div class="ds-fx fx-va-c fx-hz-s">
+                    <div class="check-onoff w100">
+                        <label>
+                            <input type="checkbox" checked="@CustomizeCardContext.NaviProfile.BattleNavAdviseFlag"
+                                   @onchange="e => CustomizeCardContext.NaviProfile.BattleNavAdviseFlag = e.Value is bool b && b" />
+                            <span class="label"></span>
+                            <span class="label-txt fz-l mt-ss ml-s">@localizer["navi_advise"]</span>
+                        </label>
+                    </div>
+                    <div class="check-onoff w100 ml-l-ng">
+                        <label>
+                            <input type="checkbox" checked="@CustomizeCardContext.NaviProfile.BattleNavNotifyFlag"
+                                   @onchange="e => CustomizeCardContext.NaviProfile.BattleNavNotifyFlag = e.Value is bool b && b" />
+                            <span class="label"></span>
+                            <span class="label-txt fz-l mt-ss ml-s">@localizer["navi_notify"]</span>
+                        </label>
+                    </div>
+                </div>
+            </li>
+        </ul>
+    </div>
+
+    <div class="box">
+        <ul>
+            <li class="item pa-m">
+                <input type="text" class="input-txt" placeholder="@localizer["ui_search_placeholder"]"
+                       @bind="NaviCostumeSearchString" @bind:event="oninput" />
+            </li>
+            @foreach (var item in FilteredNavis)
+            {
+                var naviId = item.Navigator.Id;
+                var costumeId = item.Navi?.CostumeId ?? 0;
+                <li class="item pa-m">
+                    @if (naviId == CustomizeCardContext.NaviProfile.DefaultUiNaviId)
+                    {
+                        <div class="ds-fx fx-hz-s pb-s">
+                            <span class="status-badge fz-xs w20">@localizer["marker_selected"]</span>
+                        </div>
+                    }
+                    <div class="ds-fx fx-va-c">
+                        <div class="w20 pos-rel">
+                            <img class="item-icon-img" src="@NaviImagePath(naviId, costumeId)"
+                                 data-original="@NaviImagePath(naviId, costumeId)" alt="" />
+                            <span class="mastery-navi @MasteryClass(item.Navi?.Familiarity ?? 0)"></span>
+                        </div>
+                        <div class="w65 mx-ss">
+                            <div class="prompt-area">
+                                <p class="fz-s ellipsis">@NameService.GetNavigatorName(naviId)</p>
+                            </div>
+                        </div>
+                        <div class="w15 fx-item-c">
+                            <button class="btn-base" @onclick="() => SelectNavi(naviId)">@localizer["msg_pick"]</button>
+                        </div>
+                    </div>
+                </li>
+            }
+        </ul>
+    </div>
+}
+else
+{
+    @* 衣装変更：大图 + 保存/还原/重置 + 服装列表（Snow 样式） *@
+    <div class="box">
+        <h3><p class="col-stand fw-b">@localizer["navi_costume_title"]</p></h3>
+        <ul>
+            <li class="item pa-m ta-c">
+                <div class="w40 mx-auto mb-s">
+                    @if (EnableImagePreview)
+                    {
+                        <WebUIInfinite.Client.Pages.Components.ImageZoomButton Src="@CurrentNaviImagePath" Class="w100" />
+                    }
+                    else
+                    {
+                        <img class="w100" src="@CurrentNaviImagePath" alt="" />
+                    }
+                </div>
+                <p class="costume-selected status-badge fz-s mb-ss">@localizer["marker_selected"]</p>
+                <div class="prompt-area pa-s">
+                    <p class="fz-s" id="nowString">@CurrentCostumeName</p>
+                </div>
+                <p class="fz-s mt-s">@localizer["navi_costume_note"]</p>
+            </li>
+            <li class="item pa-m">
+                <button class="btn-base w100" @onclick="SaveNaviCostumeTask">@localizer["s_save"]</button>
+            </li>
+            <li class="item pa-m ds-fx">
+                <div class="w50 pr-s">
+                    <button class="btn-base denial w100" @onclick="RevertNavi">@localizer["msg_revert"]</button>
+                </div>
+                <div class="w50 pl-s">
+                    <button class="btn-base denial w100" @onclick="ResetNavi">@localizer["msg_reset"]</button>
+                </div>
+            </li>
+        </ul>
+    </div>
+
+    <div class="box">
+        <ul>
+            @foreach (var costume in CurrentNavigatorCostumes)
+            {
+                var costumeId = costume.Id;
+                <li class="item pa-m">
+                    <div class="ds-fx fx-va-c mt-m">
+                        <div class="w20 mr-ss pos-rel">
+                            <img class="item-icon-img" src="@NaviImagePath(CustomizeCardContext.NaviProfile.DefaultUiNaviId, costumeId)" alt="" />
+                            <span class="mastery-navi @MasteryClass(CurrentNaviEntry?.Navi?.Familiarity ?? 0)"></span>
+                        </div>
+                        <div class="w65 mx-ss">
+                            <div class="prompt-area">
+                                <p class="fz-s ellipsis">@NameService.GetLocalizedName(costume)</p>
+                            </div>
+                        </div>
+                        <div class="w15 fx-item-c">
+                            <button class="btn-base" @onclick="() => SelectCostume(costumeId)">@localizer["navi_switch"]</button>
+                        </div>
+                    </div>
+                </li>
+            }
+            <li class="item pa-m">
+                <a href="javascript:void(0)" class="left-arrow" @onclick="() => SwitchCostumeAsync(false)">@localizer["s_back"]</a>
+            </li>
+        </ul>
+    </div>
+}
 
 @code{
     [Parameter]
     public EventCallback<MouseEventArgs> SaveNaviCostumeTask { get; set; }
 
+    [Parameter]
+    public bool EnableImagePreview { get; set; } = true;
+
+    /// <summary>进入衣装子页时通知外层隐藏通用「返回」，避免两个返回叠在一起。</summary>
+    [Parameter]
+    public EventCallback<bool> OnSubViewChanged { get; set; }
+
+    private async Task SwitchCostumeAsync(bool show)
+    {
+        _showCostume = show;
+        await OnSubViewChanged.InvokeAsync(show);
+    }
+
+    private bool _showCostume;
+
     private string NaviCostumeSearchString { get; set; } = string.Empty;
 
-    private IEnumerable<NaviWithNavigatorGroup> FilteredNavis =>
-        CustomizeCardContext.NaviObservableCollection.Where(NaviQuickFilter);
+    private uint _revertNaviId;
 
-    private async Task OpenNaviChangeUiDialog()
+    private uint _revertBattleNaviId;
+
+    private bool _revertAdvise;
+
+    private bool _revertNotify;
+
+    private Dictionary<uint, uint> _revertCostumes = new();
+
+    private NaviWithNavigatorGroup? CurrentNaviEntry =>
+        CustomizeCardContext.NaviObservableCollection
+            .FirstOrDefault(x => x.Navigator.Id == CustomizeCardContext.NaviProfile.DefaultUiNaviId);
+
+    private uint CurrentCostumeId => CurrentNaviEntry?.Navi?.CostumeId ?? 0;
+
+    private string CurrentNaviName => NameService.GetNavigatorName(CustomizeCardContext.NaviProfile.DefaultUiNaviId);
+
+    private string CurrentCostumeName
     {
-        var parameters = new DialogParameters { { "Data", new[] { CustomizeCardContext.NaviProfile.DefaultUiNaviId } } };
-        var dialog = await DialogService.ShowAsync<ChangeNavigatorDialog>(localizer["dialogtitle_navimenu"], parameters, OPTIONS);
-        var result = await dialog.Result;
-
-        if (!result.Canceled && result.Data != null)
+        get
         {
-            CustomizeCardContext.NaviProfile.DefaultUiNaviId = (result.Data as uint[])!.FirstOrDefault();
+            var costume = CurrentNavigatorCostumes.FirstOrDefault(x => x.Id == CurrentCostumeId);
+            return costume is null ? NameService.GetNavigatorName(CustomizeCardContext.NaviProfile.DefaultUiNaviId) : NameService.GetLocalizedName(costume);
+        }
+    }
+
+    private IEnumerable<IdValuePair> CurrentNavigatorCostumes =>
+        CurrentNaviEntry?.Navigator.Costumes ?? new List<IdValuePair>();
+
+    private string CurrentNaviImagePath => NaviImagePath(CustomizeCardContext.NaviProfile.DefaultUiNaviId, CurrentCostumeId);
+
+    private string FallbackNaviImagePath => $"images/navigators/{CustomizeCardContext.NaviProfile.DefaultUiNaviId}_0.webp";
+
+    private static string NaviImagePath(uint naviId, uint costumeId) => $"images/navigators/{naviId}_{costumeId}.webp";
+
+    private bool ShowNavi
+    {
+        get => CustomizeCardContext.NaviProfile.DefaultBattleNaviId != 0;
+        set => CustomizeCardContext.NaviProfile.DefaultBattleNaviId = value
+            ? CustomizeCardContext.NaviProfile.DefaultUiNaviId
+            : 0;
+    }
+
+    private void ToggleShowNavi(ChangeEventArgs e)
+    {
+        ShowNavi = e.Value is bool b && b;
+        StateHasChanged();
+    }
+
+    private void SelectNavi(uint naviId)
+    {
+        CustomizeCardContext.NaviProfile.DefaultUiNaviId = naviId;
+
+        if (CustomizeCardContext.NaviProfile.DefaultBattleNaviId != 0)
+        {
+            CustomizeCardContext.NaviProfile.DefaultBattleNaviId = naviId;
+        }
+
+        StateHasChanged();
+    }
+
+    private void SelectCostume(uint costumeId)
+    {
+        if (CurrentNaviEntry?.Navi is not null)
+        {
+            CurrentNaviEntry.Navi.CostumeId = costumeId;
             StateHasChanged();
         }
     }
+
+    private void RevertNavi()
+    {
+        CustomizeCardContext.NaviProfile.DefaultUiNaviId = _revertNaviId;
+        CustomizeCardContext.NaviProfile.DefaultBattleNaviId = _revertBattleNaviId;
+        CustomizeCardContext.NaviProfile.BattleNavAdviseFlag = _revertAdvise;
+        CustomizeCardContext.NaviProfile.BattleNavNotifyFlag = _revertNotify;
+
+        foreach (var entry in CustomizeCardContext.NaviObservableCollection)
+        {
+            if (entry.Navi is not null && _revertCostumes.TryGetValue(entry.Navigator.Id, out var costumeId))
+            {
+                entry.Navi.CostumeId = costumeId;
+            }
+        }
+
+        StateHasChanged();
+    }
+
+    private void ResetNavi()
+    {
+        CustomizeCardContext.NaviProfile.DefaultUiNaviId = 0;
+        CustomizeCardContext.NaviProfile.DefaultBattleNaviId = 0;
+
+        if (CurrentNaviEntry?.Navi is not null)
+        {
+            CurrentNaviEntry.Navi.CostumeId = 0;
+        }
+
+        StateHasChanged();
+    }
+
+    protected override void OnInitialized()
+    {
+        _revertNaviId = CustomizeCardContext.NaviProfile.DefaultUiNaviId;
+        _revertBattleNaviId = CustomizeCardContext.NaviProfile.DefaultBattleNaviId;
+        _revertAdvise = CustomizeCardContext.NaviProfile.BattleNavAdviseFlag;
+        _revertNotify = CustomizeCardContext.NaviProfile.BattleNavNotifyFlag;
+        _revertCostumes = CustomizeCardContext.NaviObservableCollection
+            .Where(x => x.Navi is not null)
+            .ToDictionary(x => x.Navigator.Id, x => x.Navi!.CostumeId);
+    }
+
+    private IEnumerable<NaviWithNavigatorGroup> FilteredNavis =>
+        CustomizeCardContext.NaviObservableCollection.Where(NaviQuickFilter);
 
     private Func<NaviWithNavigatorGroup, bool> NaviQuickFilter => x =>
     {
@@ -119,4 +350,17 @@
 
         return false;
     };
+
+    /// <summary>好感度心形：0~5 = hart0~hart5，满级(99) = master。</summary>
+    private string MasteryClass(uint points)
+    {
+        var entry = FamiliarityDataService.GetNaviFamiliaritySortedById()
+            .Where(x => points >= x.MinimumPoint)
+            .OrderBy(x => x.MinimumPoint)
+            .LastOrDefault();
+
+        var level = entry?.Level ?? 0;
+
+        return level >= 99 ? "master" : $"hart{Math.Min(level, 5)}";
+    }
 }

@@ -17,6 +17,7 @@ public static class StickerDtoMapping
         return new StickerDto
         {
             MobileSuitId = sticker.MstMobileSuitId,
+            BasePanelId = sticker.BasePanelId,
             StickerBackgroundId = sticker.StickerBackgroundId,
             SubBackgroundId = sticker.SubBackgroundId,
             StickerEffectId = sticker.StickerEffectId,

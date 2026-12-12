@@ -1,34 +1,217 @@
 @page "/Cards/Profile/{ChipId}"
 
+@using System.Net.Http.Json
+@using WebUIInfinite.Shared.Dto.Common
+@using WebUIOVer.Shared.Dto.Common
+@using WebUIInfinite.Shared.Dto.Response
+@using WebUIInfinite.Shared.Dto.Player
+@using WebUIInfinite.Client.Pages.Components
+@using WebUIInfinite.Client.Services.Name
 @inject IJSRuntime JSRuntime
+@inject HttpClient Http
+@inject ISnackbar Snackbar
+@inject INameService NameService
 
-<PageTitle>アカウント情報</PageTitle>
+<PageTitle>@localizer["s_account"]</PageTitle>
 
 <h2><p class="header-title"><span class="category-icon2 profile"></span>@localizer["s_account"]</p></h2>
 
-<div class="box">
-    <h3><p class="col-stand fw-b">@localizer["s_player_id"]</p></h3>
-    <ul>
-        <li class="item pa-m">
-            <p class="player-id pb-ss fz-xs text-outline fw-b">@ChipId</p>
-        </li>
-        <li class="item pa-m">
-            <button class="btn-base" @onclick="CopyChipId">@localizer["s_copy_id"]</button>
-        </li>
-        <li class="item">
-            <a href="/" class="right-arrow">
-                <p class="fz-l fw-b col-stand pa-s">@localizer["s_back"]</p>
-            </a>
-        </li>
-    </ul>
-</div>
+@if (_loading)
+{
+    <div class="box">
+        <h3><p class="col-stand fw-b">@localizer["s_account"]</p></h3>
+        <ul><li class="item pa-m">Loading...</li></ul>
+    </div>
+}
+else
+{
+    <div class="mx-auto w90 mb-m ds-fx">
+        <a class="btn-base mr-ss" href="Cards/Customize/@ChipId/name">@localizer["profile_setting"]</a>
+        <button class="btn-base ml-ss" @onclick="CopyPlayerIdAsync">@localizer["s_copy_id"]</button>
+    </div>
+
+    <div class="box">
+        <ul>
+            <li class="item pa-m">
+                <div class="player-profile-wrap">
+                    <div class="player-profile-base">
+                        <img class="player-profile-ms-img" src="@FavouriteMsCardPath" alt="" />
+                        <img class="player-profile-grad-img" src="/assets/infocard-DAF3jnkV.png" alt="" />
+                    </div>
+                    <div class="player-profile-area">
+                        <div class="name-class-wrap">
+                            <p class="ta-l fw-b name text-outline">@PlayerName</p>
+                            <div class="player-lv-wrap">
+                                <img class="title-img" src="@($"images/player_level/{Math.Min(_playerLevel.PlayerLevel, 1000)}.webp")" alt="" />
+                                @if (_playerLevel.BadgeId > 0)
+                                {
+                                    <img class="title-img" src="@($"images/badge/{_playerLevel.BadgeId}.webp")" alt="" />
+                                }
+                            </div>
+                        </div>
+                        <div class="player-id-wrap">
+                            <p class="player-id pb-ss fz-xs fz-xs-h text-outline fw-b">@ChipId</p>
+                        </div>
+                        <div class="class-icon-solo">
+                            <img class="class-img class-large-img" src="@SoloClassPath" alt="" />
+                        </div>
+                        <div class="class-icon-team">
+                            <img class="class-img class-large-img" src="@TeamClassPath" alt="" />
+                        </div>
+                        <div class="total-battle-rec text-outline fw-b">
+                            <p class="ta-r num1">@TotalBattleCount</p>
+                            <p class="ta-r num2">@TotalWinCount</p>
+                            <p class="ta-r num3">@TotalWinRate</p>
+                        </div>
+                        <div class="title-shogo-wrap">
+                            <div>
+                                @if (!string.IsNullOrWhiteSpace(TitleText))
+                                {
+                                    <p class="fw-b fz-m text-shogo">@TitleText</p>
+                                }
+                                else
+                                {
+                                    <img class="title-img" src="@TitleImagePath" alt="" />
+                                }
+                            </div>
+                        </div>
+                        <div class="ms-neme">@FavouriteMsName</div>
+                        <div class="mastery-wrap">
+                            <span class="mastery @MasteryClass"></span>
+                        </div>
+                    </div>
+                </div>
+            </li>
+        </ul>
+    </div>
+
+    <div class="box">
+        <h3><p class="col-stand fw-b">@localizer["profile_team_info"]</p></h3>
+        <ul>
+            @if (_teams.Count == 0)
+            {
+                <li class="item pa-m">
+                    <p class="fz-s">@localizer["sticker_none"]</p>
+                </li>
+            }
+            else
+            {
+                @foreach (var team in _teams)
+                {
+                    <li class="item pa-m">
+                        <div class="ds-fx fx-va-c">
+                            <div class="w40 prompt-area">
+                                <p class="fz-s ellipsis">@team.Name</p>
+                            </div>
+                            <div class="w45 mx-ss fz-s">
+                                <span class="col-sub fz-xs">@localizer["profile_partner"]</span> @team.PartnerName
+                            </div>
+                            <div class="w15 fx-item-c fz-s fw-b ta-r">
+                                @team.SkillPoint.ToString("N0")
+                            </div>
+                        </div>
+                    </li>
+                }
+            }
+        </ul>
+    </div>
+
+    <div class="box">
+        <ul>
+            <li class="item">
+                <a href="/" class="right-arrow">
+                    <p class="fz-l fw-b col-stand pa-s">@localizer["s_back"]</p>
+                </a>
+            </li>
+        </ul>
+    </div>
+}
 
 @code {
     [Parameter]
     public string ChipId { get; set; } = string.Empty;
 
-    private async Task CopyChipId()
+    private bool _loading = true;
+
+    private BasicProfile _profile = new();
+
+    private PlayerLevelProfile _playerLevel = new();
+
+    private CardBattleSummary? _summary;
+
+    private List<FavouriteMs> _favourites = new();
+
+    private List<Team> _teams = new();
+
+    private string PlayerName => string.IsNullOrWhiteSpace(_profile.UserName) ? ChipId : _profile.UserName;
+
+    private uint FavouriteMsId => _favourites.FirstOrDefault()?.MsId ?? 0;
+
+    private string FavouriteMsName => FavouriteMsId == 0
+        ? localizer["sticker_none"]
+        : NameService.GetMobileSuitName(FavouriteMsId);
+
+    private string FavouriteMsCardPath => $"images/mobilesuit/infocard/{FavouriteMsId}_0.webp";
+
+    private uint TotalBattleCount => _summary?.Total.BattleCount ?? 0;
+
+    private uint TotalWinCount => _summary?.Total.WinCount ?? 0;
+
+    private string TotalWinRate => $"{(_summary?.Total.WinRate ?? 0):0.00}";
+
+    private string SoloClassPath => _summary?.SoloClass is { ClassId: > 0 } solo
+        ? $"images/class/{solo.ClassId}_{solo.Grade}.webp"
+        : "images/class/0_0.webp";
+
+    private string TeamClassPath => _summary?.TeamClass is { ClassId: > 0 } team
+        ? $"images/class/{team.ClassId}_{team.Grade}.webp"
+        : "images/class/0_0.webp";
+
+    private string TitleText => _profile.DefaultTitle?.CustomText ?? string.Empty;
+
+    private string TitleImagePath => $"images/title/texts/{_profile.DefaultTitle?.TextId ?? 0}.webp";
+
+    private string MasteryClass
+    {
+        get
+        {
+            var mastery = _summary?.MobileSuits
+                .FirstOrDefault(x => x.MstMobileSuitId == FavouriteMsId)?.MasteryPoint ?? 0;
+
+            return OfficialMobileSuitList.GetMasteryClass((int)mastery);
+        }
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            var accessCode = await JSRuntime.InvokeAsync<string>("accessCode.get");
+
+            if (string.IsNullOrWhiteSpace(accessCode))
+            {
+                return;
+            }
+
+            _profile = await Http.GetFromJsonAsync<BasicProfile>($"/ui/card/getBasicDisplayProfile/{accessCode}/{ChipId}") ?? new();
+            _playerLevel = await Http.GetFromJsonAsync<PlayerLevelProfile>($"/ui/player-level/getPlayerLevelProfile/{accessCode}/{ChipId}") ?? new();
+            _summary = await Http.GetFromJsonAsync<CardBattleSummary>($"/ui/card/getBattleSummary/{accessCode}");
+            _favourites = await Http.GetFromJsonAsync<List<FavouriteMs>>($"/ui/mobileSuit/getAllFavouriteMs/{accessCode}/{ChipId}") ?? new();
+            _teams = (await Http.GetFromJsonAsync<TeamResponse>($"/ui/team/getTeams/{accessCode}/{ChipId}"))?.Teams ?? new();
+        }
+        catch (Exception ex)
+        {
+            Snackbar.Add(ex.Message, Severity.Error);
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    private async Task CopyPlayerIdAsync()
     {
         await JSRuntime.InvokeVoidAsync("navigator.clipboard.writeText", ChipId);
+        Snackbar.Add(localizer["profile_id_copied"], Severity.Success);
     }
 }

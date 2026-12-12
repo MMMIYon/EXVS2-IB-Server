@@ -1,0 +1,295 @@
+@using WebUIInfinite.Shared.Dto.Common
+@using WebUIInfinite.Client.Services.Common
+
+@inject ICommonDataService CommonDataService
+
+@* BGM 选择面板：和机体选择弹窗（.snow-modal-panel）同一套结构，视觉完全一致 *@
+@if (Visible)
+{
+    <div class="snow-modal-backdrop" @onclick="CloseAsync">
+        <div class="snow-modal-panel filter-panel bgm-panel" @onclick:stopPropagation="true">
+            <div class="box">
+                <h3 class="col-stand fw-b"><p>@(_showFilter ? localizer["msg_filter"] : localizer["dialogtitle_singlebgm"])</p></h3>
+                <ul>
+                    @if (_showFilter)
+                    {
+                        <li class="item pt-ll pb-m px-m">
+                            <div class="mb-ll series-block">
+                                <h4 class="ds-b w50 mx-auto sub-caption fz-s mb-m">@localizer["msg_series_select"]</h4>
+                                <div class="official-filter-series-grid">
+                                    @foreach (var series in AvailableSeries)
+                                    {
+                                        var s = series;
+                                        var selected = _draftSeries.Contains(s);
+                                        <button type="button"
+                                                class="official-filter-tile @(selected ? "selected" : "")"
+                                                @onclick="() => ToggleDraftSeries(s)">
+                                            <span>@s</span>
+                                        </button>
+                                    }
+                                </div>
+                            </div>
+
+                            <div class="mb-m">
+                                <input type="text" class="input-txt"
+                                       placeholder="@localizer["bgm_filter_placeholder"]"
+                                       @bind="_draftKeyword" @bind:event="oninput" />
+                            </div>
+
+                            <div class="pr-s mb-m">
+                                <button type="button" class="btn-base thin" @onclick="ToggleSelectAllFilter">
+                                    @(HasAnyDraftFilter ? localizer["msg_filter_clear"] : localizer["msg_filter_all"])
+                                </button>
+                            </div>
+
+                            <div class="magic-box ds-fx fx-va-c pa-m">
+                                <button type="button" class="btn-base mr-s" @onclick="ApplyFilter">@localizer["msg_ok"]</button>
+                                <button type="button" class="btn-base denial ml-s" @onclick="() => _showFilter = false">@localizer["msg_cancel"]</button>
+                            </div>
+                        </li>
+                    }
+                    else
+                    {
+                        <li class="item pa-m">
+                            <div class="ds-fx">
+                                <div class="w35 mr-s">
+                                    <button type="button" class="btn-base popup-modal mr-s" @onclick="OpenFilter">
+                                        @localizer["msg_filter"]<span class="popup-icon"></span>
+                                    </button>
+                                </div>
+                                <div class="w65 ml-s">
+                                    <input class="input-txt" placeholder="@localizer["bgm_filter_placeholder"]"
+                                           @bind="searchString" @bind:event="oninput" @bind:after="ResetPage" />
+                                </div>
+                            </div>
+                        </li>
+
+                        @foreach (var item in PageItems)
+                        {
+                            var bgmId = item.Id;
+                            <li class="item pa-m">
+                                <div class="ds-fx fx-va-c">
+                                    <div class="w85 mx-ss">
+                                        <div class="prompt-area">
+                                            <p class="fz-s ellipsis">@LocalizedBgmName(item)</p>
+                                        </div>
+                                        <p class="col-sub fz-ss">@LocalizedSeries(item)</p>
+                                    </div>
+                                    <div class="w15 fx-item-c">
+                                        <button class="btn-base @(CurrentId == bgmId ? "disabled" : "")"
+                                                disabled="@(CurrentId == bgmId)"
+                                                @onclick="() => SelectAsync(bgmId)">@localizer["msg_pick"]</button>
+                                    </div>
+                                </div>
+                            </li>
+                        }
+
+                        @if (TotalPages > 1)
+                        {
+                            <li class="item pa-m">
+                                <div class="page-send">
+                                    <ul class="clearfix">
+                                        <li><a href="javascript:void(0)" class="@(CurrentPage <= 1 ? "disabled" : "")" @onclick="() => GoToPage(1)">&lt;&lt;</a></li>
+                                        <li><a href="javascript:void(0)" class="@(CurrentPage <= 1 ? "disabled" : "")" @onclick="() => GoToPage(CurrentPage - 1)">&lt;</a></li>
+                                        @foreach (var p in PageWindow)
+                                        {
+                                            var pageNum = p;
+                                            <li><a href="javascript:void(0)" class="@(CurrentPage == pageNum ? "active" : "")" @onclick="() => GoToPage(pageNum)">@pageNum</a></li>
+                                        }
+                                        <li><a href="javascript:void(0)" class="@(CurrentPage >= TotalPages ? "disabled" : "")" @onclick="() => GoToPage(CurrentPage + 1)">&gt;</a></li>
+                                        <li><a href="javascript:void(0)" class="@(CurrentPage >= TotalPages ? "disabled" : "")" @onclick="() => GoToPage(TotalPages)">&gt;&gt;</a></li>
+                                    </ul>
+                                </div>
+                            </li>
+                        }
+
+                        <li class="item pa-m">
+                            <a href="javascript:void(0)" class="left-arrow" @onclick="CloseAsync">@localizer["s_back"]</a>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter]
+    public bool Visible { get; set; }
+
+    [Parameter]
+    public uint CurrentId { get; set; }
+
+    [Parameter]
+    public EventCallback<uint> OnSelected { get; set; }
+
+    [Parameter]
+    public EventCallback OnClosed { get; set; }
+
+    private IReadOnlyList<Bgm> _list = new List<Bgm>();
+
+    private string searchString = string.Empty;
+
+    private HashSet<string> _selectedSeries = new(StringComparer.OrdinalIgnoreCase);
+
+    private HashSet<string> _draftSeries = new(StringComparer.OrdinalIgnoreCase);
+
+    private string _draftKeyword = string.Empty;
+
+    private bool _showFilter;
+
+    private int _currentPage = 1;
+
+    private const int PageSize = 10;
+
+    protected override void OnInitialized()
+    {
+        _list = CommonDataService.GetBgmSortedById();
+    }
+
+    private bool HasAnyDraftFilter =>
+        _draftSeries.Count > 0 || !string.IsNullOrWhiteSpace(_draftKeyword);
+
+    /// <summary>系列顺序与机体选择的筛选一致：按数据源首次出现顺序（BGM id 顺序）。</summary>
+    private List<string> AvailableSeries
+    {
+        get
+        {
+            var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var result = new List<string>();
+
+            foreach (var bgm in _list)
+            {
+                var series = LocalizedSeries(bgm);
+
+                if (string.IsNullOrWhiteSpace(series))
+                {
+                    continue;
+                }
+
+                if (seen.Add(series))
+                {
+                    result.Add(series);
+                }
+            }
+
+            return result;
+        }
+    }
+
+    private List<Bgm> FilteredItems => _list.Where(Filter).ToList();
+
+    private int TotalPages => Math.Max(1, (int)Math.Ceiling(FilteredItems.Count / (double)PageSize));
+
+    private int CurrentPage => Math.Clamp(_currentPage, 1, TotalPages);
+
+    private IEnumerable<Bgm> PageItems => FilteredItems.Skip((CurrentPage - 1) * PageSize).Take(PageSize);
+
+    private List<int> PageWindow
+    {
+        get
+        {
+            var total = TotalPages;
+            var start = Math.Max(1, CurrentPage - 2);
+            var end = Math.Min(total, start + 4);
+            start = Math.Max(1, end - 4);
+            return Enumerable.Range(start, end - start + 1).ToList();
+        }
+    }
+
+    private string LocalizedBgmName(Bgm bgm)
+    {
+        var lang = Thread.CurrentThread.CurrentCulture.Name;
+
+        if (lang == "ja") return bgm.ValueJP;
+        if (lang == "zh-Hans") return bgm.ValueCN;
+        if (lang == "zh-Hant") return bgm.ValueTC;
+        if (lang == "zh-Hant-TW") return bgm.ValueTC2;
+
+        return bgm.Value;
+    }
+
+    private string LocalizedSeries(Bgm bgm)
+    {
+        var lang = Thread.CurrentThread.CurrentCulture.Name;
+
+        if (lang == "ja") return bgm.SeriesJP;
+        if (lang == "zh-Hans") return bgm.SeriesCN;
+        if (lang == "zh-Hant") return bgm.SeriesTC;
+        if (lang == "zh-Hant-TW") return bgm.SeriesTC2;
+
+        return bgm.Series;
+    }
+
+    private bool Filter(Bgm? bgm)
+    {
+        if (bgm is null)
+        {
+            return false;
+        }
+
+        if (_selectedSeries.Count > 0 && !_selectedSeries.Contains(LocalizedSeries(bgm)))
+        {
+            return false;
+        }
+
+        var aggregate = $"{bgm.Id}{bgm.Value}{bgm.ValueJP}{bgm.ValueCN}{bgm.ValueTC}{bgm.ValueTC2}"
+                        + $"{bgm.Series}{bgm.SeriesJP}{bgm.SeriesCN}{bgm.SeriesTC}{bgm.SeriesTC2}";
+
+        return string.IsNullOrEmpty(searchString)
+               || aggregate.Contains(searchString, StringComparison.OrdinalIgnoreCase);
+    }
+
+    private void ResetPage() => _currentPage = 1;
+
+    private void GoToPage(int page) => _currentPage = Math.Clamp(page, 1, TotalPages);
+
+    private void OpenFilter()
+    {
+        _draftSeries = new HashSet<string>(_selectedSeries, StringComparer.OrdinalIgnoreCase);
+        _draftKeyword = searchString;
+        _showFilter = true;
+    }
+
+    private void ToggleDraftSeries(string series)
+    {
+        if (!_draftSeries.Add(series))
+        {
+            _draftSeries.Remove(series);
+        }
+    }
+
+    private void ToggleSelectAllFilter()
+    {
+        if (HasAnyDraftFilter)
+        {
+            _draftSeries.Clear();
+            _draftKeyword = string.Empty;
+        }
+        else
+        {
+            foreach (var s in AvailableSeries)
+            {
+                _draftSeries.Add(s);
+            }
+        }
+    }
+
+    private void ApplyFilter()
+    {
+        _selectedSeries = new HashSet<string>(_draftSeries, StringComparer.OrdinalIgnoreCase);
+        searchString = _draftKeyword;
+        _currentPage = 1;
+        _showFilter = false;
+    }
+
+    private async Task SelectAsync(uint bgmId)
+    {
+        await OnSelected.InvokeAsync(bgmId);
+    }
+
+    private async Task CloseAsync()
+    {
+        await OnClosed.InvokeAsync(null);
+    }
+}

@@ -135,7 +135,7 @@
             <MudItem xs="10" sm="5">
                 <MudField Label="@localizer["teamtag_background"]" Variant="Variant.Outlined">
                     @{
-                        var teamBackgroundImagePath = $"images/team/backgrounds/{CurrentTeam.BackgroundPartsId}.webp";
+                        var teamBackgroundImagePath = $"images/group/background/{CurrentTeam.BackgroundPartsId}.webp";
                         var teamBackground = TeamDataService.GetTeamBackgroundById(CurrentTeam.BackgroundPartsId);
                         var teamBackgroundName = teamBackground?.Value ?? localizer["unknown_team_background"];
                     }
@@ -158,7 +158,7 @@
             <MudItem xs="10" sm="5">
                 <MudField Label="@localizer["teamtag_effect"]" Variant="Variant.Outlined">
                     @{
-                        var teamEffectImagePath = $"images/team/effects/{CurrentTeam.EffectId}.webp";
+                        var teamEffectImagePath = $"images/group/Effect/{CurrentTeam.EffectId}.webp";
                         var teamEffect = TeamDataService.GetTeamEffectById(CurrentTeam.EffectId);
                         var teamEffectName = teamEffect?.Value ?? localizer["unknown_team_effect"];
                     }
@@ -181,7 +181,7 @@
             <MudItem xs="10" sm="5">
                 <MudField Label="@localizer["teamtag_emblem"]" Variant="Variant.Outlined">
                     @{
-                        var teamEmblemImagePath = $"images/team/emblems/{CurrentTeam.EmblemId}.webp";
+                        var teamEmblemImagePath = $"images/group/Parts/{CurrentTeam.EmblemId}.webp";
                         var teamEmblem = TeamDataService.GetTeamEmblemById(CurrentTeam.EmblemId);
                         var teamEmblemName = teamEmblem?.Value ?? localizer["unknown_team_emblem"];
                     }
@@ -256,7 +256,7 @@
             { "EnableImagePreview", EnableImagePreview },
             { "HasCategory", false },
             { "SelectedString", "Selected Team Background: "},
-            { "ImagePathPrefix", "images/team/backgrounds"},
+            { "ImagePathPrefix", "images/group/background"},
             { "Mode", "TeamBackgrounds" },
             { "HasClues", false },
             { "Width", 380 }
@@ -279,7 +279,7 @@
             { "EnableImagePreview", EnableImagePreview },
             { "HasCategory", false },
             { "SelectedString", "Selected Team Effect: "},
-            { "ImagePathPrefix", "images/team/effects"},
+            { "ImagePathPrefix", "images/group/Effect"},
             { "Mode", "TeamEffects" },
             { "HasClues", false },
             { "Width", 380 }
@@ -302,7 +302,7 @@
             { "EnableImagePreview", EnableImagePreview },
             { "HasCategory", false },
             { "SelectedString", "Selected Team Emblem: "},
-            { "ImagePathPrefix", "images/team/emblems"},
+            { "ImagePathPrefix", "images/group/Parts"},
             { "Mode", "TeamEmblems" },
             { "HasClues", false },
             { "Width", 160 }

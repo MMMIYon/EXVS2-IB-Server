@@ -1,0 +1,653 @@
+@using WebUIInfinite.Shared.Dto.Common
+@using WebUIInfinite.Shared.Dto.Response
+@using System.Net.Http.Json
+@using WebUIInfinite.Client.Services
+@using WebUIInfinite.Client.Services.Name
+@using WebUIInfinite.Client.Services.MS
+@using WebUIInfinite.Client.Services.Sticker
+@using WebUIInfinite.Client.Pages.Components
+@using WebUIInfinite.Client.Context.CustomizeCard
+@using WebUIInfinite.Shared.Constants
+
+@inject HttpClient Http
+@inject IStickerService StickerService
+@inject IMobileSuitDataService MobileSuitDataService
+@inject INameService NameService
+@inject ImageZoomService ImageZoomService
+
+@* 官方样式的玩家贴纸编辑页：预览 + 决定/全画面/还原/重置 + 布局 + 部件页签 + 选项列表 *@
+<div class="box">
+    <h3><p class="col-stand fw-b">@localizer["s_player_sticker"]</p></h3>
+    <ul>
+            <li class="item pa-m">
+                <StickerPreview Sticker="Sticker"
+                                MobileSuitId="MobileSuitId"
+                                IsMachinePart="IsMachinePartEnabled"
+                                PlayerName="@PlayerName"
+                                MobileSuitName="@MobileSuitName"
+                                MasteryClass="@MasteryClass"
+                                PlayerLevel="@(CustomizeCardContext?.PlayerLevelProfile.PlayerLevel ?? 0)"
+                                BadgeId="@(CustomizeCardContext?.PlayerLevelProfile.BadgeId ?? 0)"
+                                Summary="_battleSummary"
+                                DefaultTitle="@(CustomizeCardContext?.BasicProfile.DefaultTitle)"
+                                SubTitle1="@(CustomizeCardContext?.BasicProfile.SubTitle1)"
+                                SubTitle2="@(CustomizeCardContext?.BasicProfile.SubTitle2)" />
+            </li>
+
+        <li class="item pa-m ds-fx">
+            <div class="w50 pr-s">
+                <button class="btn-base w100" @onclick="SaveTask">@localizer["msg_decide"]</button>
+            </div>
+            <div class="w50 pl-s">
+                <button class="btn-base w100" @onclick="ZoomPreview">@localizer["sticker_fullscreen"]</button>
+            </div>
+        </li>
+        <li class="item pa-m ds-fx">
+            <div class="w50 pr-s">
+                <button class="btn-base denial w100" @onclick="CancelChanges">@localizer["msg_revert"]</button>
+            </div>
+            <div class="w50 pl-s">
+                <button class="btn-base denial w100" @onclick="ResetSticker">@localizer["msg_reset"]</button>
+            </div>
+        </li>
+
+        <li class="item pa-m">
+            <h4 class="ds-b w50 mx-auto sub-caption fz-s mb-m">@localizer["sticker_layout"]</h4>
+            <div class="select-box">
+                <select @bind="LayoutIndex">
+                    <option class="select-option" value="0">@localizer["sticker_layout_a"]</option>
+                    <option class="select-option" value="1">@localizer["sticker_layout_b"]</option>
+                    <option class="select-option" value="2">@localizer["sticker_layout_c"]</option>
+                </select>
+            </div>
+        </li>
+
+        @* 部件页签 *@
+        <li class="item pa-m">
+            <div class="segment-box fz-ss sticker-tabs">
+                <label class="@(ActiveTab == StickerTab.Machine ? "active" : "") @(IsMachinePartEnabled ? "" : "disabled")"
+                       @onclick="() => SetTab(StickerTab.Machine)">
+                    <span class="label">@localizer["sticker_tab_machine"]</span>
+                </label>
+                <label class="@(ActiveTab == StickerTab.Pilot ? "active" : "") @(IsPilotEnabled ? "" : "disabled")"
+                       @onclick="() => SetTab(StickerTab.Pilot)">
+                    <span class="label">@localizer["sticker_tab_pilot"]</span>
+                </label>
+                <label class="@(ActiveTab == StickerTab.Effect ? "active" : "")" @onclick="() => SetTab(StickerTab.Effect)">
+                    <span class="label">@localizer["sticker_tab_effect"]</span>
+                </label>
+                <label class="@(ActiveTab == StickerTab.Background ? "active" : "")" @onclick="() => SetTab(StickerTab.Background)">
+                    <span class="label">@localizer["sticker_tab_background"]</span>
+                </label>
+                <label class="@(ActiveTab == StickerTab.SubBackground ? "active" : "") @(IsSubBackgroundEnabled ? "" : "disabled")"
+                       @onclick="() => SetTab(StickerTab.SubBackground)">
+                    <span class="label">@localizer["sticker_tab_sub_background"]</span>
+                </label>
+                <label class="@(ActiveTab == StickerTab.Tracker ? "active" : "")" @onclick="() => SetTab(StickerTab.Tracker)">
+                    <span class="label">@localizer["sticker_tab_tracker"]</span>
+                </label>
+            </div>
+        </li>
+
+        @if (ActiveTab == StickerTab.Tracker)
+        {
+            @for (var i = 0; i < 3; i++)
+            {
+                var slot = i;
+                <li class="item pa-m">
+                    <div class="official-row">
+                        <span class="official-label">@localizer[$"tracker_{slot + 1}"]</span>
+                        <select class="input-txt" value="@TrackerValue(slot)" @onchange="e => SetTracker(slot, e)">
+                            @foreach (var item in TrackerTypes)
+                            {
+                                <option value="@item.Id">@NameService.GetLocalizedName(item)</option>
+                            }
+                        </select>
+                    </div>
+                </li>
+            }
+        }
+        else
+        {
+            <li class="item pa-m">
+                <input type="text" class="input-txt" placeholder="@localizer["ui_search_placeholder"]"
+                       @bind="SearchString" @bind:event="oninput" @bind:after="ResetPage" />
+            </li>
+
+            @foreach (var option in PageOptions)
+            {
+                var id = option.Id;
+                <li class="item pa-m">
+                    @if (CurrentOptionId == id)
+                    {
+                        <div class="ds-fx fx-hz-s pb-s">
+                            <span class="status-badge fz-xs w20">@localizer["marker_selected"]</span>
+                        </div>
+                    }
+                    @* 官方布局：名称在上，图片左下大图，按钮在右 *@
+                    <div class="prompt-area pa-ss mb-m">
+                        <div class="ta-l fz-s ellipsis">@OptionLabel(option)</div>
+                    </div>
+                    <div class="ds-fx fx-va-c">
+                        <div class="w75 prompt-area">
+                            <div class="sticker-wrap">
+                                <img class="sticker-wrap-img" src="@OptionImagePath(id)" alt=""
+                                     onerror="@OptionImageFallback(id)" />
+                            </div>
+                        </div>
+                        <div class="w20 fz-ss ml-ss">
+                            <button class="btn-base w100" @onclick="() => ApplyOption(id)">@localizer["msg_pick"]</button>
+                        </div>
+                    </div>
+                </li>
+            }
+            @if (TotalPages > 1)
+            {
+                <li class="item pa-m">
+                    <div class="page-send">
+                        <ul class="clearfix">
+                            <li><a href="javascript:void(0)" class="@(CurrentPage <= 1 ? "disabled" : "")" @onclick="() => GoToPage(1)">&lt;&lt;</a></li>
+                            <li><a href="javascript:void(0)" class="@(CurrentPage <= 1 ? "disabled" : "")" @onclick="() => GoToPage(CurrentPage - 1)">&lt;</a></li>
+                            @foreach (var p in PageWindow)
+                            {
+                                var pageNum = p;
+                                <li><a href="javascript:void(0)" class="@(CurrentPage == pageNum ? "active" : "")" @onclick="() => GoToPage(pageNum)">@pageNum</a></li>
+                            }
+                            <li><a href="javascript:void(0)" class="@(CurrentPage >= TotalPages ? "disabled" : "")" @onclick="() => GoToPage(CurrentPage + 1)">&gt;</a></li>
+                            <li><a href="javascript:void(0)" class="@(CurrentPage >= TotalPages ? "disabled" : "")" @onclick="() => GoToPage(TotalPages)">&gt;&gt;</a></li>
+                        </ul>
+                    </div>
+                </li>
+            }
+        }
+    </ul>
+</div>
+
+@if (_fullscreen)
+{
+    <div class="sticker-zoom-overlay" @onclick="CloseFullscreen">
+        <div class="sticker-zoom-panel" @onclick:stopPropagation="true">
+            <StickerPreview Sticker="Sticker"
+                            MobileSuitId="MobileSuitId"
+                            IsMachinePart="IsMachinePartEnabled"
+                            Large="true"
+                            PlayerName="@PlayerName"
+                            MobileSuitName="@MobileSuitName"
+                            MasteryClass="@MasteryClass"
+                            PlayerLevel="@(CustomizeCardContext?.PlayerLevelProfile.PlayerLevel ?? 0)"
+                            BadgeId="@(CustomizeCardContext?.PlayerLevelProfile.BadgeId ?? 0)"
+                            Summary="_battleSummary"
+                            DefaultTitle="@(CustomizeCardContext?.BasicProfile.DefaultTitle)"
+                            SubTitle1="@(CustomizeCardContext?.BasicProfile.SubTitle1)"
+                            SubTitle2="@(CustomizeCardContext?.BasicProfile.SubTitle2)" />
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter]
+    public StickerDto Sticker { get; set; } = new();
+
+    /// <summary>共通（非偏好机体）模式：禁用机体 / 驾驶员部件。</summary>
+    [Parameter]
+    public bool IsCommon { get; set; }
+
+    [Parameter]
+    public uint MobileSuitId { get; set; }
+
+    [Parameter]
+    public bool EnableImagePreview { get; set; } = true;
+
+    [Parameter]
+    public CustomizeCardContext? CustomizeCardContext { get; set; }
+
+    [Parameter]
+    public EventCallback<MouseEventArgs> SaveTask { get; set; }
+
+    [Parameter]
+    public EventCallback<uint> OnMobileSuitPicked { get; set; }
+
+    /// <summary>保留给页面传参（当前编辑器为单页，不再有子页跳转）。</summary>
+    [Parameter]
+    public EventCallback<bool> OnSubViewChanged { get; set; }
+
+    private enum StickerTab
+    {
+        Machine, Pilot, Effect, Background, SubBackground, Tracker
+    }
+
+    private StickerTab _activeTab = StickerTab.Machine;
+
+    private StickerTab ActiveTab => IsTabAllowed(_activeTab) ? _activeTab : StickerTab.Effect;
+
+    private bool IsMachinePartEnabled => !IsCommon && MobileSuitId > 0;
+
+    /// <summary>布局A 不支持驾驶员部件。</summary>
+    private bool IsPilotEnabled => IsMachinePartEnabled && LayoutIndex != 0;
+
+    /// <summary>布局A 不支持副背景。</summary>
+    private bool IsSubBackgroundEnabled => LayoutIndex != 0;
+
+    private bool IsTabAllowed(StickerTab tab) => tab switch
+    {
+        StickerTab.Machine => IsMachinePartEnabled,
+        StickerTab.Pilot => IsPilotEnabled,
+        StickerTab.SubBackground => IsSubBackgroundEnabled,
+        _ => true
+    };
+
+    private string SearchString { get; set; } = string.Empty;
+
+    private int _page = 1;
+
+    private const int PageSize = 10;
+
+    private bool _fullscreen;
+
+    private CardBattleSummary? _battleSummary;
+
+    private bool _otherMobileSuitOpen;
+
+    private StickerDto? _snapshotTarget;
+
+    private (uint Bg, uint Effect, uint SubBg, uint Tracker1, uint Tracker2, uint Tracker3, uint Pose, List<uint> Poses, List<uint> Costumes, bool Pilot, bool Cutin, uint BasePanel) _snapshot;
+
+    // ---- 预览 ----
+    private string PlayerName => CustomizeCardContext?.BasicProfile?.UserName ?? string.Empty;
+
+    private string MobileSuitName => MobileSuitId > 0 ? NameService.GetMobileSuitName(MobileSuitId) : string.Empty;
+
+    private string MasteryClass
+    {
+        get
+        {
+            if (MobileSuitId == 0)
+            {
+                return "blue0";
+            }
+
+            var mastery = _battleSummary?.MobileSuits
+                .FirstOrDefault(x => x.MstMobileSuitId == MobileSuitId)?.MasteryPoint
+                ?? (uint)(CurrentMobileSuit?.MasteryPoint ?? 0);
+
+            return OfficialMobileSuitList.GetMasteryClass((int)mastery);
+        }
+    }
+
+    private MobileSuit? CurrentMobileSuit =>
+        MobileSuitId > 0 ? MobileSuitDataService.GetMobileSuitById(MobileSuitId) : null;
+
+    private string BackgroundPath => $"images/sticker/background/{Sticker.StickerBackgroundId}.webp";
+
+    private string SubBackgroundPath => $"images/sticker/background/{Sticker.SubBackgroundId}.webp";
+
+    private string EffectDisplayPath => $"images/sticker/effect/display/{Sticker.StickerEffectId}.webp";
+
+    private uint CurrentCostumeId => Sticker.CostumeIds?.FirstOrDefault() ?? 0;
+
+    private string PilotDirectory => LayoutIndex == 2 ? "images/pilots/cut_in" : "images/pilots";
+
+    private string PilotPath => $"{PilotDirectory}/{MobileSuitId}_{CurrentCostumeId}.webp";
+
+    /// <summary>没有对应服装图片时回落到该机体的 0 号驾驶员。</summary>
+    private string PilotFallbackPath => $"{PilotDirectory}/{MobileSuitId}_0.webp";
+
+    private uint CurrentPoseId => Sticker.PoseIds?.FirstOrDefault() ?? 0;
+
+    private string PosePath(uint poseId) => $"images/sticker/poses/{MobileSuitId}_{poseId}.webp";
+
+    private string PoseFallbackPath(uint poseId) => $"images/sticker/ms/{MobileSuitId}_{poseId}.webp";
+
+    private List<uint> TrackerIds =>
+        new[] { Sticker.Tracker1, Sticker.Tracker2, Sticker.Tracker3 }.Where(x => x > 0).ToList();
+
+    private string BorderPath => Math.Clamp((int)Sticker.BasePanelId, 0, 2) switch
+    {
+        1 => "images/sticker/border/sticker_border2.png",
+        2 => "images/sticker/border/sticker_border3.png",
+        _ => "images/sticker/border/sticker_border1.png"
+    };
+
+    private enum TrackerKind
+    {
+        Stat, Title, PlayerLevel
+    }
+
+    private TrackerKind TrackerKindOf(uint trackerId)
+    {
+        var type = StickerService.GetTrackerTypeById(trackerId);
+
+        return type?.Type switch
+        {
+            9 => TrackerKind.Title,
+            4 => TrackerKind.PlayerLevel,
+            _ => TrackerKind.Stat
+        };
+    }
+
+    private Title? TitleForTracker(uint trackerId)
+    {
+        var profile = CustomizeCardContext?.BasicProfile;
+
+        return trackerId switch
+        {
+            101 => profile?.SubTitle1,
+            102 => profile?.SubTitle2,
+            _ => profile?.DefaultTitle
+        };
+    }
+
+    private string TrackerBackPath(uint trackerId)
+    {
+        var type = StickerService.GetTrackerTypeById(trackerId);
+        // 称号类（Type 2/3）用 title_back，其余统计类用 number_back
+        return type is not null && type.Type is 2 or 3
+            ? "images/sticker/border/sticker_title_back.png"
+            : "images/sticker/border/sticker_number_back.png";
+    }
+
+    private string TrackerName(uint trackerId)
+    {
+        var type = StickerService.GetTrackerTypeById(trackerId);
+        var name = type is null ? string.Empty : NameService.GetLocalizedName(type);
+
+        if (name.StartsWith('[') && name.IndexOf(']') is var end && end > 0)
+        {
+            name = name[(end + 1)..].Trim();
+        }
+
+        return name;
+    }
+
+    private string LayoutClass => $"layout-{(char)('a' + Math.Clamp((int)Sticker.BasePanelId, 0, 2))}";
+
+    private int LayoutIndex
+    {
+        get => (int)Sticker.BasePanelId;
+        set
+        {
+            Sticker.BasePanelId = (uint)Math.Clamp(value, 0, 2);
+
+            // 布局C = Ex（觉醒特写）：自动切换 cut_in 图纸与 Ex 样式
+            Sticker.CutinImageUseFlag = Sticker.BasePanelId == 2;
+
+            // 切到布局A时，驾驶员/副背景不再可用，落到特效页签
+            if (!IsTabAllowed(_activeTab))
+            {
+                _activeTab = StickerTab.Effect;
+            }
+        }
+    }
+
+    private List<MobileSuit> AllMobileSuits =>
+        CustomizeCardContext?.AggregetedMobileSuits?.ToList() ?? new List<MobileSuit>();
+
+    private IEnumerable<WebUIOVer.Shared.Dto.Common.FavouriteMs> FavouriteMobileSuits =>
+        (CustomizeCardContext?.FavouriteMsCollection ?? new())
+        .Where(x => x.MsId > 0)
+        .ToList();
+
+    // ---- 选项 ----
+    private List<IdValuePair> RawOptions => ActiveTab switch
+    {
+        StickerTab.Machine => PoseOptions,
+        StickerTab.Pilot => CostumeOptions,
+        StickerTab.Effect => StickerService.GetStickerEffectsSortedById().Select(ToPair).ToList(),
+        _ => StickerService.GetStickerBackgroundsSortedById().Select(ToPair).ToList()
+    };
+
+    private List<IdValuePair> PoseOptions
+    {
+        get
+        {
+            var list = CurrentMobileSuit?.Poses?.ToList() ?? new List<IdValuePair>();
+
+            // 0 号也是有效姿势（IBポーズ等），只在缺省时补一个展示项
+            if (list.All(x => x.Id != 0))
+            {
+                list.Insert(0, new IdValuePair { Id = 0, Value = localizer["sticker_pool_default"] });
+            }
+
+            return list;
+        }
+    }
+
+    private List<IdValuePair> CostumeOptions
+    {
+        get
+        {
+            var list = CurrentMobileSuit?.Costumes?.ToList() ?? new List<IdValuePair>();
+
+            if (list.All(x => x.Id != 0))
+            {
+                list.Insert(0, new IdValuePair { Id = 0, Value = localizer["sticker_pool_default"] });
+            }
+
+            return list;
+        }
+    }
+
+    private static IdValuePair ToPair(GeneralPreview preview) => new() { Id = preview.Id, Value = preview.Value };
+
+    private List<IdValuePair> FilteredOptions
+    {
+        get
+        {
+            var keyword = SearchString.Trim();
+
+            if (keyword.Length == 0)
+            {
+                return RawOptions;
+            }
+
+            return RawOptions
+                .Where(x => (x.Value ?? string.Empty).Contains(keyword, StringComparison.OrdinalIgnoreCase)
+                            || x.Id.ToString().Contains(keyword))
+                .ToList();
+        }
+    }
+
+    private int TotalPages => Math.Max(1, (int)Math.Ceiling(FilteredOptions.Count / (double)PageSize));
+
+    private int CurrentPage => Math.Clamp(_page, 1, TotalPages);
+
+    private IEnumerable<IdValuePair> PageOptions => FilteredOptions.Skip((CurrentPage - 1) * PageSize).Take(PageSize);
+
+    private List<int> PageWindow
+    {
+        get
+        {
+            var total = TotalPages;
+            var start = Math.Max(1, CurrentPage - 2);
+            var end = Math.Min(total, start + 4);
+            start = Math.Max(1, end - 4);
+            return Enumerable.Range(start, end - start + 1).ToList();
+        }
+    }
+
+    private uint CurrentOptionId => ActiveTab switch
+    {
+        StickerTab.Machine => CurrentPoseId,
+        StickerTab.Pilot => Sticker.CostumeIds?.FirstOrDefault() ?? 0,
+        StickerTab.Effect => Sticker.StickerEffectId,
+        StickerTab.SubBackground => Sticker.SubBackgroundId,
+        _ => Sticker.StickerBackgroundId
+    };
+
+    private string OptionImageFallback(uint id) =>
+        ActiveTab == StickerTab.Machine
+            ? $"this.onerror=null;this.src='{PoseFallbackPath(id)}';"
+            : "this.onerror=null;this.style.opacity='0.3';";
+
+    private string OptionImagePath(uint id) => ActiveTab switch
+    {
+        StickerTab.Machine => PosePath(id),
+        StickerTab.Pilot => $"{PilotDirectory}/{MobileSuitId}_{id}.webp",
+        StickerTab.Effect => $"images/sticker/effect/{id}.webp",
+        _ => $"images/sticker/background/{id}.webp"
+    };
+
+    private string OptionLabel(IdValuePair option) =>
+        string.IsNullOrWhiteSpace(option.Value) ? $"#{option.Id}" : option.Value;
+
+    private IReadOnlyList<TrackerType> TrackerTypes => StickerService.GetTrackerTypesSortedById();
+
+    // ---- 交互 ----
+    private void SetTab(StickerTab tab)
+    {
+        if (!IsTabAllowed(tab))
+        {
+            return;
+        }
+
+        _activeTab = tab;
+        SearchString = string.Empty;
+        _page = 1;
+    }
+
+    private void ResetPage() => _page = 1;
+
+    private void GoToPage(int page) => _page = Math.Clamp(page, 1, TotalPages);
+
+    private void ApplyOption(uint id)
+    {
+        switch (ActiveTab)
+        {
+            case StickerTab.Machine:
+                Sticker.PoseIds = new List<uint> { id };
+                Sticker.PoseId = id;
+                break;
+            case StickerTab.Pilot:
+                Sticker.CostumeIds = id == 0 ? new List<uint>() : new List<uint> { id };
+                break;
+            case StickerTab.Effect:
+                Sticker.StickerEffectId = id;
+                break;
+            case StickerTab.SubBackground:
+                Sticker.SubBackgroundId = id;
+                break;
+            default:
+                Sticker.StickerBackgroundId = id;
+                break;
+        }
+
+        StateHasChanged();
+    }
+
+    private void ZoomPreview()
+    {
+        if (!EnableImagePreview)
+        {
+            return;
+        }
+
+        // 显示拼接后的整张大图
+        _fullscreen = true;
+        StateHasChanged();
+    }
+
+    private void CloseFullscreen()
+    {
+        _fullscreen = false;
+        StateHasChanged();
+    }
+
+    private void SetTracker(int slot, ChangeEventArgs e)
+    {
+        if (!uint.TryParse(e.Value?.ToString(), out var id))
+        {
+            return;
+        }
+
+        switch (slot)
+        {
+            case 0: Sticker.Tracker1 = id; break;
+            case 1: Sticker.Tracker2 = id; break;
+            default: Sticker.Tracker3 = id; break;
+        }
+    }
+
+    private uint TrackerValue(int slot) => slot switch
+    {
+        0 => Sticker.Tracker1,
+        1 => Sticker.Tracker2,
+        _ => Sticker.Tracker3
+    };
+
+    // ---- 快照 / 取消 / 重置 ----
+    private void CaptureSnapshot()
+    {
+        _snapshotTarget = Sticker;
+        _snapshot = (
+            Sticker.StickerBackgroundId,
+            Sticker.StickerEffectId,
+            Sticker.SubBackgroundId,
+            Sticker.Tracker1,
+            Sticker.Tracker2,
+            Sticker.Tracker3,
+            Sticker.PoseId,
+            (Sticker.PoseIds ?? new()).ToList(),
+            (Sticker.CostumeIds ?? new()).ToList(),
+            Sticker.PilotImageDispFlag,
+            Sticker.CutinImageUseFlag,
+            Sticker.BasePanelId);
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        var accessCode = CustomizeCardContext?.AccessCode;
+
+        if (!string.IsNullOrWhiteSpace(accessCode))
+        {
+            try
+            {
+                _battleSummary = await Http.GetFromJsonAsync<CardBattleSummary>($"/ui/card/getBattleSummary/{accessCode}");
+            }
+            catch
+            {
+                _battleSummary = null;
+            }
+        }
+    }
+
+    protected override void OnParametersSet()
+    {
+        if (!ReferenceEquals(_snapshotTarget, Sticker))
+        {
+            CaptureSnapshot();
+        }
+    }
+
+    private void CancelChanges()
+    {
+        Sticker.StickerBackgroundId = _snapshot.Bg;
+        Sticker.StickerEffectId = _snapshot.Effect;
+        Sticker.SubBackgroundId = _snapshot.SubBg;
+        Sticker.Tracker1 = _snapshot.Tracker1;
+        Sticker.Tracker2 = _snapshot.Tracker2;
+        Sticker.Tracker3 = _snapshot.Tracker3;
+        Sticker.PoseId = _snapshot.Pose;
+        Sticker.PoseIds = (_snapshot.Poses ?? new()).ToList();
+        Sticker.CostumeIds = (_snapshot.Costumes ?? new()).ToList();
+        Sticker.PilotImageDispFlag = _snapshot.Pilot;
+        Sticker.CutinImageUseFlag = _snapshot.Cutin;
+        Sticker.BasePanelId = _snapshot.BasePanel;
+        StateHasChanged();
+    }
+
+    private void ResetSticker()
+    {
+        Sticker.StickerBackgroundId = 0;
+        Sticker.StickerEffectId = 0;
+        Sticker.SubBackgroundId = 0;
+        Sticker.Tracker1 = 0;
+        Sticker.Tracker2 = 0;
+        Sticker.Tracker3 = 0;
+        Sticker.PoseId = 0;
+        Sticker.PoseIds = new List<uint>();
+        Sticker.CostumeIds = new List<uint>();
+        Sticker.PilotImageDispFlag = false;
+        Sticker.CutinImageUseFlag = false;
+        StateHasChanged();
+    }
+}

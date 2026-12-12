@@ -38,6 +38,10 @@ public class MobileSuitSticker : BaseEntity
     [Required]
     public bool CutinImageUseFlag { get; set; } = false;
 
+    /// <summary>贴纸布局（0=布局A 1=布局B 2=布局C）。</summary>
+    [Required]
+    public uint BasePanelId { get; set; } = 0;
+
     [Required]
     public uint StickerBackgroundId { get; set; } = 0;
 

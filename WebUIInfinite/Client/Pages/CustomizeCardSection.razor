@@ -1,5 +1,6 @@
 @page "/Cards/Customize/{ChipId}/{Section}"
 @inherits CustomizeCardPageBase
+@inject NavigationManager NavManager
 
 <PageTitle>@SectionTitle</PageTitle>
 
@@ -67,7 +68,9 @@ else
                 CustomizeCardContext="@_customizeCardContext"
                 ProgressContext="@_progressContext"
                 SaveTask="() => _basicProfileSaver.Save(_customizeCardContext, _progressContext, Snackbar, StateHasChanged)"
-                EnableImagePreview="@EnableImagePreview" />
+                SaveFavouriteTask="() => _favouriteMobileSuitSaver.Save(_customizeCardContext, _progressContext, Snackbar, StateHasChanged)"
+                EnableImagePreview="@EnableImagePreview"
+                OnSubViewChanged="@(hidden => _hideSectionBack = hidden)" />
             break;
 
         case "gauge":
@@ -118,21 +121,30 @@ else
                 CustomizeCardContext="@_customizeCardContext"
                 ProgressContext="@_progressContext"
                 SaveTask="() => _naviProfileSaver.Save(_customizeCardContext, _progressContext, Snackbar, StateHasChanged)"
-                SaveNaviCostumeTask="() => _naviCostumeSaver.Save(_customizeCardContext, _progressContext, Snackbar, StateHasChanged)" />
+                SaveNaviCostumeTask="() => _naviCostumeSaver.Save(_customizeCardContext, _progressContext, Snackbar, StateHasChanged)"
+                OnSubViewChanged="@(hidden => _hideSectionBack = hidden)" />
             break;
 
         case "mscostume":
             <WebUIInfinite.Client.Pages.Components.Customize.CustomizeMsCostume
                 CustomizeCardContext="@_customizeCardContext"
                 ProgressContext="@_progressContext"
-                SaveTask="() => _msCostumeSaver.Save(_customizeCardContext, _progressContext, Snackbar, StateHasChanged)" />
+                SaveTask="() => _msCostumeSaver.Save(_customizeCardContext, _progressContext, Snackbar, StateHasChanged)"
+                OnSubViewChanged="@(hidden => _hideSectionBack = hidden)" />
             break;
 
         case "msskin":
             <WebUIInfinite.Client.Pages.Components.Customize.CustomizeMsSkin
                 CustomizeCardContext="@_customizeCardContext"
                 ProgressContext="@_progressContext"
-                SaveTask="() => _msSkinSaver.Save(_customizeCardContext, _progressContext, Snackbar, StateHasChanged)" />
+                SaveTask="() => _msSkinSaver.Save(_customizeCardContext, _progressContext, Snackbar, StateHasChanged)"
+                OnSubViewChanged="@(hidden => _hideSectionBack = hidden)" />
+            break;
+
+        case "stickers":
+            <WebUIInfinite.Client.Pages.Components.Customize.CustomizeStickerHub
+                ChipId="@ChipId"
+                CustomizeCardContext="@_customizeCardContext" />
             break;
 
         case "sticker":
@@ -140,7 +152,8 @@ else
                 CustomizeCardContext="@_customizeCardContext"
                 ProgressContext="@_progressContext"
                 SaveTask="() => _defaultStickerSettingSaver.Save(_customizeCardContext, _progressContext, Snackbar, StateHasChanged)"
-                EnableImagePreview="@EnableImagePreview" />
+                EnableImagePreview="@EnableImagePreview"
+                OnSubViewChanged="@(hidden => _hideSectionBack = hidden)" />
             break;
 
         case "mssticker":
@@ -148,7 +161,8 @@ else
                 CustomizeCardContext="@_customizeCardContext"
                 ProgressContext="@_progressContext"
                 SaveTask="() => _mobileSuitStickerSettingsSaver.Save(_customizeCardContext, _progressContext, Snackbar, StateHasChanged)"
-                EnableImagePreview="@EnableImagePreview" />
+                EnableImagePreview="@EnableImagePreview"
+                OnSubViewChanged="@(hidden => _hideSectionBack = hidden)" />
             break;
 
         case "gamepad":
@@ -190,6 +204,24 @@ else
     {
         base.OnParametersSet();
         _hideSectionBack = false;
+        ApplyStickerMobileSuitQuery();
+    }
+
+    /// <summary>玩家贴纸二级入口通过 ?ms= 指定要编辑的机体。</summary>
+    private void ApplyStickerMobileSuitQuery()
+    {
+        if (!string.Equals(Section, "mssticker", StringComparison.OrdinalIgnoreCase))
+        {
+            return;
+        }
+
+        var query = NavManager.ToAbsoluteUri(NavManager.Uri).Query;
+        var match = System.Text.RegularExpressions.Regex.Match(query, "(?:^|[?&])ms=(\\d+)");
+
+        if (match.Success && uint.TryParse(match.Groups[1].Value, out var msId) && msId > 0)
+        {
+            _customizeCardContext.SelectedStickerMs = msId;
+        }
     }
 
     private static readonly HashSet<string> _basicSections = new(StringComparer.OrdinalIgnoreCase)
@@ -199,9 +231,11 @@ else
 
     private string BackHref => _basicSections.Contains(Section)
         ? $"Cards/Customize/{ChipId}/basic"
-        : Section == "gamepad"
-            ? "/"
-            : $"Cards/Customize/{ChipId}/customize";
+        : Section is "sticker" or "mssticker"
+            ? $"Cards/Customize/{ChipId}/stickers"
+            : Section == "gamepad"
+                ? "/"
+                : $"Cards/Customize/{ChipId}/customize";
 
     private string SectionTitle => Section switch
     {
@@ -219,6 +253,7 @@ else
         "msskin" => localizer["s_mscolor"],
         "bgm" => localizer["s_bgm"],
         "sticker" => localizer["s_preset_sticker"],
+        "stickers" => localizer["s_player_sticker"],
         "mssticker" => localizer["s_ms_sticker"],
         "gamepad" => localizer["s_gamepad"],
         _ => localizer["customizationheader"],

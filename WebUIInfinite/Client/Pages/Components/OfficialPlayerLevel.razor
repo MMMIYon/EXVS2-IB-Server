@@ -1,14 +1,7 @@
-@* 官方玩家等级显示：等级底板 + 玩家徽章 + 数字精灵（与战绩页头图同一套逻辑） *@
+@* 官方玩家等级显示：等级底板（player_level/{等级}）+ 徽章（badge/{BadgeId}） *@
 <div class="official-plv @Class" style="padding-bottom:0%">
     <img class="official-plv-plate" src="@PlateImage" alt="" />
     <img class="official-plv-badge" src="@BadgeImage" alt="" />
-    <span class="official-plv-text">
-        <img class="official-plv-label" src="@LabelImage" alt="" />
-        @foreach (var digit in Digists)
-        {
-            <img class="official-plv-digit" src="@digit" alt="" />
-        }
-    </span>
 </div>
 
 @code {
@@ -21,53 +14,7 @@
     [Parameter]
     public string Class { get; set; } = string.Empty;
 
-    private bool IsMaxLevel => PlayerLevelId >= 1000;
+    private string PlateImage => $"images/player_level/{Math.Min(PlayerLevelId, 1000)}.webp";
 
-    /// <summary>等级数字配色组：01..06，对应 0-199 / 200-399 / ... / 1000+。</summary>
-    private string DigitSet
-    {
-        get
-        {
-            var level = (int) PlayerLevelId;
-
-            return level switch
-            {
-                < 200 => "01",
-                < 400 => "02",
-                < 600 => "03",
-                < 800 => "04",
-                < 1000 => "05",
-                _ => "06"
-            };
-        }
-    }
-
-    private string PlateImage
-    {
-        get
-        {
-            var index = int.Parse(DigitSet);
-            return $"images/class/level/rank_playerlevel_{index:00}.png";
-        }
-    }
-
-    private string BadgeImage => $"images/class/level/playerbadge_{Math.Clamp((int) BadgeId, 0, 53):00}.png";
-
-    private string LabelImage => $"images/class/level/level{DigitSet}_plv.png";
-
-    private string[] Digists
-    {
-        get
-        {
-            if (IsMaxLevel)
-            {
-                return new[] { "images/class/level/level_inf.png" };
-            }
-
-            return PlayerLevelId
-                .ToString()
-                .Select(ch => $"images/class/level/level{DigitSet}_{ch}.png")
-                .ToArray();
-        }
-    }
+    private string BadgeImage => $"images/badge/{BadgeId}.webp";
 }

@@ -59,7 +59,8 @@ public class UpsertMobileSuitStickersCommandHandler : IRequestHandler<UpsertMobi
                     PoseIds = StickerDtoMapping.ToCsv(poseIds),
                     CostumeIds = StickerDtoMapping.ToCsv(stickerDto.CostumeIds),
                     PilotImageDispFlag = stickerDto.PilotImageDispFlag,
-                    CutinImageUseFlag = stickerDto.PilotImageDispFlag && stickerDto.CutinImageUseFlag,
+                    CutinImageUseFlag = stickerDto.CutinImageUseFlag,
+                    BasePanelId = stickerDto.BasePanelId,
                     StickerBackgroundId = stickerDto.StickerBackgroundId,
                     SubBackgroundId = stickerDto.SubBackgroundId,
                     StickerEffectId = stickerDto.StickerEffectId,
@@ -78,8 +79,9 @@ public class UpsertMobileSuitStickersCommandHandler : IRequestHandler<UpsertMobi
             existingSticker.PoseIds = StickerDtoMapping.ToCsv(existingPoseIds);
             existingSticker.CostumeIds = StickerDtoMapping.ToCsv(stickerDto.CostumeIds);
             existingSticker.PilotImageDispFlag = stickerDto.PilotImageDispFlag;
-            existingSticker.CutinImageUseFlag = stickerDto.PilotImageDispFlag && stickerDto.CutinImageUseFlag;
+            existingSticker.CutinImageUseFlag = stickerDto.CutinImageUseFlag;
 
+            existingSticker.BasePanelId = stickerDto.BasePanelId;
             existingSticker.StickerBackgroundId = stickerDto.StickerBackgroundId;
             existingSticker.SubBackgroundId = stickerDto.SubBackgroundId;
             existingSticker.StickerEffectId = stickerDto.StickerEffectId;
