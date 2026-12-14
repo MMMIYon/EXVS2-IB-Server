@@ -4,6 +4,11 @@
 ## 写在最前
 基于 POC 的遗产进行改进，完善了主要的功能，但毕竟是带逆向性质的工作，与原生 Server 必然有差距，望理解
 
+## 更新日志（与 v1.13.5 版本相比）
+1. 补齐排位对局结算回写（`SaveVsmOnResult` 回写单人/组队 `ClassId`、`Grade`、`Rate`、周战绩与升降段状态）与读卡下发（`PreLoadCard` 补发 `GradeSolo`/`Grade1Solo`、`GradeTeam`/`Grade1Team`）
+2. 修正排位段位内部编号正序逻辑与建卡默认值：单人默认 `Class 1 / Grade 1`（Pilot GRADE 10），队伍默认 `Class 2 / Grade 1`（Valiant GRADE 10），并在启动时自动幂等修复旧库异常段位/等级
+3. 新增 `PilotIdOffset`（`PilotIdCodec`）配置与转换，统一处理本地 `CardId` 与协议 `PilotId`
+
 ## 更新日志（与 v1.13.4 版本相比）
 ## 由于本次改动较大，故不再提供单独的更新包，请使用完整包，并将以前的数据库文件放到新版本使用
 

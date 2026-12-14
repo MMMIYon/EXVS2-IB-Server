@@ -36,6 +36,7 @@
     },
     "NaviFamiliarityBoost": 10,
     "NaviAnniversaryFlag": false,
-    "NaviBoostRemains": 999
+    "NaviBoostRemains": 999,
+    "PilotIdOffset": 25100000
   }
 }

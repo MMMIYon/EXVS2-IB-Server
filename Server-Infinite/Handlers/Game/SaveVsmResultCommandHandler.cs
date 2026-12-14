@@ -31,7 +31,7 @@ public class SaveVsmResultCommandHandler : IRequestHandler<SaveVsmResultCommand,
     public Task<Response> Handle(SaveVsmResultCommand request, CancellationToken cancellationToken)
     {
         var sessionId = request.Request.save_vsm_result.SessionId;
-        var cardId = request.Request.save_vsm_result.PilotId;
+        var cardId = ServerInfinite.Common.Utils.PilotIdCodec.ToLocalOrZero(request.Request.save_vsm_result.PilotId);
 
         var cardProfile = _context.CardProfiles
             .FirstOrDefault(x => x.SessionId == sessionId && x.Id == cardId);

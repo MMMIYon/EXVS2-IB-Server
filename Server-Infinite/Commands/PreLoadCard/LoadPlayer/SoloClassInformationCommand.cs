@@ -20,7 +20,10 @@ public class SoloClassInformationCommand : IPreLoadPlayerCommand
         var soloClassInformation = _context.SoloClassMatchRecordDbSet
             .First(x => x.CardProfile == cardProfile);
 
+        var grade = Math.Clamp(soloClassInformation.Grade <= 0 ? 1 : soloClassInformation.Grade, 1, soloClassInformation.ClassId >= 4 ? 11 : 10);
         loadPlayer.ClassIdSolo = soloClassInformation.ClassId;
+        loadPlayer.GradeSolo = (uint)grade;
+        loadPlayer.Grade1Solo = grade >= 10;
         loadPlayer.ClassChangeStatusSolo = soloClassInformation.ClassChangeStatus;
 
         loadPlayer.TopPointRankNumSolo = soloClassInformation.TopPointRankEntryCount;

@@ -8,5 +8,9 @@ namespace ServerInfinite.Models.Cards.Battle;
 [Index(nameof(CardId))]
 public class SoloClassMatchRecord : BaseClassMatchRecord
 {
-    
+    public SoloClassMatchRecord()
+    {
+        ClassId = 1;
+        Grade = 1;
+    }
 }

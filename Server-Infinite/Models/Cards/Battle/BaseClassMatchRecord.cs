@@ -16,10 +16,10 @@ public class BaseClassMatchRecord : BaseEntity
     public uint ClassId { get; set; } = 1;
 
     /// <summary>
-    /// 当前大段内的 GRADE，从 10 到 1（10 最低，1 最高），11 表示 ∞（仅 class 4 有 ∞）。
+    /// 当前大段内的内部 GRADE 编号，正序递增：1 表示 GRADE 10（最低），10 表示 GRADE 1（最高），11 表示 ∞（仅 Class 4 有 ∞）。
     /// </summary>
     [Required]
-    public int Grade { get; set; } = 10;
+    public int Grade { get; set; } = 1;
 
     [Required] 
     public float Rate { get; set; } = 1500.0f;

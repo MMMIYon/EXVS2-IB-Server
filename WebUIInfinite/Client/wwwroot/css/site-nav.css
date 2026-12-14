@@ -742,14 +742,34 @@
 }
 /* ===== 布局修正 ===== */
 /* pc-style 里 .wrap{left:50%;margin-left:-378px} 是按旧版 756px 宽度算的，
-   实际宽度 606px，导致整体偏左；改用 translateX 居中，宽度变化也不会歪 */
-.wrap {
-    left: 50%;
-    /* pc-style 的 -378px 是按 756px 宽度算的，实际 606px，-303px 正好居中。
-       这里不用 transform：transform 会让 .wrap 成为 fixed 定位的包含块，
-       导致内部弹窗（筛选面板等）以整页高度居中而不是视口居中。 */
-    margin-left: -303px !important;
-    transform: none !important;
+   实际宽度 606px，仅在桌面端（>=768px）用 -303px 居中；手机端保持全宽且去掉 40vw 底部假留白 */
+@media (min-width: 768px) {
+    .wrap {
+        left: 50%;
+        /* pc-style 的 -378px 是按 756px 宽度算的，实际 606px，-303px 正好居中。
+           这里不用 transform：transform 会让 .wrap 成为 fixed 定位的包含块，
+           导致内部弹窗（筛选面板等）以整页高度居中而不是视口居中。 */
+        margin-left: -303px !important;
+        transform: none !important;
+    }
+}
+
+@media (max-width: 767.98px) {
+    .wrap {
+        left: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        margin-left: 0 !important;
+        min-height: auto !important;
+    }
+
+    .footer {
+        position: static !important;
+        bottom: auto !important;
+        height: auto !important;
+        padding: 12px 8px 20px !important;
+        background: none !important;
+    }
 }
 
 /* 首页 logo 头图顶到框的顶部（Snow 的移动端规则 100vw/4vw 会覆盖，这里强制桌面值） */
@@ -1988,9 +2008,23 @@
     text-overflow: ellipsis;
 }
 
-/* ---------- 首页菜单：不满一行时靠左排布 ---------- */
+/* ---------- 首页菜单：4 列网格严格居中，不满一行按列对齐 ---------- */
 ul.popup-menu.home-menu {
-    justify-content: flex-start;
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    justify-items: center;
+    gap: 6px;
+    padding: 8px 6px !important;
+}
+
+ul.popup-menu.home-menu li {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+}
+
+ul.popup-menu.home-menu li a {
+    margin: 0 !important;
 }
 
 /* ---------- 官方排行榜卡片微调（机体使用率 / 玩家等级 / 店内综合） ---------- */

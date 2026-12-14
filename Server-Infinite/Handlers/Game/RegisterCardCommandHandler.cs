@@ -54,7 +54,7 @@ public class RegisterCardCommandHandler : IRequestHandler<RegisterCardCommand, R
             AccessCode = registerCardRequest.AccessCode,
             AcidError = AcidError.AcidNoUse,
             IsRegistered = true,
-            PilotId = Convert.ToUInt32(pilotId)
+            PilotId = ServerInfinite.Common.Utils.PilotIdCodec.ToWire(pilotId)
         };
         
         return Task.FromResult(response);

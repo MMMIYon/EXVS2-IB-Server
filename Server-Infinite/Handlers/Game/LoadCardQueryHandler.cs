@@ -89,7 +89,7 @@ public class LoadCardQueryHandler : IRequestHandler<LoadCardQuery, Response>
 
         var mobileUserGroup = new Response.LoadCard.MobileUserGroup()
         {
-            MobileUserId = (uint) cardProfile.Id,
+            MobileUserId = ServerInfinite.Common.Utils.PilotIdCodec.ToWire(cardProfile.Id),
             PaidFlag = LoadCardMobileUserConstants.PaidFlag,
             PlayingStampFlag = LoadCardMobileUserConstants.PlayingStampFlag,
             SupportTicketRemains = LoadCardMobileUserConstants.SupportTicketRemains,

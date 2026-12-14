@@ -20,7 +20,10 @@ public class TeamClassInformationCommand : IPreLoadPlayerCommand
         var teamClassInformation = _context.TeamClassMatchRecordDbSet
             .First(x => x.CardProfile == cardProfile);
 
+        var grade = Math.Clamp(teamClassInformation.Grade <= 0 ? 1 : teamClassInformation.Grade, 1, teamClassInformation.ClassId >= 4 ? 11 : 10);
         loadPlayer.ClassIdTeam = teamClassInformation.ClassId;
+        loadPlayer.GradeTeam = (uint)grade;
+        loadPlayer.Grade1Team = grade >= 10;
         loadPlayer.ClassChangeStatusTeam = teamClassInformation.ClassChangeStatus;
         
         loadPlayer.TopPointRankNumTeam = teamClassInformation.TopPointRankEntryCount;

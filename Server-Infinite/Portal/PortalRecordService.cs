@@ -31,6 +31,46 @@ public class PortalRecordService
 
         if (history is null) return null;
 
+        // 关联同场对局中其他本服玩家的 BattleHistory，补全四人的得分/名次/伤害数据
+        var peerCardIds = new HashSet<int>();
+        if (history.Ally is { CardId: > 0 } ally && (int) ally.CardId != history.CardId)
+        {
+            peerCardIds.Add((int) ally.CardId);
+        }
+        foreach (var target in history.Targets)
+        {
+            if (target.CardId > 0 && (int) target.CardId != history.CardId)
+            {
+                peerCardIds.Add((int) target.CardId);
+            }
+        }
+
+        var peerHistories = new Dictionary<int, BattleHistory>();
+        if (peerCardIds.Count > 0)
+        {
+            var candidates = await _context.BattleHistoryDbSet.AsNoTracking()
+                .Include(x => x.BattleSelf)
+                .Where(x => peerCardIds.Contains(x.CardId)
+                            && x.BattleMode == history.BattleMode
+                            && x.StageId == history.StageId)
+                .ToListAsync();
+
+            foreach (var cid in peerCardIds)
+            {
+                var best = candidates
+                    .Where(x => x.CardId == cid
+                                && Math.Abs((long) x.PlayedAt - (long) history.PlayedAt) <= 30
+                                && Math.Abs((long) x.ElapsedSeconds - (long) history.ElapsedSeconds) <= 3)
+                    .OrderBy(x => Math.Abs((long) x.PlayedAt - (long) history.PlayedAt))
+                    .FirstOrDefault();
+
+                if (best is not null)
+                {
+                    peerHistories[cid] = best;
+                }
+            }
+        }
+
         return new BattleDetailView(
             history.Id,
             history.BattleMode,
@@ -53,18 +93,21 @@ public class PortalRecordService
             history.GreatWinFlag,
             history.CompleteDownFlag,
             history.CompleteDefeatFlag,
-            ToPlayer(history.BattleSelf),
-            history.Ally is null ? null : ToPlayer(history.Ally),
-            history.Targets.OrderBy(x => x.Id).Select(ToPlayer).ToList(),
+            ToPlayer(history.BattleSelf, history),
+            history.Ally is null ? null : ToPlayer(history.Ally, peerHistories.GetValueOrDefault((int) history.Ally.CardId)),
+            history.Targets.OrderBy(x => x.Id)
+                .Select(t => ToPlayer(t, peerHistories.GetValueOrDefault((int) t.CardId))!)
+                .ToList(),
             history.ActionLogs.OrderBy(x => x.FrameTime)
                 .Select(x => new BattleActionView(x.FrameTime, x.CardId, x.PlayerSlot, x.PlayerName, x.ActionType))
                 .ToList());
     }
 
-    private static BattlePlayerView? ToPlayer(BattlePerson? person)
+    private static BattlePlayerView? ToPlayer(BattlePerson? person, BattleHistory? ownHistory = null)
     {
         if (person is null) return null;
 
+        var hasScore = ownHistory is not null;
         return new BattlePlayerView(
             (int) person.CardId,
             person.ChipId,
@@ -76,9 +119,15 @@ public class PortalRecordService
             person.SkinId,
             person.Mastery,
             person.BurstType,
-            person.DownNum,
-            person.KillNum,
-            person.PlayerSlot);
+            ownHistory?.BattleSelf?.DownNum ?? person.DownNum,
+            ownHistory?.BattleSelf?.KillNum ?? person.KillNum,
+            person.PlayerSlot,
+            ownHistory?.Score ?? 0,
+            ownHistory?.ScoreRank ?? 0,
+            ownHistory?.GivenDamage ?? 0,
+            ownHistory?.TakenDamage ?? 0,
+            ownHistory?.TotalExBurstDamage ?? 0,
+            hasScore);
     }
 
     // ---------------------------------------------------------------- 按日历史
@@ -182,7 +231,7 @@ public class PortalRecordService
         var tier = Math.Clamp((int) classId, 1, 4);
         if (team && tier < 2) tier = 2;
 
-        grade = Math.Clamp(grade <= 0 ? 10 : grade, 1, 11);
+        grade = Math.Clamp(grade <= 0 ? 1 : grade, 1, 11);
         if (tier < 4 && grade > 10) grade = 10;
 
         // 近 30 日的段位战对局（按日聚合）
@@ -515,7 +564,13 @@ public record BattlePlayerView(
     uint BurstType,
     uint DownNum,
     uint KillNum,
-    int PlayerSlot);
+    int PlayerSlot,
+    uint Score = 0,
+    uint ScoreRank = 0,
+    uint GivenDamage = 0,
+    uint TakenDamage = 0,
+    uint TotalExBurstDamage = 0,
+    bool HasScore = false);
 
 public record BattleActionView(uint FrameTime, int CardId, int PlayerSlot, string PlayerName, uint ActionType);
 

@@ -21,7 +21,7 @@ public class SaveVstResultCommandHandler : IRequestHandler<SaveVstResultCommand,
     public Task<Response> Handle(SaveVstResultCommand request, CancellationToken cancellationToken)
     {
         var sessionId = request.Request.save_vst_result.SessionId;
-        var cardId = request.Request.save_vst_result.PilotId;
+        var cardId = ServerInfinite.Common.Utils.PilotIdCodec.ToLocalOrZero(request.Request.save_vst_result.PilotId);
 
         var cardProfile = _context.CardProfiles
             .FirstOrDefault(x => x.SessionId == sessionId && x.Id == cardId);

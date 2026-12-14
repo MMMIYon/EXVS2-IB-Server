@@ -144,15 +144,12 @@ public class SaveBattleHistoryCommand : ISaveBattleDataCommand
     
     BattleAlly ConstructAllyWithActionLogAppend(BattleHistory battleHistory, AdversaryManGroup adversaryMan, uint playerCount)
     {
-        var player = _context.CardProfiles
-            .FirstOrDefault(x => x.Id == adversaryMan.PilotId);
-        
-        var playerName = player is not null ? player.UserName : ("Player " + playerCount);
-        
+        var (localCardId, playerName, chipId) = ResolveParticipant(adversaryMan, playerCount);
+
         var battlePerson = new BattleAlly()
         {
             BattleHistory = battleHistory,
-            CardId = adversaryMan.PilotId,
+            CardId = (uint) localCardId,
             PlayerName = playerName,
             ClassId = adversaryMan.ClassId,
             PrestigeId = adversaryMan.PrestigeId,
@@ -161,28 +158,25 @@ public class SaveBattleHistoryCommand : ISaveBattleDataCommand
             SkinId = adversaryMan.SkinId,
             Mastery = adversaryMan.SkillPoint,
             BurstType = adversaryMan.BurstType,
-            ChipId = player?.ChipId ?? string.Empty,
+            ChipId = chipId,
             DownNum = adversaryMan.DownNum,
             KillNum = 0,
             PlayerSlot = (int) playerCount
         };
         
-        AppendBattleLog(battleHistory, adversaryMan, playerName, (int) playerCount);
+        AppendBattleLog(battleHistory, adversaryMan, localCardId, playerName, (int) playerCount);
         
         return battlePerson;
     }
     
     BattleTarget ConstructTargetWithActionLogAppend(BattleHistory battleHistory, AdversaryManGroup adversaryMan, uint playerCount)
     {
-        var player = _context.CardProfiles
-            .FirstOrDefault(x => x.Id == adversaryMan.PilotId);
-        
-        var playerName = player is not null ? player.UserName : ("Player " + playerCount);
-        
+        var (localCardId, playerName, chipId) = ResolveParticipant(adversaryMan, playerCount);
+
         var battlePerson = new BattleTarget()
         {
             BattleHistory = battleHistory,
-            CardId = adversaryMan.PilotId,
+            CardId = (uint) localCardId,
             PlayerName = playerName,
             ClassId = adversaryMan.ClassId,
             PrestigeId = adversaryMan.PrestigeId,
@@ -191,18 +185,37 @@ public class SaveBattleHistoryCommand : ISaveBattleDataCommand
             SkinId = adversaryMan.SkinId,
             Mastery = adversaryMan.SkillPoint,
             BurstType = adversaryMan.BurstType,
-            ChipId = player?.ChipId ?? string.Empty,
+            ChipId = chipId,
             DownNum = adversaryMan.DownNum,
             KillNum = 0,
             PlayerSlot = (int) playerCount
         };
         
-        AppendBattleLog(battleHistory, adversaryMan, playerName, (int) playerCount);
+        AppendBattleLog(battleHistory, adversaryMan, localCardId, playerName, (int) playerCount);
         
         return battlePerson;
     }
 
-    private void AppendBattleLog(BattleHistory battleHistory, AdversaryManGroup adversaryMan, string playerName, int playerSlot)
+    private (int LocalCardId, string PlayerName, string ChipId) ResolveParticipant(AdversaryManGroup adversaryMan, uint playerCount)
+    {
+        if (adversaryMan.CpuFlag != 0)
+        {
+            return (0, "CPU", string.Empty);
+        }
+
+        if (ServerInfinite.Common.Utils.PilotIdCodec.TryToLocal(adversaryMan.PilotId, out var localId))
+        {
+            var player = _context.CardProfiles.FirstOrDefault(x => x.Id == localId);
+            if (player is not null)
+            {
+                return (player.Id, player.UserName, player.ChipId);
+            }
+        }
+
+        return (0, "Player " + playerCount, string.Empty);
+    }
+
+    private void AppendBattleLog(BattleHistory battleHistory, AdversaryManGroup adversaryMan, int localCardId, string playerName, int playerSlot)
     {
         adversaryMan.BattleLogs.ForEach(battleLog =>
         {
@@ -210,7 +223,7 @@ public class SaveBattleHistoryCommand : ISaveBattleDataCommand
             {
                 BattleHistory = battleHistory,
                 FrameTime = battleLog.Frame,
-                CardId = (int) adversaryMan.PilotId,
+                CardId = localCardId,
                 PlayerName = playerName,
                 PlayerSlot = playerSlot,
                 ActionType = battleLog.Status

@@ -326,7 +326,7 @@ public class PortalCatalogService
 
     private static int Grade(int grade, int tier)
     {
-        var value = Math.Clamp(grade <= 0 ? 10 : grade, 1, 11);
+        var value = Math.Clamp(grade <= 0 ? 1 : grade, 1, 11);
         if (tier < 4 && value > 10) value = 10;
         return value;
     }

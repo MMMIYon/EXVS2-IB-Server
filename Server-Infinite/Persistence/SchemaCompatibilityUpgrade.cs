@@ -70,6 +70,8 @@ public static class SchemaCompatibilityUpgrade
             {
                 ApplyClassGradeUpgradeIfNeeded(connection, logger);
             }
+
+            NormalizeClassMatchDefaults(connection, logger);
         }
         finally
         {
@@ -257,6 +259,50 @@ public static class SchemaCompatibilityUpgrade
             "Class grade compatibility upgrade finished: {Changes} statement(s) applied, migration {Migration} recorded",
             changes,
             AddClassGradeMigrationId);
+    }
+
+    /// <summary>
+    /// 幂等修正旧库中不合规的默认段位/等级：单人最低 1-10，队伍最低 2-10。
+    /// </summary>
+    private static void NormalizeClassMatchDefaults(DbConnection connection, ILogger logger)
+    {
+        var updated = 0;
+
+        if (TableExists(connection, TeamClassRecordTable))
+        {
+            updated += ExecuteNonQuery(connection,
+                $"""UPDATE "{TeamClassRecordTable}" SET "ClassId" = 2 WHERE "ClassId" < 2;""");
+            if (ColumnExists(connection, TeamClassRecordTable, "Grade"))
+            {
+                updated += ExecuteNonQuery(connection,
+                    $"""UPDATE "{TeamClassRecordTable}" SET "Grade" = 1 WHERE "Grade" <= 0;""");
+            }
+        }
+
+        if (TableExists(connection, SoloClassRecordTable))
+        {
+            updated += ExecuteNonQuery(connection,
+                $"""UPDATE "{SoloClassRecordTable}" SET "ClassId" = 1 WHERE "ClassId" < 1;""");
+            if (ColumnExists(connection, SoloClassRecordTable, "Grade"))
+            {
+                updated += ExecuteNonQuery(connection,
+                    $"""UPDATE "{SoloClassRecordTable}" SET "Grade" = 1 WHERE "Grade" <= 0;""");
+            }
+        }
+
+        if (updated > 0)
+        {
+            logger.LogInformation(
+                "Normalized {Count} class match record(s) to valid defaults (Solo >= 1-10, Team >= 2-10)",
+                updated);
+        }
+    }
+
+    private static int ExecuteNonQuery(DbConnection connection, string sql)
+    {
+        using var cmd = connection.CreateCommand();
+        cmd.CommandText = sql;
+        return cmd.ExecuteNonQuery();
     }
 
     private static bool NeedsRepair(DbConnection connection, bool baselineApplied)

@@ -35,7 +35,7 @@ public class SaveVsmOnResultCommandHandler : IRequestHandler<SaveVsmOnResultComm
         if (save != null && save.Result != null && !string.IsNullOrEmpty(save.SessionId))
         {
             string sessionId = save.SessionId;
-            long pilotId = save.PilotId;
+            long pilotId = ServerInfinite.Common.Utils.PilotIdCodec.ToLocalOrZero(save.PilotId);
             var cardProfile = _context.CardProfiles.FirstOrDefault(x => x.SessionId == sessionId && (long)x.Id == pilotId);
             if (cardProfile != null)
             {
@@ -44,6 +44,10 @@ public class SaveVsmOnResultCommandHandler : IRequestHandler<SaveVsmOnResultComm
                 SaveBadgeCommand badge = new SaveBadgeCommand(_context, _config, _logger);
                 badge.Save(cardProfile, save.Result.ObtainedBadgePoint);
                 badge.ApplyReportedBadge(cardProfile, save.Result.BadgeId, "SaveVsmOnResult");
+
+                // 排位结算回写（ClassId / Grade / Rate / WeeklyCount / ClassChangeStatus）
+                new SaveClassMatchCommand(_context, _logger).Save(cardProfile, save);
+
                 _context.SaveChanges();
             }
         }

@@ -62,7 +62,7 @@ public class QuickTagCommand : ILoadCardMobileUserCommand
         
         mobileUserGroup.online_tag_info.quick_tag_partner = new Response.LoadCard.MobileUserGroup.OnlineTagInfo.QuickTagPartner
         {
-            Id = (uint) partnerProfile.Id,
+            Id = ServerInfinite.Common.Utils.PilotIdCodec.ToWire(partnerProfile.Id),
             Name = partnerProfile.UserName,
             PlayerLevelId = partnerPlayerLevel.PlayerLevelId,
             PrestigeId = partnerPlayerLevel.PrestigeId,

@@ -20,7 +20,7 @@ internal static class TagTeamGroupBuilder
         {
             Id = (uint)tagTeam.Id,
             Name = tagTeam.TeamName,
-            PartnerId = (uint)partnerCardId,
+            PartnerId = ServerInfinite.Common.Utils.PilotIdCodec.ToWire(partnerCardId),
             // Client schema marks `tag_status` as required. Server has no team-status concept
             // yet, so default to 0 ("active/idle") until a richer team lifecycle is modelled.
             TagStatus = 0,

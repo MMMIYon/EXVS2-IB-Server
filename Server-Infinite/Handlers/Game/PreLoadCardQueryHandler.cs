@@ -190,7 +190,7 @@ public class PreLoadCardQueryHandler : IRequestHandler<PreLoadCardQuery, Respons
             SessionId = sessionId,
             AcidResponse = null,
             AcidError = AcidError.AcidSuccess,
-            AmId = (uint) cardProfile.Id,
+            AmId = ServerInfinite.Common.Utils.PilotIdCodec.ToWire(cardProfile.Id),
             IsNewCard = false,
             User = mobileUserGroup,
             load_player = loadPlayer

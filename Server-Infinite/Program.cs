@@ -81,6 +81,7 @@ try
     var app = builder.Build();
     
     var config = app.Services.GetRequiredService<IOptions<CardServerConfig>>().Value;
+    ServerInfinite.Common.Utils.PilotIdCodec.Configure(config.PilotIdOffset);
     Log.Information("Card server config: {@Config}", config.ToString());
     
     app.UseSerilogRequestLogging(options =>

@@ -18,7 +18,7 @@ public class SaveResultCaptureCommandHandler : IRequestHandler<SaveResultCapture
     public Task<Response> Handle(SaveResultCaptureCommand request, CancellationToken cancellationToken)
     {
         var saveRequest = request.Request.save_result_capture;
-        var userId = saveRequest.PilotId;
+        var userId = ServerInfinite.Common.Utils.PilotIdCodec.ToLocalOrZero(saveRequest.PilotId);
         
         var cardProfile = _context.CardProfiles
             .FirstOrDefault(x => x.SessionId == saveRequest.SessionId && x.Id == userId);

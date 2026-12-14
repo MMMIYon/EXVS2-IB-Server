@@ -64,7 +64,7 @@ public class LoadMeetingCardCommandHandler : IRequestHandler<LoadMeetingCardComm
             load_player = new Response.LoadMeetingCard.LoadPlayer()
             {
                 LastPlayedAt = cardProfile.LastPlayedAt,
-                PilotId = (uint)cardProfile.Id,
+                PilotId = ServerInfinite.Common.Utils.PilotIdCodec.ToWire(cardProfile.Id),
                 PlayerLevelId = playerLevel.PlayerLevelId,
                 TotalWin = winLossRecord.TotalWin,
                 TotalLose = winLossRecord.TotalLose,

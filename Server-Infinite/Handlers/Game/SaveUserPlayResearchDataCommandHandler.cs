@@ -36,7 +36,7 @@ public class SaveUserPlayResearchDataCommandHandler : IRequestHandler<SaveUserPl
         if (enabled && data != null && !string.IsNullOrEmpty(data.SessionId))
         {
             string sessionId = data.SessionId;
-            long pilotId = data.PilotId;
+            long pilotId = ServerInfinite.Common.Utils.PilotIdCodec.ToLocalOrZero(data.PilotId);
                 var cardProfile = _context.CardProfiles.FirstOrDefault(x => x.SessionId == sessionId && (long)x.Id == pilotId);
             if (cardProfile != null)
             {

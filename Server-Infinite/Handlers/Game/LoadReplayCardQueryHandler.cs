@@ -57,11 +57,11 @@ public class LoadReplayCardQueryHandler : IRequestHandler<LoadReplayCardQuery, R
         var config = _context.ReplayConfigDbSet.AsNoTracking()
             .FirstOrDefault(x => x.CardId == card.Id);
 
-        response.load_replay_card.PilotId = (uint) card.Id;
+        response.load_replay_card.PilotId = ServerInfinite.Common.Utils.PilotIdCodec.ToWire(card.Id);
         response.load_replay_card.IsNewCard = card.IsNewCard;
         response.load_replay_card.User = new Response.LoadReplayCard.MobileUserGroup
         {
-            UserId = (uint) card.Id,
+            UserId = ServerInfinite.Common.Utils.PilotIdCodec.ToWire(card.Id),
             Paid = false,
             TicketNum = 0,
             SlotNum = _config.MaxReplaySaveSlotPerPlayer,
