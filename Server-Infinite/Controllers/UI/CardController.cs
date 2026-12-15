@@ -76,6 +76,14 @@ public class CardController : BaseController<CardController>
         return response;
     }
 
+    [HttpPost("delete")]
+    [Produces("application/json")]
+    public async Task<ActionResult<BasicResponse>> Delete([FromBody] CardAuthorizationRequest request, CancellationToken cancellationToken)
+    {
+        var response = await _mediator.Send(new DeleteCardCommand(request), cancellationToken);
+        return response;
+    }
+
     [HttpGet("getBasicDisplayProfile/{accessCode}/{chipId}")]
     [Produces("application/json")]
     public async Task<ActionResult<BasicDisplayProfile>> GetBasicDisplayProfile(String accessCode, String chipId)

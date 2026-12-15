@@ -1,5 +1,6 @@
 using MediatR;
 using Microsoft.EntityFrameworkCore;
+using ServerInfinite.Models.Cards.Settings;
 using ServerInfinite.Models.Cards.Titles.User;
 using ServerInfinite.Persistence;
 using WebUIInfinite.Shared.Dto.Common;
@@ -65,7 +66,16 @@ public class UpdateBasicProfileCommandHandler : IRequestHandler<UpdateBasicProfi
             .First(x => x.CardProfile == cardProfile);
 
         var generalSetting = _context.GeneralSettingDbSet
-            .First(x => x.CardProfile == cardProfile);
+            .FirstOrDefault(x => x.CardProfile == cardProfile);
+
+        if (generalSetting is null)
+        {
+            generalSetting = new GeneralSetting
+            {
+                CardProfile = cardProfile
+            };
+            _context.GeneralSettingDbSet.Add(generalSetting);
+        }
 
         cardProfile.UserName = basicProfile.UserName;
         playerProfile.OpenEchelon = basicProfile.OpenEchelon != 0 ? 1u : 0u;

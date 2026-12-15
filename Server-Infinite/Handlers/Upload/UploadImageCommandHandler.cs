@@ -10,6 +10,8 @@ public record UploadImageCommand(string CardId, string AccessToken, HttpRequest 
 
 public class UploadImageCommandHandler : IRequestHandler<UploadImageCommand, string>
 {
+    internal static string ImageDirectory => Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "uploadimage");
+
     private readonly ServerDbContext _context;
     private readonly IConfiguration _config;
 

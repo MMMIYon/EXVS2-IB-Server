@@ -1,0 +1,27 @@
+/*
+ * Vue 前端样式微调层（加载顺序在官方 CSS 之后，不改动 Blazor 原版 CSS 文件）
+ */
+
+/*
+ * 解决右下角悬浮九宫格按钮（.floating-menu-toggle, 68x68）遮挡 .content 下半部分：
+ * 1. 宽屏（>=780px）：主内容 .wrap 宽 606px 居中，将按钮移至 .wrap 右侧外部留白区，彻底零遮挡。
+ * 2. 窄屏（<780px）：保留右下角定位，同时为 .content 预留底部安全留白（96px > 68px + 12px），
+ *    保证滚动到底部时所有内容和底部操作按钮都能完整露出。
+ */
+.content {
+  padding-bottom: 96px !important;
+}
+
+@media screen and (min-width: 780px) {
+  .floating-menu-toggle {
+    right: max(12px, calc(50% - 303px - 80px)) !important;
+    bottom: 16px !important;
+  }
+}
+
+@media screen and (max-width: 779px) {
+  .floating-menu-toggle {
+    right: 10px !important;
+    bottom: 12px !important;
+  }
+}

@@ -41,13 +41,21 @@ public class LoadReplayCardQueryHandler : IRequestHandler<LoadReplayCardQuery, R
             }
         };
 
-        if (replayRequest is null || string.IsNullOrEmpty(replayRequest.AccessCode))
+        if (replayRequest is null || (string.IsNullOrWhiteSpace(replayRequest.AccessCode) && string.IsNullOrWhiteSpace(replayRequest.ChipId)))
         {
             return Task.FromResult(response);
         }
 
-        var card = _context.CardProfiles
-            .FirstOrDefault(x => x.AccessCode == replayRequest.AccessCode && x.ChipId == replayRequest.ChipId);
+        var card = !string.IsNullOrWhiteSpace(replayRequest.ChipId)
+            ? _context.CardProfiles
+                .AsNoTracking()
+                .Where(x => x.ChipId == replayRequest.ChipId)
+                .OrderByDescending(x => x.AccessCode == replayRequest.AccessCode)
+                .ThenBy(x => x.Id)
+                .FirstOrDefault()
+            : _context.CardProfiles
+                .AsNoTracking()
+                .FirstOrDefault(x => x.AccessCode == replayRequest.AccessCode);
 
         if (card is null)
         {
@@ -56,6 +64,29 @@ public class LoadReplayCardQueryHandler : IRequestHandler<LoadReplayCardQuery, R
 
         var config = _context.ReplayConfigDbSet.AsNoTracking()
             .FirstOrDefault(x => x.CardId == card.Id);
+
+        uint[]? bgmIds = null;
+        if (config is not null && config.UseCustomizeBgmFlag != 0)
+        {
+            var bgmRaw = _context.CustomizeProfileDbSet.AsNoTracking()
+                .Where(x => x.CardId == card.Id)
+                .Select(x => x.DefaultBgmSettings)
+                .FirstOrDefault();
+
+            if (!string.IsNullOrWhiteSpace(bgmRaw))
+            {
+                var parsed = bgmRaw
+                    .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                    .Select(s => uint.TryParse(s, out var id) ? id : 0u)
+                    .Where(id => id > 0)
+                    .ToArray();
+
+                if (parsed.Length > 0)
+                {
+                    bgmIds = parsed;
+                }
+            }
+        }
 
         response.load_replay_card.PilotId = ServerInfinite.Common.Utils.PilotIdCodec.ToWire(card.Id);
         response.load_replay_card.IsNewCard = card.IsNewCard;
@@ -71,7 +102,8 @@ public class LoadReplayCardQueryHandler : IRequestHandler<LoadReplayCardQuery, R
                 View2Player = config?.View2Player ?? 0,
                 View2Team = config?.View2Team ?? 0,
                 Timeline = (config?.Timeline ?? 1) != 0,
-                HideName = (config?.HideName ?? 0) != 0
+                HideName = (config?.HideName ?? 0) != 0,
+                BgmIds = bgmIds
             }
         };
 

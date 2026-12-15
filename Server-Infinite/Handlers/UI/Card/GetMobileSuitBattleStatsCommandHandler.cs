@@ -146,7 +146,41 @@ public class GetMobileSuitBattleStatsCommandHandler
             })
             .ToList();
 
+        dto.ServerRanks = ComputeServerRanks(cardProfile.Id, request.MobileSuitId);
+
         return Task.FromResult(dto);
+    }
+
+    private MobileSuitServerRanksDto? ComputeServerRanks(int cardId, uint mobileSuitId)
+    {
+        var peers = _context.MobileSuitPvPStatisticDbSet
+            .AsNoTracking()
+            .Where(s => s.MstMobileSuitId == mobileSuitId && s.TotalBattleCount > 0)
+            .Select(s => new
+            {
+                s.CardId,
+                Battles = s.TotalBattleCount,
+                Wins = s.TotalWinCount,
+                WinRate = (double)s.TotalWinCount / s.TotalBattleCount,
+                Total = (long)s.CardProfile.WinLossRecord.TotalWin + s.CardProfile.WinLossRecord.TotalLose
+            })
+            .ToList();
+
+        var own = peers.FirstOrDefault(p => p.CardId == cardId);
+        if (own is null)
+        {
+            return null;
+        }
+
+        var ownUsage = own.Total > 0 ? (double)own.Battles / own.Total : 0.0;
+        return new MobileSuitServerRanksDto
+        {
+            Battles = 1 + peers.Count(p => p.Battles > own.Battles),
+            Wins = 1 + peers.Count(p => p.Wins > own.Wins),
+            WinRate = 1 + peers.Count(p => p.WinRate > own.WinRate),
+            Usage = 1 + peers.Count(p => p.Total > 0 && own.Total > 0 && (double)p.Battles / p.Total > ownUsage),
+            TotalPlayers = peers.Count
+        };
     }
 
     private static BattleModeRecord BuildWindow(IReadOnlyList<BattleRow> rows, ulong since)

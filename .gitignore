@@ -25,3 +25,7 @@ publish.ps1
 *.suo
 Thumbs.db
 .DS_Store
+# Vue frontend
+webui-vue/node_modules/
+webui-vue/dist/
+*.tsbuildinfo

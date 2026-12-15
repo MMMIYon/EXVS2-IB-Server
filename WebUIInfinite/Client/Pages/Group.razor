@@ -1,7 +1,0 @@
-@page "/Group"
-@inject NavigationManager Nav
-
-@* 旧的战队页已拆分为 Social 的「团队」页签 + Group/Create、Group/Join 等子页 *@
-@code {
-    protected override void OnInitialized() => Nav.NavigateTo("Social", replace: true);
-}

@@ -24,6 +24,7 @@
       "RouteBattleConfigurations": {
         "ResetBadgeExpOnChange": false
       },
+      "NewMobileSuits": [330,331,332, 333, 334, 335],
       "PlayerPointBonus": {
         "Enabled": true,
         "Multiplier": 0,
@@ -37,6 +38,6 @@
     "NaviFamiliarityBoost": 10,
     "NaviAnniversaryFlag": false,
     "NaviBoostRemains": 999,
-    "PilotIdOffset": 25100000
+    "PilotIdOffset": 1234
   }
 }

@@ -549,10 +549,9 @@ public class PortalSocialService
         var roots = new[]
         {
             webRootPath,
-            string.IsNullOrEmpty(contentRootPath) ? null : Path.Combine(contentRootPath, "..", "WebUIInfinite", "Client", "wwwroot"),
+            string.IsNullOrEmpty(contentRootPath) ? null : Path.Combine(contentRootPath, "wwwroot"),
             Path.Combine(AppContext.BaseDirectory, "wwwroot"),
-            Path.Combine(Directory.GetCurrentDirectory(), "wwwroot"),
-            Path.Combine(Directory.GetCurrentDirectory(), "..", "WebUIInfinite", "Client", "wwwroot")
+            Path.Combine(Directory.GetCurrentDirectory(), "wwwroot")
         }
         .Where(p => !string.IsNullOrWhiteSpace(p))
         .Select(p => Path.GetFullPath(p!))
@@ -621,8 +620,8 @@ public class PortalSocialService
 
         return new PortalGroupAssetsView(
             Scan("background", "Backgrounds.json", "无背景", "背景"),
-            Scan("Parts", "Emblems.json", "无图标", "图标"),
-            Scan("Effect", "Effects.json", "无特效", "特效"));
+            Scan("parts", "Emblems.json", "无图标", "图标"),
+            Scan("effect", "Effects.json", "无特效", "特效"));
     }
 
     // ---------------------------------------------------------------- 邀请码

@@ -4,13 +4,17 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>ServerInfinite</RootNamespace>
+    <Version>1.13.2.1</Version>
     <PublishSingleFile>true</PublishSingleFile>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
     <SelfContained>true</SelfContained>
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
     <UseWindowsForms>true</UseWindowsForms>
     <CetCompat>false</CetCompat>
   </PropertyGroup>
   <ItemGroup>
+    <!-- Player uploads are runtime files. Serve them from disk, never bundle them. -->
+    <Content Remove="wwwroot\uploadimage\**;wwwroot\replay\**" />
     <Compile Remove="Extensions\**" />
     <Compile Remove="Services\**" />
     <Content Remove="Extensions\**" />
@@ -29,7 +33,6 @@
   <ItemGroup>
     <PackageReference Include="ErrorOr" Version="1.2.1" />
     <PackageReference Include="MediatR" Version="12.4.1" />
-    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.Server" Version="9.0.2" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="9.0.2" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite.Core" Version="9.0.2" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="9.0.2" />
@@ -51,32 +54,5 @@
     <PackageReference Include="Swan.Core" Version="7.0.0-beta.2" />
     <PackageReference Include="Swashbuckle.AspNetCore" Version="7.1.0" />
     <PackageReference Include="System.Management" Version="9.0.2" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Update="Certificates\root.pfx">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
-    <None Update="Certificates\cert.pfx">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
-  </ItemGroup>
-  <ItemGroup>
-    <Folder Include="wwwroot\_content\MudBlazor\" />
-    <Folder Include="wwwroot\_framework\en-US\" />
-    <Folder Include="wwwroot\_framework\ja\" />
-    <Folder Include="wwwroot\_framework\zh-Hans\" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="..\WebUIInfinite\Client\wwwroot\data\**\*.json"
-          Link="wwwroot\data\%(RecursiveDir)%(Filename)%(Extension)"
-          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-  </ItemGroup>
-  <ItemGroup>
-    <None Include="..\WebUIInfinite\Client\wwwroot\data\MobileSuits.json"
-          Link="wwwroot\data\MobileSuits.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-  </ItemGroup>
-  <ItemGroup>
-    <ProjectReference Include="..\WebUIInfinite\Client\WebUIInfinite.Client.csproj" />
-    <ProjectReference Include="..\WebUIInfinite\Shared\WebUIInfinite.Shared.csproj" />
   </ItemGroup>
 </Project>

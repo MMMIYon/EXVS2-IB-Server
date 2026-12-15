@@ -16,7 +16,7 @@ Log.Logger = new LoggerConfiguration()
 Log.Information("+=====================================+");
 Log.Information("+      SERVER-INFINITE FOR IBv13      +");
 Log.Information("+            BY LAZYSHEEP             +");
-Log.Information("+           VERSION: 1.2.0            +");
+Log.Information("+          VERSION: 1.13.2.1          +");
 Log.Information("+        FORKED FROM EXVS2-POC        +");
 Log.Information("+                                     +");
 Log.Information("+ Disclaimer:                         +");
@@ -29,8 +29,7 @@ var failed = false;
 
 try
 {
-    // 防倒卖弹窗默认关闭（分发版不需要）；如需恢复，取消下面一行注释即可。
-    // DisclaimerMessageBox.Start();
+    DisclaimerMessageBox.Start();
     SQLitePCL.Batteries_V2.Init();
     
     var builder = WebApplication.CreateBuilder(args);
@@ -121,28 +120,26 @@ try
             "Database migration failed; continuing to serve requests. Database operations may fail until migration succeeds");
     }
 
-    app.UseBlazorFrameworkFiles();
-	app.MapControllers();
+    app.MapControllers();
 
     // 静态文件缓存策略：
-    // - hash 化发布产物（_framework 下的 wasm/dll 等）→ 长期缓存
-    // - index.html / CSS / JS / 图片 / appsettings.json 等 → no-cache，每次协商
+    // - hash 化 Vue 构建产物（/vue-assets/）→ 长期不可变缓存
+    // - index.html / CSS / JS / 图片 / JSON 数据等 → no-cache，每次协商
     var staticFileOptions = new StaticFileOptions
     {
         OnPrepareResponse = context =>
         {
             var path = context.Context.Request.Path.Value ?? string.Empty;
 
-            var isFrameworkAsset = path.StartsWith("/_framework/", StringComparison.OrdinalIgnoreCase)
-                                   && !path.EndsWith(".json", StringComparison.OrdinalIgnoreCase)
-                                   && !path.EndsWith(".js", StringComparison.OrdinalIgnoreCase);
+            var isImmutableAsset = path.StartsWith("/vue-assets/", StringComparison.OrdinalIgnoreCase);
 
-            context.Context.Response.Headers.CacheControl = isFrameworkAsset
+            context.Context.Response.Headers.CacheControl = isImmutableAsset
                 ? "public, max-age=31536000, immutable"
                 : "no-cache";
         }
     };
 
+    app.UseDefaultFiles();
     app.UseStaticFiles(staticFileOptions);
     app.MapFallbackToFile("index.html", staticFileOptions);
     app.UseWhen(

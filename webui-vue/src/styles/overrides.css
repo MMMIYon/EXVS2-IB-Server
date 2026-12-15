@@ -1,0 +1,115 @@
+/* =====================================================================
+   Vue 端全局交互覆写（不修改原 Blazor 样式文件）
+   1. 取消原站 CSS 中 hover 变半透明（opacity < 1）的效果
+   2. 统一提供清晰的「提亮 + 青色发光 / 背景高亮」悬停反馈
+   ===================================================================== */
+
+a:hover,
+button:hover,
+input[type='button']:hover,
+input[type='submit']:hover,
+.btn-base:hover,
+.popup-menu li a:hover,
+.box li.item > a:hover,
+.link-important:hover,
+.floating-menu-toggle:hover,
+.page-send li a:hover,
+.segment-box .tab_label:hover {
+  opacity: 1 !important;
+}
+
+.btn-base,
+.popup-menu li a,
+.box li.item > a,
+.link-important,
+.floating-menu-toggle,
+.page-send li a,
+.segment-box .tab_label {
+  transition: filter 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease, transform 0.15s ease;
+}
+
+/* 通用官方按钮 */
+.btn-base:hover:not(:disabled):not(.disabled) {
+  filter: brightness(1.18);
+  box-shadow:
+    0 0 10px rgba(0, 226, 255, 0.72),
+    2px 2px 1px 0 rgba(255, 255, 255, 0.55) inset,
+    -2px -2px 1px 0 rgba(0, 0, 0, 0.45) inset !important;
+}
+
+.btn-base.strong:hover:not(:disabled):not(.disabled) {
+  filter: brightness(1.14);
+  box-shadow:
+    0 0 12px rgba(255, 215, 64, 0.8),
+    2px 2px 1px 0 rgba(255, 255, 255, 0.55) inset,
+    -2px -2px 1px 0 rgba(0, 0, 0, 0.45) inset !important;
+}
+
+/* 首页九宫格 / 悬浮菜单图块（仅轻微提亮，不加额外边框） */
+.popup-menu li a:hover {
+  filter: brightness(1.22);
+}
+
+/* 列表项链接（菜单项、返回、新闻条目、对战日条目等） */
+.box li.item > a:hover {
+  background-color: rgba(0, 200, 230, 0.14);
+}
+
+/* 顶部重要通知横幅 */
+.link-important:hover {
+  filter: brightness(1.15);
+}
+
+/* 右下角悬浮 MENU 图标 */
+.floating-menu-toggle:hover {
+  filter: brightness(1.18);
+  transform: scale(1.05);
+}
+
+/* 分段页签 & 分页按钮 */
+.segment-box .tab_label:hover:not(.active):not(.disabled),
+.page-send li a:hover:not(.active):not(.disabled) {
+  filter: brightness(1.22);
+}
+
+/* 底部支持链接 */
+.support a:hover {
+  filter: brightness(1.2);
+  text-shadow: 0 0 8px rgba(0, 226, 255, 0.75);
+}
+
+/* =====================================================================
+   全局隐藏浏览器原生 <select> 下箭头，统一由官方 .select-box 贴图或自定义箭头绘制
+   ===================================================================== */
+select,
+.select-box select,
+select.official-input,
+select.input-txt,
+select.official-lang-select {
+  -webkit-appearance: none !important;
+  -moz-appearance: none !important;
+  appearance: none !important;
+  background-image: none !important;
+}
+
+select::-ms-expand {
+  display: none !important;
+}
+
+.select-box::before {
+  z-index: 1;
+}
+
+.select-box::after {
+  z-index: 2;
+}
+
+/* 顶部/首页语言选择器：隐藏原生箭头后使用简洁自定义青色三角 */
+select.official-lang-select {
+  padding-right: 22px !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath fill='%2300e2ff' d='M0 0l5 6 5-6z'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 6px center !important;
+  background-size: 10px 6px !important;
+  cursor: pointer;
+}
