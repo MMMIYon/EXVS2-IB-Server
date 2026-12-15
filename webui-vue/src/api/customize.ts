@@ -287,11 +287,11 @@ export const customizeApi = {
     )
   },
 
-  upsertMobileSuitStickers(accessCode: string, chipId: string, stickerDtoList: StickerDto[]) {
+  upsertMobileSuitStickers(accessCode: string, chipId: string, msStickerList: StickerDto[]) {
     return http.post<BasicResponse>('/ui/sticker/upsertMobileSuitStickers', {
       accessCode,
       chipId,
-      stickerDtoList,
+      msStickerList,
     })
   },
 }
