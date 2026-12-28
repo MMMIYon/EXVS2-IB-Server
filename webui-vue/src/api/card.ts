@@ -45,8 +45,10 @@ export const cardApi = {
     return http.post<BasicResponse, DeleteScreenshotRequest>('/ui/screenshots/delete', req)
   },
 
-  getByAccessCode(accessCode: string) {
-    return http.get<BareboneCardProfile>(`/ui/card/getBy/${encodeURIComponent(accessCode)}`)
+  getByAccessCode(accessCode: string, chipId: string) {
+    return http.get<BareboneCardProfile>(
+      `/ui/card/getBy/${encodeURIComponent(accessCode)}/${encodeURIComponent(chipId)}`,
+    )
   },
 
   getBasicDisplayProfile(accessCode: string, chipId: string) {
@@ -61,8 +63,10 @@ export const cardApi = {
     )
   },
 
-  getBattleSummary(accessCode: string) {
-    return http.get<CardBattleSummary>(`/ui/card/getBattleSummary/${encodeURIComponent(accessCode)}`)
+  getBattleSummary(accessCode: string, chipId: string) {
+    return http.get<CardBattleSummary>(
+      `/ui/card/getBattleSummary/${encodeURIComponent(accessCode)}/${encodeURIComponent(chipId)}`,
+    )
   },
 
   getAllFavouriteMs(accessCode: string, chipId: string) {

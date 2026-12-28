@@ -118,7 +118,7 @@ async function load() {
       portalApi.getExportEnabled().catch(() => ({ enabled: false })),
       cardApi.getBasicDisplayProfile(code, chip).catch(() => ({})),
       cardApi.getPlayerLevelProfile(code, chip).catch(() => ({ playerLevel: 1, badgeId: 0 })),
-      cardApi.getBattleSummary(code).catch(() => null),
+      cardApi.getBattleSummary(code, chip).catch(() => null),
       cardApi.getAllFavouriteMs(code, chip).catch(() => []),
       portalApi.getMyGroup(code, chip).catch(() => null),
       portalApi.getPrivacy(code, chip).catch(() => null),

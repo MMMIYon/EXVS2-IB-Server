@@ -1,4 +1,4 @@
-# Server-Infinite 1.13.2.1 (for IBv13)
+# Server-Infinite 1.13.2.2 (for IBv13)
 
 ## 写在最前
 本项目原始工程来自 **[Chiang-17/EXVS2-IB-Server](https://github.com/Chiang-17/EXVS2-IB-Server)**（基于 EXVS2-POC 遗产持续完善）。在此基础上，本分支以 **v1.3.1** 为功能基线进行了大规模扩展与前端重构——前端全面迁移至 **Vue 3 + TypeScript** 并贴近官方 Gundam VS. Mobile 视觉与交互，后端基于 **.NET 9**。由于协议解析带有逆向性质，与原生 Server 仍可能存在细微差距，敬请理解。
@@ -8,6 +8,23 @@
 ---
 
 ## 更新日志（以 v1.3.1 为基线）
+
+### v1.13.2.2
+> 从 `v1.13.2.1` 增量升级只需替换 `Server-Infinite.exe`、`wwwroot/index.html` 与 `wwwroot/vue-assets/`，无需改动数据库、配置与图片资源。
+
+#### 新增与修复
+1. **回放设置完善（对齐实机 LM）**：
+   - 网页「玩家设置 → 回放设置」对齐实机 LM 的「视角1 / 视角2」联动：`视角1` 支持 `玩家 / 队伍 / 动态 / 游玩`；选择「玩家 / 动态」时显示 `A-1 / A-2 / B-1 / B-2`（`View2Player`），选择「队伍」时显示 `队伍 A / 队伍 B`（`View2Team`），选择「游玩」时自动隐藏 `视角2`。
+   - 补齐 5 种语言对应的回放设置文案。
+2. **贴纸背景 / 特效收纳功能**：
+   - 贴纸编辑页的「背景」「副背景」「特效」标签页新增「收纳」与「已收纳」功能：每个项目「选择」下方可一键收纳隐藏，搜索栏旁点击「已收纳」进入独立列表页，支持搜索、直接选择与解除收纳并持久化保存。
+3. **LM 回放刷卡与录像保存修复**：
+   - `LoadReplayCard` 启用 `Paid = true`、下发保存券数量（`TicketNum = 99`）并动态计算剩余临时保存槽位（`SlotNum`）。
+   - 启用 `GameController` 中 `MthdPreSaveReplay` 分发，并修复 `UploadReplayCommandHandler` 在配置 `PilotIdOffset` 时未解码偏移 ID 导致上传录像校验失败的问题。
+4. **机体贴纸保存修复**：
+   - 修复 Vue 前端调用 `upsertMobileSuitStickers` 时请求字段名不匹配导致机体专属贴纸无法保存的问题。
+
+---
 
 ### v1.13.2.1
 > 由于本版本前端架构、静态资源目录及扩展数据表与基线差异较大，请直接使用完整发布包，并将原有 `ServerInfinite.db` 放入新目录即可（启动时会自动执行向后兼容的表结构与数据升级）。

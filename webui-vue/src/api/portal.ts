@@ -47,6 +47,15 @@ export const portalApi = {
     return http.post('/ui/portal/settings/privacy', payload)
   },
 
+  saveStickerArchive(accessCode: string, chipId: string, kind: 'background' | 'effect', ids: number[]) {
+    return http.post<PortalResult<Record<string, never>>>('/ui/portal/archive/sticker', {
+      accessCode,
+      chipId,
+      kind,
+      ids,
+    })
+  },
+
   listTagTeams(accessCode: string, chipId: string) {
     return http.get<PortalResult<PortalTagTeamView[]>>(
       `/ui/portal/team/list/${encodeURIComponent(accessCode)}/${encodeURIComponent(chipId)}`,

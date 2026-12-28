@@ -755,5 +755,16 @@
   "ms_rank_win_rate": "勝率順位",
   "ms_rank_usage": "使用率順位",
   "s_delete": "削除",
-  "s_cancel": "キャンセル"
+  "s_cancel": "キャンセル",
+  "replay_view_team": "チーム",
+  "replay_view_play": "プレイ",
+  "replay_view_dynamic": "ダイナミック",
+  "replay_config_view2_team": "視点2",
+  "replay_team_a": "チーム A",
+  "replay_team_b": "チーム B",
+  "sticker_archived_btn": "収納済み",
+  "sticker_archive_action": "収納",
+  "sticker_unarchive_action": "収納解除",
+  "sticker_archived_empty": "収納済みの項目はありません",
+  "sticker_archive_save_failed": "収納の保存に失敗しました"
 }

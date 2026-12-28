@@ -17,6 +17,7 @@ const saving = ref(false)
 const form = ref<ReplayConfigDto>({
   view1: 0,
   view2Player: 0,
+  view2Team: 0,
   useCustomizeBgmFlag: 0,
   timeline: 1,
   hideName: 0,
@@ -63,14 +64,14 @@ async function handleSave() {
         <div class="select-box">
           <select v-model.number="form.view1">
             <option :value="0">{{ t('replay_view_player') }}</option>
-            <option :value="1">{{ t('replay_view_teammate') }}</option>
-            <option :value="2">{{ t('replay_view_enemy1') }}</option>
-            <option :value="3">{{ t('replay_view_enemy2') }}</option>
+            <option :value="1">{{ t('replay_view_team') }}</option>
+            <option :value="2">{{ t('replay_view_dynamic') }}</option>
+            <option :value="3">{{ t('replay_view_play') }}</option>
           </select>
         </div>
       </li>
 
-      <li class="item pa-m">
+      <li v-if="form.view1 === 0 || form.view1 === 2" class="item pa-m">
         <h4 class="ds-b w50 mx-auto mb-m sub-caption fz-s">{{ t('replay_config_view2') }}</h4>
         <div class="select-box">
           <select v-model.number="form.view2Player">
@@ -78,6 +79,16 @@ async function handleSave() {
             <option :value="1">{{ t('replay_view2_a2') }}</option>
             <option :value="2">{{ t('replay_view2_b1') }}</option>
             <option :value="3">{{ t('replay_view2_b2') }}</option>
+          </select>
+        </div>
+      </li>
+
+      <li v-else-if="form.view1 === 1" class="item pa-m">
+        <h4 class="ds-b w50 mx-auto mb-m sub-caption fz-s">{{ t('replay_config_view2_team') }}</h4>
+        <div class="select-box">
+          <select v-model.number="form.view2Team">
+            <option :value="0">{{ t('replay_team_a') }}</option>
+            <option :value="1">{{ t('replay_team_b') }}</option>
           </select>
         </div>
       </li>

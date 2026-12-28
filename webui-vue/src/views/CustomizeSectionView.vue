@@ -205,7 +205,7 @@ async function loadMobileSuitsWithStats(code: string, chip: string) {
   const [msCat, used, battleSum] = await Promise.all([
     catalog.load<Array<AggregatedMobileSuit>>('mobileSuits').catch(() => []),
     customizeApi.getUsedMobileSuitData(code, chip).catch(() => []),
-    recordsApi.getBattleSummaryFull(code).catch(() => null),
+    recordsApi.getBattleSummaryFull(code, chip).catch(() => null),
   ])
 
   skillGroups.value = used || []
@@ -270,7 +270,7 @@ async function loadSectionData() {
       const [bp, lv, sum, st] = await Promise.all([
         customizeApi.getBasicProfile(code, chip),
         customizeApi.getPlayerLevelProfile(code, chip),
-        recordsApi.getBattleSummaryFull(code).catch(() => null),
+        recordsApi.getBattleSummaryFull(code, chip).catch(() => null),
         customizeApi.getDefaultSticker(code, chip),
       ])
       basicProfile.value = bp || {}
@@ -281,7 +281,7 @@ async function loadSectionData() {
       const [bp, lv, sum, list] = await Promise.all([
         customizeApi.getBasicProfile(code, chip),
         customizeApi.getPlayerLevelProfile(code, chip),
-        recordsApi.getBattleSummaryFull(code).catch(() => null),
+        recordsApi.getBattleSummaryFull(code, chip).catch(() => null),
         customizeApi.getMobileSuitStickers(code, chip),
       ])
       basicProfile.value = bp || {}
@@ -478,6 +478,7 @@ watch([chipId, section, queryMsId], loadSectionData)
     <CustomizeStickerHub v-else-if="section === 'stickers'" :chip-id="chipId" :favourites="favourites" />
     <StickerEditor
       v-else-if="section === 'sticker'"
+      :chip-id="chipId"
       :sticker="defaultSticker"
       :is-common="true"
       :mobile-suit-id="0"
@@ -486,9 +487,11 @@ watch([chipId, section, queryMsId], loadSectionData)
       :summary="battleSummary"
       :saving="saving"
       @save="saveDefaultSticker"
+      @sub-view-changed="hideSectionBack = $event"
     />
     <StickerEditor
       v-else-if="section === 'mssticker'"
+      :chip-id="chipId"
       :sticker="activeMsSticker"
       :is-common="false"
       :mobile-suit-id="activeMsSticker.mobileSuitId"
@@ -497,6 +500,7 @@ watch([chipId, section, queryMsId], loadSectionData)
       :summary="battleSummary"
       :saving="saving"
       @save="saveMsStickers"
+      @sub-view-changed="hideSectionBack = $event"
     />
 
     <div v-else class="box">

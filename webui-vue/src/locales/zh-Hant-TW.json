@@ -768,5 +768,16 @@
   "ms_rank_win_rate": "勝率排名",
   "ms_rank_usage": "使用率排名",
   "s_delete": "刪除",
-  "s_cancel": "取消"
+  "s_cancel": "取消",
+  "replay_view_team": "隊伍",
+  "replay_view_play": "遊玩",
+  "replay_view_dynamic": "動態",
+  "replay_config_view2_team": "視角2",
+  "replay_team_a": "隊伍 A",
+  "replay_team_b": "隊伍 B",
+  "sticker_archived_btn": "已收納",
+  "sticker_archive_action": "收納",
+  "sticker_unarchive_action": "解除收納",
+  "sticker_archived_empty": "暫無已收納項目",
+  "sticker_archive_save_failed": "收納儲存失敗"
 }

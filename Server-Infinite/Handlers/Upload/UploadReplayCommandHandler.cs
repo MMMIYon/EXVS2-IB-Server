@@ -36,9 +36,15 @@ public class UploadReplayCommandHandler : IRequestHandler<UploadReplayCommand, s
             return await Task.FromResult("Done");
         }
         
+        if (!uint.TryParse(request.PlayerId, out var wirePlayerId) ||
+            !ServerInfinite.Common.Utils.PilotIdCodec.TryToLocal(wirePlayerId, out var localCardId))
+        {
+            throw new NullReferenceException("Card Profile is invalid");
+        }
+
         var cardProfile = _context.CardProfiles
             .Include(x => x.UploadImages)
-            .FirstOrDefault(x => x.Id.ToString() == request.PlayerId);
+            .FirstOrDefault(x => x.Id == localCardId);
         
         if (cardProfile is null)
         {

@@ -147,23 +147,27 @@ export const recordsApi = {
     )
   },
 
-  getBattleSummaryFull(accessCode: string) {
-    return http.get<CardBattleSummaryFull>(`/ui/card/getBattleSummary/${encodeURIComponent(accessCode)}`)
-  },
-
-  getBattlePeriodSummary(accessCode: string) {
-    return http.get<CardBattlePeriodSummary>(`/ui/card/getBattlePeriodSummary/${encodeURIComponent(accessCode)}`)
-  },
-
-  getMobileSuitRecords(accessCode: string, mode: string) {
-    return http.get<MobileSuitBattleRecord[]>(
-      `/ui/card/getMobileSuitRecords/${encodeURIComponent(accessCode)}?mode=${encodeURIComponent(mode)}`,
+  getBattleSummaryFull(accessCode: string, chipId: string) {
+    return http.get<CardBattleSummaryFull>(
+      `/ui/card/getBattleSummary/${encodeURIComponent(accessCode)}/${encodeURIComponent(chipId)}`,
     )
   },
 
-  getMobileSuitBattleStats(accessCode: string, msId: number) {
+  getBattlePeriodSummary(accessCode: string, chipId: string) {
+    return http.get<CardBattlePeriodSummary>(
+      `/ui/card/getBattlePeriodSummary/${encodeURIComponent(accessCode)}/${encodeURIComponent(chipId)}`,
+    )
+  },
+
+  getMobileSuitRecords(accessCode: string, chipId: string, mode: string) {
+    return http.get<MobileSuitBattleRecord[]>(
+      `/ui/card/getMobileSuitRecords/${encodeURIComponent(accessCode)}/${encodeURIComponent(chipId)}?mode=${encodeURIComponent(mode)}`,
+    )
+  },
+
+  getMobileSuitBattleStats(accessCode: string, chipId: string, msId: number) {
     return http.get<MobileSuitBattleStatsDto>(
-      `/ui/card/getMobileSuitBattleStats/${encodeURIComponent(accessCode)}/${msId}`,
+      `/ui/card/getMobileSuitBattleStats/${encodeURIComponent(accessCode)}/${encodeURIComponent(chipId)}/${msId}`,
     )
   },
 

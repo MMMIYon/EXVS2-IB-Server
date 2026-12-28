@@ -5,7 +5,7 @@ using WebUIInfinite.Shared.Dto.Response;
 
 namespace ServerInfinite.Handlers.UI.Card;
 
-public record GetCardBattleSummaryCommand(string AccessCode) : IRequest<CardBattleSummary>;
+public record GetCardBattleSummaryCommand(string AccessCode, string ChipId) : IRequest<CardBattleSummary>;
 
 /// <summary>
 /// 汇总战绩页展示用的数据。
@@ -29,7 +29,7 @@ public class GetCardBattleSummaryCommandHandler : IRequestHandler<GetCardBattleS
     {
         var cardProfile = _context.CardProfiles
             .AsNoTracking()
-            .FirstOrDefault(x => !x.IsNewCard && x.AccessCode == request.AccessCode);
+            .FirstOrDefault(x => !x.IsNewCard && x.AccessCode == request.AccessCode && x.ChipId == request.ChipId);
 
         if (cardProfile is null)
         {

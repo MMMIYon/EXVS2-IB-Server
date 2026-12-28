@@ -1,11 +1,14 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import type { BasicProfileFull, PlayerLevelProfileFull, StickerDto } from '@/api/customize'
+import { portalApi } from '@/api/portal'
 import type { CardBattleSummaryFull } from '@/api/records'
 import SnowPager from '@/components/SnowPager.vue'
 import StickerPreview from './StickerPreview.vue'
+import { useAuthStore } from '@/stores/auth'
 import { useCatalogStore } from '@/stores/catalog'
+import { useToastStore } from '@/stores/toast'
 import { getMasteryClass, pickLocalizedValue, type LocalizedCatalogItem } from '@/utils/gameFormat'
 
 interface MobileSuitWithPoses extends LocalizedCatalogItem {
@@ -25,6 +28,7 @@ interface RawOption {
 
 const props = withDefaults(
   defineProps<{
+    chipId?: string
     sticker: StickerDto
     isCommon?: boolean
     mobileSuitId?: number
@@ -34,6 +38,7 @@ const props = withDefaults(
     saving?: boolean
   }>(),
   {
+    chipId: '',
     isCommon: false,
     mobileSuitId: 0,
     summary: null,
@@ -42,10 +47,13 @@ const props = withDefaults(
 
 const emit = defineEmits<{
   save: []
+  subViewChanged: [hidden: boolean]
 }>()
 
 const { t, locale } = useI18n()
+const auth = useAuthStore()
 const catalog = useCatalogStore()
+const toast = useToastStore()
 
 type StickerTab = 'machine' | 'pilot' | 'effect' | 'background' | 'subBackground' | 'tracker'
 
@@ -56,6 +64,13 @@ const search = ref('')
 const page = ref(1)
 const fullscreen = ref(false)
 const snapshot = ref('')
+
+const hiddenBgIds = ref<number[]>([])
+const hiddenEffectIds = ref<number[]>([])
+const archiveSaving = ref(false)
+const showArchivedView = ref(false)
+const archivedSearch = ref('')
+const archivedPage = ref(1)
 
 const mobileSuits = ref<MobileSuitWithPoses[]>([])
 const backgrounds = ref<RawOption[]>([])
@@ -132,16 +147,110 @@ const rawOptions = computed<RawOption[]>(() => {
   return backgrounds.value
 })
 
+const isArchivableTab = computed(
+  () => activeTab.value === 'background' || activeTab.value === 'subBackground' || activeTab.value === 'effect',
+)
+const archiveKind = computed<'background' | 'effect'>(() =>
+  activeTab.value === 'effect' ? 'effect' : 'background',
+)
+const currentHiddenIds = computed(() =>
+  archiveKind.value === 'effect' ? hiddenEffectIds.value : hiddenBgIds.value,
+)
+const currentHiddenSet = computed(() => new Set(currentHiddenIds.value))
+
 const filteredOptions = computed(() => {
   const kw = search.value.trim().toLowerCase()
-  if (!kw) return rawOptions.value
-  return rawOptions.value.filter(
-    (x) => optionLabel(x).toLowerCase().includes(kw) || String(optionId(x)).includes(kw),
-  )
+  const hidden = isArchivableTab.value ? currentHiddenSet.value : null
+  return rawOptions.value.filter((x) => {
+    const id = optionId(x)
+    if (hidden && id > 0 && hidden.has(id)) return false
+    if (!kw) return true
+    return optionLabel(x).toLowerCase().includes(kw) || String(id).includes(kw)
+  })
 })
 
 const pageCount = computed(() => Math.max(1, Math.ceil(filteredOptions.value.length / PAGE_SIZE)))
 const pageOptions = computed(() => filteredOptions.value.slice((page.value - 1) * PAGE_SIZE, page.value * PAGE_SIZE))
+
+const archivedOptions = computed(() => {
+  if (!isArchivableTab.value) return []
+  const hidden = currentHiddenSet.value
+  return rawOptions.value.filter((x) => {
+    const id = optionId(x)
+    return id > 0 && hidden.has(id)
+  })
+})
+
+const filteredArchivedOptions = computed(() => {
+  const kw = archivedSearch.value.trim().toLowerCase()
+  if (!kw) return archivedOptions.value
+  return archivedOptions.value.filter(
+    (x) => optionLabel(x).toLowerCase().includes(kw) || String(optionId(x)).includes(kw),
+  )
+})
+
+const archivedPageCount = computed(() => Math.max(1, Math.ceil(filteredArchivedOptions.value.length / PAGE_SIZE)))
+const archivedPageOptions = computed(() =>
+  filteredArchivedOptions.value.slice((archivedPage.value - 1) * PAGE_SIZE, archivedPage.value * PAGE_SIZE),
+)
+
+function openArchivedView() {
+  if (!isArchivableTab.value) return
+  archivedSearch.value = ''
+  archivedPage.value = 1
+  showArchivedView.value = true
+  emit('subViewChanged', true)
+  window.scrollTo({ top: 0, behavior: 'auto' })
+}
+
+function closeArchivedView() {
+  showArchivedView.value = false
+  emit('subViewChanged', false)
+  window.scrollTo({ top: 0, behavior: 'auto' })
+}
+
+async function persistArchive(kind: 'background' | 'effect', nextIds: number[], prevIds: number[]) {
+  if (!auth.accessCode || !props.chipId) return
+  archiveSaving.value = true
+  try {
+    const res = await portalApi.saveStickerArchive(auth.accessCode, props.chipId, kind, nextIds)
+    if (!res?.success) {
+      if (kind === 'effect') hiddenEffectIds.value = prevIds
+      else hiddenBgIds.value = prevIds
+      toast.error(res?.message || t('sticker_archive_save_failed'))
+    }
+  } catch (e) {
+    if (kind === 'effect') hiddenEffectIds.value = prevIds
+    else hiddenBgIds.value = prevIds
+    toast.error(e instanceof Error ? e.message : t('sticker_archive_save_failed'))
+  } finally {
+    archiveSaving.value = false
+  }
+}
+
+async function archiveItem(id: number) {
+  if (!isArchivableTab.value || id <= 0 || archiveSaving.value) return
+  const kind = archiveKind.value
+  const prev = [...currentHiddenIds.value]
+  if (prev.includes(id)) return
+  const next = [...prev, id].sort((a, b) => a - b)
+  if (kind === 'effect') hiddenEffectIds.value = next
+  else hiddenBgIds.value = next
+  if (page.value > pageCount.value) page.value = pageCount.value
+  await persistArchive(kind, next, prev)
+}
+
+async function unarchiveItem(id: number) {
+  if (!isArchivableTab.value || id <= 0 || archiveSaving.value) return
+  const kind = archiveKind.value
+  const prev = [...currentHiddenIds.value]
+  if (!prev.includes(id)) return
+  const next = prev.filter((x) => x !== id)
+  if (kind === 'effect') hiddenEffectIds.value = next
+  else hiddenBgIds.value = next
+  if (archivedPage.value > archivedPageCount.value) archivedPage.value = archivedPageCount.value
+  await persistArchive(kind, next, prev)
+}
 
 const currentOptionId = computed(() => {
   switch (activeTab.value) {
@@ -237,20 +346,32 @@ function resetSticker() {
 
 onMounted(async () => {
   snapshot.value = JSON.stringify(props.sticker)
-  const [msCat, bgCat, efCat, trCat] = await Promise.all([
+  const [msCat, bgCat, efCat, trCat, privacyRes] = await Promise.all([
     catalog.load<MobileSuitWithPoses[]>('mobileSuits').catch(() => []),
     catalog.load<RawOption[]>('stickerBackgrounds').catch(() => []),
     catalog.load<RawOption[]>('stickerEffects').catch(() => []),
     catalog.load<RawOption[]>('stickerTrackerTypes').catch(() => []),
+    auth.accessCode && props.chipId
+      ? portalApi.getPrivacy(auth.accessCode, props.chipId).catch(() => null)
+      : Promise.resolve(null),
   ])
   mobileSuits.value = msCat || []
   backgrounds.value = [...(bgCat || [])].sort((a, b) => optionId(a) - optionId(b))
   effects.value = [...(efCat || [])].sort((a, b) => optionId(a) - optionId(b))
   trackerTypes.value = [...(trCat || [])].sort((a, b) => optionId(a) - optionId(b))
+  hiddenBgIds.value = [...(privacyRes?.data?.hiddenStickerBackgrounds || [])]
+  hiddenEffectIds.value = [...(privacyRes?.data?.hiddenStickerEffects || [])]
+})
+
+onUnmounted(() => {
+  if (showArchivedView.value) {
+    emit('subViewChanged', false)
+  }
 })
 </script>
 
 <template>
+  <template v-if="!showArchivedView">
   <div class="box">
     <h3><p class="col-stand fw-b">{{ t('s_player_sticker') }}</p></h3>
     <ul>
@@ -347,13 +468,23 @@ onMounted(async () => {
 
       <template v-else>
         <li class="item pa-m">
-          <input
-            v-model="search"
-            type="text"
-            class="input-txt"
-            :placeholder="t('ui_search_placeholder')"
-            @input="page = 1"
-          />
+          <div class="ds-fx fx-va-c sticker-search-row">
+            <input
+              v-model="search"
+              type="text"
+              class="input-txt sticker-search-input"
+              :placeholder="t('ui_search_placeholder')"
+              @input="page = 1"
+            />
+            <button
+              v-if="isArchivableTab"
+              type="button"
+              class="btn-base sticker-archived-btn ml-ss"
+              @click="openArchivedView"
+            >
+              {{ t('sticker_archived_btn') }} ({{ archivedOptions.length }})
+            </button>
+          </div>
         </li>
 
         <li v-for="opt in pageOptions" :key="optionId(opt)" class="item pa-m">
@@ -376,8 +507,17 @@ onMounted(async () => {
                 />
               </div>
             </div>
-            <div class="w20 fz-ss ml-ss">
+            <div class="w20 fz-ss ml-ss sticker-item-actions">
               <button type="button" class="btn-base w100" @click="applyOption(optionId(opt))">{{ t('msg_pick') }}</button>
+              <button
+                v-if="isArchivableTab && optionId(opt) > 0"
+                type="button"
+                class="btn-base denial w100 mt-s"
+                :disabled="archiveSaving"
+                @click="archiveItem(optionId(opt))"
+              >
+                {{ t('sticker_archive_action') }}
+              </button>
             </div>
           </div>
         </li>
@@ -388,6 +528,80 @@ onMounted(async () => {
       </template>
     </ul>
   </div>
+  </template>
+
+  <template v-else>
+    <div class="box">
+      <h3>
+        <p class="col-stand fw-b">
+          {{ t('sticker_archived_btn') }} - {{ archiveKind === 'effect' ? t('sticker_tab_effect') : t('sticker_tab_background') }}
+        </p>
+      </h3>
+      <ul>
+        <li class="item pa-m">
+          <input
+            v-model="archivedSearch"
+            type="text"
+            class="input-txt"
+            :placeholder="t('ui_search_placeholder')"
+            @input="archivedPage = 1"
+          />
+        </li>
+
+        <li v-if="filteredArchivedOptions.length === 0" class="item pa-m ta-c col-stand fz-s">
+          {{ t('sticker_archived_empty') }}
+        </li>
+
+        <li v-for="opt in archivedPageOptions" :key="optionId(opt)" class="item pa-m">
+          <div v-if="currentOptionId === optionId(opt)" class="ds-fx fx-hz-s pb-s">
+            <span class="status-badge fz-xs w20">{{ t('marker_selected') }}</span>
+          </div>
+          <div class="prompt-area pa-ss mb-m">
+            <div class="ta-l fz-s ellipsis">{{ optionLabel(opt) }}</div>
+          </div>
+          <div class="ds-fx fx-va-c">
+            <div class="w75 prompt-area">
+              <div class="sticker-wrap">
+                <img
+                  class="sticker-wrap-img"
+                  :src="optionImagePath(optionId(opt))"
+                  alt=""
+                  loading="lazy"
+                  data-hide-on-error="false"
+                  @error="(e) => onOptionImgError(e, optionId(opt))"
+                />
+              </div>
+            </div>
+            <div class="w20 fz-ss ml-ss sticker-item-actions">
+              <button type="button" class="btn-base w100" @click="applyOption(optionId(opt))">{{ t('msg_pick') }}</button>
+              <button
+                type="button"
+                class="btn-base denial w100 mt-s"
+                :disabled="archiveSaving"
+                @click="unarchiveItem(optionId(opt))"
+              >
+                {{ t('sticker_unarchive_action') }}
+              </button>
+            </div>
+          </div>
+        </li>
+
+        <li v-if="archivedPageCount > 1" class="item pa-m">
+          <SnowPager v-model:page="archivedPage" :page-count="archivedPageCount" />
+        </li>
+      </ul>
+    </div>
+
+    <div class="box">
+      <ul>
+        <li class="item">
+          <a href="#" class="left-arrow" @click.prevent="closeArchivedView">
+            <p class="fz-l fw-b col-stand pa-s">{{ t('s_back') }}</p>
+          </a>
+        </li>
+      </ul>
+    </div>
+  </template>
 
   <div v-if="fullscreen" class="sticker-zoom-overlay" @click="fullscreen = false">
     <div class="sticker-zoom-panel" @click.stop>
@@ -409,3 +623,27 @@ onMounted(async () => {
     </div>
   </div>
 </template>
+
+<style scoped>
+.sticker-search-row {
+  gap: 8px;
+}
+
+.sticker-search-input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.sticker-archived-btn {
+  flex: 0 0 auto;
+  width: auto;
+  white-space: nowrap;
+  padding-left: 12px;
+  padding-right: 12px;
+}
+
+.sticker-item-actions {
+  display: flex;
+  flex-direction: column;
+}
+</style>

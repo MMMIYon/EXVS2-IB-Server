@@ -5,9 +5,12 @@ import type { BareboneCardProfile } from '@/api/types'
 
 // 复用 Blazor 版本的 localStorage key，保证登录态平滑衔接
 const ACCESS_CODE_STORAGE_KEY = 'accessCode'
+// Chip ID 才是玩家的唯一标识；Access Code 只作为密码校验，不能单独用来找玩家
+const CHIP_ID_STORAGE_KEY = 'chipId'
 
 export const useAuthStore = defineStore('auth', () => {
   const accessCode = ref<string>(localStorage.getItem(ACCESS_CODE_STORAGE_KEY) || '')
+  const storedChipId = ref<string>(localStorage.getItem(CHIP_ID_STORAGE_KEY) || '')
   const profile = ref<BareboneCardProfile | null>(null)
   const loaded = ref(false)
   const loading = ref(false)
@@ -16,9 +19,11 @@ export const useAuthStore = defineStore('auth', () => {
   const chipId = computed(() => profile.value?.chipId || '')
   const userName = computed(() => profile.value?.userName || '')
 
-  function setAccessCode(code: string) {
+  function setIdentity(chip: string, code: string) {
+    storedChipId.value = chip
     accessCode.value = code
     try {
+      localStorage.setItem(CHIP_ID_STORAGE_KEY, chip)
       localStorage.setItem(ACCESS_CODE_STORAGE_KEY, code)
     } catch {
       // ignore storage errors
@@ -33,11 +38,12 @@ export const useAuthStore = defineStore('auth', () => {
     loading.value = true
     try {
       const code = accessCode.value.trim()
-      if (!code) {
+      const chip = storedChipId.value.trim()
+      if (!code || !chip) {
         profile.value = null
         return null
       }
-      const res = await cardApi.getByAccessCode(code)
+      const res = await cardApi.getByAccessCode(code, chip)
       if (res && res.cardId > 0) {
         profile.value = res
         return res
@@ -70,13 +76,13 @@ export const useAuthStore = defineStore('auth', () => {
       return false
     }
 
-    setAccessCode(code)
-    await loadCurrentCard(true)
-    return true
+    setIdentity(chip, code)
+    const card = await loadCurrentCard(true)
+    return Boolean(card)
   }
 
   function logout() {
-    setAccessCode('')
+    setIdentity('', '')
     profile.value = null
     loaded.value = true
   }
@@ -89,7 +95,7 @@ export const useAuthStore = defineStore('auth', () => {
     isAuthenticated,
     chipId,
     userName,
-    setAccessCode,
+    setIdentity,
     loadCurrentCard,
     login,
     logout,

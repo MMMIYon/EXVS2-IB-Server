@@ -386,8 +386,8 @@ public class PortalRecordService
             .FirstOrDefaultAsync(x => x.CardId == cardId);
 
         return row is null
-            ? new ReplayConfigView(0, 0, 0, 1, 0)
-            : new ReplayConfigView(row.View1, row.View2Player, row.UseCustomizeBgmFlag, row.Timeline, row.HideName);
+            ? new ReplayConfigView(0, 0, 0, 0, 1, 0)
+            : new ReplayConfigView(row.View1, row.View2Player, row.View2Team, row.UseCustomizeBgmFlag, row.Timeline, row.HideName);
     }
 
     public async Task<ReplayConfigView> UpsertReplayConfig(int cardId, ReplayConfigUpdate update)
@@ -402,6 +402,7 @@ public class PortalRecordService
 
         row.View1 = update.View1;
         row.View2Player = update.View2Player;
+        row.View2Team = update.View2Team;
         row.UseCustomizeBgmFlag = update.UseCustomizeBgmFlag;
         row.Timeline = update.Timeline;
         row.HideName = update.HideName;
@@ -409,7 +410,7 @@ public class PortalRecordService
 
         await _context.SaveChangesAsync();
 
-        return new ReplayConfigView(row.View1, row.View2Player, row.UseCustomizeBgmFlag, row.Timeline, row.HideName);
+        return new ReplayConfigView(row.View1, row.View2Player, row.View2Team, row.UseCustomizeBgmFlag, row.Timeline, row.HideName);
     }
 
     // ---------------------------------------------------------------- 练习成绩
@@ -670,6 +671,7 @@ public record RouteRecordView(
 public record ReplayConfigView(
     uint View1,
     uint View2Player,
+    uint View2Team,
     uint UseCustomizeBgmFlag,
     uint Timeline,
     uint HideName);
@@ -679,6 +681,8 @@ public class ReplayConfigUpdate
     public uint View1 { get; set; }
 
     public uint View2Player { get; set; }
+
+    public uint View2Team { get; set; }
 
     public uint UseCustomizeBgmFlag { get; set; }
 

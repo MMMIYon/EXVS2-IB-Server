@@ -129,11 +129,11 @@ async function load() {
     const [msCat, famCat, sumRes, perRes, headerRes, histRes, modeMsRes] = await Promise.all([
       catalog.load<MobileSuitCatalogItem[]>('mobileSuits').catch(() => []),
       catalog.load<Array<{ Id: number; MinimumPoint: number }>>('mobileSuitFamiliarity').catch(() => []),
-      recordsApi.getBattleSummaryFull(code),
-      recordsApi.getBattlePeriodSummary(code).catch(() => null),
+      recordsApi.getBattleSummaryFull(code, chipId.value),
+      recordsApi.getBattlePeriodSummary(code, chipId.value).catch(() => null),
       recordsApi.getOfficialHeader(code, chipId.value).catch(() => null),
       recordsApi.getRecentBattleHistories(code, chipId.value).catch(() => []),
-      isMobileSuit.value && msMode.value ? recordsApi.getMobileSuitRecords(code, msMode.value).catch(() => []) : Promise.resolve([]),
+      isMobileSuit.value && msMode.value ? recordsApi.getMobileSuitRecords(code, chipId.value, msMode.value).catch(() => []) : Promise.resolve([]),
     ])
 
     mobileSuits.value = msCat || []

@@ -26,45 +26,45 @@ public class CardController : BaseController<CardController>
         return response.Data.ToList();
     }
     
-    [HttpGet("getBy/{accessCode}")]
+    [HttpGet("getBy/{accessCode}/{chipId}")]
     [Produces("application/json")]
-    public async Task<ActionResult<BareboneCardProfile>> GetByAccessCode(String accessCode)
+    public async Task<ActionResult<BareboneCardProfile>> GetByAccessCode(String accessCode, String chipId)
     {
-        var response = await _mediator.Send(new GetByAccessCodeCommand(accessCode));
+        var response = await _mediator.Send(new GetByAccessCodeCommand(accessCode, chipId));
         return response;
     }
 
-    [HttpGet("getBattleSummary/{accessCode}")]
+    [HttpGet("getBattleSummary/{accessCode}/{chipId}")]
     [Produces("application/json")]
-    public async Task<ActionResult<CardBattleSummary>> GetBattleSummary(String accessCode)
+    public async Task<ActionResult<CardBattleSummary>> GetBattleSummary(String accessCode, String chipId)
     {
-        var response = await _mediator.Send(new GetCardBattleSummaryCommand(accessCode));
+        var response = await _mediator.Send(new GetCardBattleSummaryCommand(accessCode, chipId));
         return response;
     }
 
-    [HttpGet("getBattlePeriodSummary/{accessCode}")]
+    [HttpGet("getBattlePeriodSummary/{accessCode}/{chipId}")]
     [Produces("application/json")]
-    public async Task<ActionResult<CardBattlePeriodSummary>> GetBattlePeriodSummary(String accessCode)
+    public async Task<ActionResult<CardBattlePeriodSummary>> GetBattlePeriodSummary(String accessCode, String chipId)
     {
-        var response = await _mediator.Send(new GetCardBattlePeriodSummaryCommand(accessCode));
+        var response = await _mediator.Send(new GetCardBattlePeriodSummaryCommand(accessCode, chipId));
         return response;
     }
 
-    [HttpGet("getMobileSuitBattleStats/{accessCode}/{mobileSuitId}")]
+    [HttpGet("getMobileSuitBattleStats/{accessCode}/{chipId}/{mobileSuitId}")]
     [Produces("application/json")]
-    public async Task<ActionResult<MobileSuitBattleStatsDto>> GetMobileSuitBattleStats(String accessCode, uint mobileSuitId)
+    public async Task<ActionResult<MobileSuitBattleStatsDto>> GetMobileSuitBattleStats(String accessCode, String chipId, uint mobileSuitId)
     {
-        var response = await _mediator.Send(new GetMobileSuitBattleStatsCommand(accessCode, mobileSuitId));
+        var response = await _mediator.Send(new GetMobileSuitBattleStatsCommand(accessCode, chipId, mobileSuitId));
         return response;
     }
 
     /// <summary>机体别战绩列表，可按模式过滤（mode=classmatch / offline）。</summary>
-    [HttpGet("getMobileSuitRecords/{accessCode}")]
+    [HttpGet("getMobileSuitRecords/{accessCode}/{chipId}")]
     [Produces("application/json")]
-    public async Task<ActionResult<List<MobileSuitBattleRecord>>> GetMobileSuitRecords(String accessCode,
+    public async Task<ActionResult<List<MobileSuitBattleRecord>>> GetMobileSuitRecords(String accessCode, String chipId,
         [FromQuery] String? mode)
     {
-        var response = await _mediator.Send(new GetMobileSuitRecordsCommand(accessCode, mode));
+        var response = await _mediator.Send(new GetMobileSuitRecordsCommand(accessCode, chipId, mode));
         return response;
     }
 

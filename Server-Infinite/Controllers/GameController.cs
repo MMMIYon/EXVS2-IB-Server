@@ -64,7 +64,7 @@ public class GameController : BaseController<GameController>
             MethodType.MthdCheckMovieRelease => await mediator.Send(new CheckMovieReleaseQuery(request)),
             MethodType.MthdLoadSpotUrl => await mediator.Send(new LoadSpotUrlQuery(request)),
             MethodType.MthdLoadReplayCard => await mediator.Send(new LoadReplayCardQuery(request)),
-            // MethodType.MthdPreSaveReplay => await mediator.Send(new PreSaveReplayCommand(request, baseAddress)),
+            MethodType.MthdPreSaveReplay => await mediator.Send(new PreSaveReplayCommand(request, baseAddress)),
             MethodType.MthdLoadMeetingCard => await mediator.Send(new LoadMeetingCardCommand(request)),
             MethodType.MthdSaveTournamentResult => await mediator.Send(new SaveTournamentResultCommand(request)),
             MethodType.MthdLoadBlackList => await mediator.Send(new LoadBlackListQuery(request)),

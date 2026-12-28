@@ -192,6 +192,8 @@ export interface PrivacyView {
   openFriendInfo: boolean
   openEmailInfo: boolean
   contactQq?: string | null
+  hiddenStickerBackgrounds?: number[]
+  hiddenStickerEffects?: number[]
 }
 
 export interface SavePrivacyRequest {

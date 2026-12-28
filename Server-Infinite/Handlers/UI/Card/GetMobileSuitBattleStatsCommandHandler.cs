@@ -5,7 +5,7 @@ using WebUIInfinite.Shared.Dto.Response;
 
 namespace ServerInfinite.Handlers.UI.Card;
 
-public record GetMobileSuitBattleStatsCommand(string AccessCode, uint MobileSuitId)
+public record GetMobileSuitBattleStatsCommand(string AccessCode, string ChipId, uint MobileSuitId)
     : IRequest<MobileSuitBattleStatsDto>;
 
 /// <summary>
@@ -27,7 +27,7 @@ public class GetMobileSuitBattleStatsCommandHandler
     {
         var cardProfile = _context.CardProfiles
             .AsNoTracking()
-            .FirstOrDefault(x => !x.IsNewCard && x.AccessCode == request.AccessCode);
+            .FirstOrDefault(x => !x.IsNewCard && x.AccessCode == request.AccessCode && x.ChipId == request.ChipId);
 
         if (cardProfile is null)
         {

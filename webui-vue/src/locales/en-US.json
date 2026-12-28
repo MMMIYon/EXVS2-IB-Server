@@ -768,5 +768,16 @@
   "ms_rank_win_rate": "Win Rate Rank",
   "ms_rank_usage": "Usage Rate Rank",
   "s_delete": "Delete",
-  "s_cancel": "Cancel"
+  "s_cancel": "Cancel",
+  "replay_view_team": "Team",
+  "replay_view_play": "Play",
+  "replay_view_dynamic": "Dynamic",
+  "replay_config_view2_team": "View 2",
+  "replay_team_a": "Team A",
+  "replay_team_b": "Team B",
+  "sticker_archived_btn": "Archived",
+  "sticker_archive_action": "Archive",
+  "sticker_unarchive_action": "Unarchive",
+  "sticker_archived_empty": "No archived items",
+  "sticker_archive_save_failed": "Failed to save archive"
 }

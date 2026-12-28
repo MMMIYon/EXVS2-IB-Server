@@ -29,8 +29,14 @@ public class RegisterCardCommandHandler : IRequestHandler<RegisterCardCommand, R
             Error = Error.Success
         };
         
-        var cardProfile = _context.CardProfiles
-            .FirstOrDefault(x => x.AccessCode == registerCardRequest.AccessCode && x.SessionId == registerCardRequest.SessionId);
+        var cardQuery = _context.CardProfiles
+            .Where(x => x.AccessCode == registerCardRequest.AccessCode && x.SessionId == registerCardRequest.SessionId);
+        if (!string.IsNullOrWhiteSpace(registerCardRequest.ChipId))
+        {
+            cardQuery = cardQuery.Where(x => x.ChipId == registerCardRequest.ChipId);
+        }
+
+        var cardProfile = cardQuery.FirstOrDefault();
 
         if (cardProfile == null)
         {

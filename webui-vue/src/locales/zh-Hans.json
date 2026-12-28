@@ -768,5 +768,16 @@
   "ms_rank_win_rate": "胜率排名",
   "ms_rank_usage": "使用率排名",
   "s_delete": "删除",
-  "s_cancel": "取消"
+  "s_cancel": "取消",
+  "replay_view_team": "队伍",
+  "replay_view_play": "游玩",
+  "replay_view_dynamic": "动态",
+  "replay_config_view2_team": "视角2",
+  "replay_team_a": "队伍 A",
+  "replay_team_b": "队伍 B",
+  "sticker_archived_btn": "已收纳",
+  "sticker_archive_action": "收纳",
+  "sticker_unarchive_action": "解除收纳",
+  "sticker_archived_empty": "暂无已收纳项目",
+  "sticker_archive_save_failed": "收纳保存失败"
 }

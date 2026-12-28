@@ -4,7 +4,7 @@ using WebUIInfinite.Shared.Dto.Response;
 
 namespace ServerInfinite.Handlers.UI.Card;
 
-public record GetByAccessCodeCommand(String AccessCode) : IRequest<BareboneCardProfile>;
+public record GetByAccessCodeCommand(String AccessCode, String ChipId) : IRequest<BareboneCardProfile>;
 
 public class GetByAccessCodeCommandHandler : IRequestHandler<GetByAccessCodeCommand, BareboneCardProfile>
 {
@@ -20,7 +20,7 @@ public class GetByAccessCodeCommandHandler : IRequestHandler<GetByAccessCodeComm
     public Task<BareboneCardProfile> Handle(GetByAccessCodeCommand request, CancellationToken cancellationToken)
     {
         var cardProfile = _context.CardProfiles
-            .FirstOrDefault(x => !x.IsNewCard && x.AccessCode == request.AccessCode);
+            .FirstOrDefault(x => !x.IsNewCard && x.AccessCode == request.AccessCode && x.ChipId == request.ChipId);
 
         if (cardProfile == null)
         {

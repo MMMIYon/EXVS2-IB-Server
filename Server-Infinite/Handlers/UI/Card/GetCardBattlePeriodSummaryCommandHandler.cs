@@ -5,7 +5,7 @@ using WebUIInfinite.Shared.Dto.Response;
 
 namespace ServerInfinite.Handlers.UI.Card;
 
-public record GetCardBattlePeriodSummaryCommand(string AccessCode) : IRequest<CardBattlePeriodSummary>;
+public record GetCardBattlePeriodSummaryCommand(string AccessCode, string ChipId) : IRequest<CardBattlePeriodSummary>;
 
 /// <summary>
 /// 按「近一天 / 近七天 / 近三十天」聚合对战记录。
@@ -29,7 +29,7 @@ public class GetCardBattlePeriodSummaryCommandHandler
     {
         var cardProfile = _context.CardProfiles
             .AsNoTracking()
-            .FirstOrDefault(x => !x.IsNewCard && x.AccessCode == request.AccessCode);
+            .FirstOrDefault(x => !x.IsNewCard && x.AccessCode == request.AccessCode && x.ChipId == request.ChipId);
 
         if (cardProfile is null)
         {

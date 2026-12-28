@@ -5,7 +5,7 @@ using WebUIInfinite.Shared.Dto.Response;
 
 namespace ServerInfinite.Handlers.UI.Card;
 
-public record GetMobileSuitRecordsCommand(string AccessCode, string? Mode) : IRequest<List<MobileSuitBattleRecord>>;
+public record GetMobileSuitRecordsCommand(string AccessCode, string ChipId, string? Mode) : IRequest<List<MobileSuitBattleRecord>>;
 
 /// <summary>
 /// 机体别战绩列表，可按对战模式分组过滤（mode=classmatch / offline，或精确模式名）。
@@ -28,7 +28,7 @@ public class GetMobileSuitRecordsCommandHandler
     {
         var cardProfile = _context.CardProfiles
             .AsNoTracking()
-            .FirstOrDefault(x => !x.IsNewCard && x.AccessCode == request.AccessCode);
+            .FirstOrDefault(x => !x.IsNewCard && x.AccessCode == request.AccessCode && x.ChipId == request.ChipId);
 
         if (cardProfile is null)
         {

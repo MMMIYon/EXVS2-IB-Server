@@ -1,6 +1,6 @@
 {
   "name": "exvs2-ib-webui-vue",
-  "version": "1.13.2.1",
+  "version": "1.13.2.2",
   "private": true,
   "type": "module",
   "scripts": {

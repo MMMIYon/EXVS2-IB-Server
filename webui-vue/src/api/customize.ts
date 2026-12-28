@@ -58,6 +58,7 @@ export interface TrainingProfileDto {
 export interface ReplayConfigDto {
   view1: number
   view2Player: number
+  view2Team: number
   useCustomizeBgmFlag: number
   timeline: number
   hideName: number

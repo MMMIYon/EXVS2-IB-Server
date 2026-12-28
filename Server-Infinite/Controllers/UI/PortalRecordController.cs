@@ -168,6 +168,7 @@ public class PortalRecordController : ControllerBase
         {
             View1 = request.View1,
             View2Player = request.View2Player,
+            View2Team = request.View2Team,
             UseCustomizeBgmFlag = request.UseCustomizeBgmFlag,
             Timeline = request.Timeline,
             HideName = request.HideName
@@ -262,6 +263,8 @@ public class ReplayConfigRequest : CardCredentialRequest
     public uint View1 { get; set; }
 
     public uint View2Player { get; set; }
+
+    public uint View2Team { get; set; }
 
     public uint UseCustomizeBgmFlag { get; set; }
 

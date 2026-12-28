@@ -46,16 +46,16 @@ public class LoadReplayCardQueryHandler : IRequestHandler<LoadReplayCardQuery, R
             return Task.FromResult(response);
         }
 
-        var card = !string.IsNullOrWhiteSpace(replayRequest.ChipId)
-            ? _context.CardProfiles
-                .AsNoTracking()
-                .Where(x => x.ChipId == replayRequest.ChipId)
-                .OrderByDescending(x => x.AccessCode == replayRequest.AccessCode)
-                .ThenBy(x => x.Id)
-                .FirstOrDefault()
-            : _context.CardProfiles
-                .AsNoTracking()
-                .FirstOrDefault(x => x.AccessCode == replayRequest.AccessCode);
+        var cardQuery = _context.CardProfiles.AsNoTracking();
+        if (!string.IsNullOrWhiteSpace(replayRequest.ChipId))
+        {
+            cardQuery = cardQuery.Where(x => x.ChipId == replayRequest.ChipId);
+        }
+        if (!string.IsNullOrWhiteSpace(replayRequest.AccessCode))
+        {
+            cardQuery = cardQuery.Where(x => x.AccessCode == replayRequest.AccessCode);
+        }
+        var card = cardQuery.OrderBy(x => x.Id).FirstOrDefault();
 
         if (card is null)
         {
@@ -88,14 +88,20 @@ public class LoadReplayCardQueryHandler : IRequestHandler<LoadReplayCardQuery, R
             }
         }
 
+        var usedSlots = (uint)_context.Set<ServerInfinite.Models.Cards.Replay.UploadReplay>().AsNoTracking()
+            .Count(x => x.CardId == card.Id);
+        var remainSlots = usedSlots >= _config.MaxReplaySaveSlotPerPlayer
+            ? 0u
+            : _config.MaxReplaySaveSlotPerPlayer - usedSlots;
+
         response.load_replay_card.PilotId = ServerInfinite.Common.Utils.PilotIdCodec.ToWire(card.Id);
         response.load_replay_card.IsNewCard = card.IsNewCard;
         response.load_replay_card.User = new Response.LoadReplayCard.MobileUserGroup
         {
             UserId = ServerInfinite.Common.Utils.PilotIdCodec.ToWire(card.Id),
-            Paid = false,
-            TicketNum = 0,
-            SlotNum = _config.MaxReplaySaveSlotPerPlayer,
+            Paid = true,
+            TicketNum = 99,
+            SlotNum = remainSlots,
             replay_config = new Response.LoadReplayCard.MobileUserGroup.ReplayConfig
             {
                 View1 = config?.View1 ?? 0,
